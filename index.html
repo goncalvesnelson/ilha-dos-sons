@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12bbef">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Ilha dos Sons</title>
+  <link rel="icon" href="assets/estrela.png">
+  <link rel="apple-touch-icon" href="assets/estrela.png">
+  <link rel="preload" href="assets/fredoka.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="game.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+    <filter id="silhouette">
+      <feComponentTransfer><feFuncA type="linear" slope="4" intercept="-2.93"/></feComponentTransfer>
+    </filter>
+    <symbol id="voice" viewBox="0 0 32 32">
+      <path d="M4 10h5l7-6q2-1 2 2v20q0 3-2 2l-7-6H4q-2 0-2-2v-8q0-2 2-2"/>
+      <path d="M22 11q4 5 0 10m4-15q9 10 0 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="mute" viewBox="0 0 32 32">
+      <path d="M4 10h5l7-6q2-1 2 2v20q0 3-2 2l-7-6H4q-2 0-2-2v-8q0-2 2-2"/>
+      <path d="M22 12l8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="cog" viewBox="0 0 32 32">
+      <path fill-rule="evenodd" d="M13 1h6l1 4 3 1 4-1 3 5-3 3v6l3 3-3 5-4-1-3 1-1 4h-6l-1-4-3-1-4 1-3-5 3-3v-6l-3-3 3-5 4 1 3-1Zm3 9a6 6 0 1 0 .01 0"/>
+    </symbol>
+    <symbol id="home" viewBox="0 0 32 32"><path d="M2 14 14 3q2-2 4 0l12 11q2 3-2 3h-1v10q0 2-2 2h-6v-8h-6v8H7q-2 0-2-2V17H4q-4 0-2-3"/></symbol>
+    <symbol id="phones" viewBox="0 0 32 32"><path d="M2 22v-6a14 14 0 0 1 28 0v6h-4v-6a10 10 0 0 0-20 0v6Z"/><rect x="1" y="15" width="10" height="14" rx="4"/><rect x="21" y="15" width="10" height="14" rx="4"/></symbol>
+    <symbol id="play" viewBox="0 0 32 32"><path d="M6 5q0-4 4-2l18 11q3 2 0 4L10 29q-4 2-4-2Z"/></symbol>
+    <symbol id="stop" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="5"/></symbol>
+    <symbol id="note" viewBox="0 0 40 40"><path d="M13 10Q13 7 16 6L34 2Q37 1 37 4V26A8 6 -20 1 1 32 21V12L18 15V31A8 6 -20 1 1 13 26Z"/></symbol>
+    <symbol id="repeat" viewBox="0 0 32 32"><path d="M5 15a11 11 0 1 1 2 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M1 7 2 19 14 16Z"/></symbol>
+  </svg>
+  <header>
+    <div id="score" class="pill"><span class="picture star"></span><span id="total"></span></div>
+    <button id="back" class="round" aria-label="Voltar ao mapa" hidden><svg><use href="#home"/></svg></button>
+    <div class="tools">
+      <button id="sound" class="round" aria-label="Desligar a voz"><svg><use href="#voice"/></svg></button>
+      <button id="settings" class="round" aria-label="Definições"><svg><use href="#cog"/></svg></button>
+    </div>
+  </header>
+  <main id="map">
+    <div class="heading">
+      <h1 aria-label="Ilha dos Sons">
+        <svg class="left-note"><use href="#note"/></svg>
+        <span>Ilha</span> <small>dos</small> <span>Sons</span>
+        <svg class="right-note"><use href="#note"/></svg>
+      </h1>
+      <p>Escolhe um animal para jogar!</p>
+    </div>
+    <div id="islands">
+      <svg class="path" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M135 330 C265 460 215 150 377 165 S520 462 625 330 S720 130 865 165"/>
+      </svg>
+    </div>
+    <div class="foot">
+      <button id="ear" class="pill"><svg><use href="#phones"/></svg>Ouvido musical</button>
+      <button id="concert" class="pill gold"><svg><use href="#note"/></svg>A minha banda</button>
+    </div>
+  </main>
+  <main id="game" hidden></main>
+  <dialog id="options" aria-labelledby="prefs">
+    <form method="dialog">
+      <h2 id="prefs">Definições</h2>
+      <p>Escolhe a dificuldade de cada jogo.</p>
+      <div id="levels"></div>
+      <label>Perguntas por ronda
+        <select id="length"><option>3</option><option>5</option><option>7</option></select>
+      </label>
+      <label>Dicas visuais<input type="checkbox" id="hints"></label>
+      <button class="pill gold">Guardar</button>
+    </form>
+  </dialog>
+  <noscript>Ativa o JavaScript para jogar.</noscript>
+</body>
+</html>
