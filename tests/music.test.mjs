@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { question, matches, order, pairFor } from '../music.js'
+import { question, matches, order, pairFor, rhythms } from '../music.js'
 
 test('As rondas variam as respostas e respeitam o nível escolhido', () => {
   for (const level of [0, 1, 2]) {
@@ -32,7 +32,7 @@ test('Ouvido musical distingue altura, duração e sequências mistas', () => {
 test('Ritmo aceita mudanças uniformes de andamento e distingue a posição de uma pausa', () => {
   for (const level of [0, 1, 2]) {
     const { beats } = question(3, level, 0, 0)
-    assert.equal(beats.length, level + 1)
+    assert.ok([level + 1, level + 2].includes(beats.length))
     const taps = [3150]
     for (const gap of beats) taps.push(taps.at(-1) + gap * 1.25)
     assert.ok(matches(taps, beats, level))
@@ -65,4 +65,20 @@ test('As rondas permitem ouvir os oito instrumentos e os quatro animais', () => 
     }
     assert.equal(sounds.size, count)
   }
+})
+
+test('O tambor e o ditado variam as figuras e misturam durações no médio e no difícil', () => {
+  for (const level of [0, 1, 2]) {
+    const drum = rhythms[level].map((_, i) => question(3, level, 0, i).beats)
+    const dictation = rhythms[level + 1]
+    for (const patterns of [drum, dictation]) {
+      assert.equal(new Set(patterns.map(p => p.join(','))).size, patterns.length)
+      if (level > 0) {
+        assert.ok(patterns.length >= 7)
+        assert.ok(patterns.every(pattern => new Set(pattern).size === 2))
+      }
+    }
+    assert.ok(dictation.every(pattern => pattern.every(n => n === 1 || n === 2)))
+  }
+  assert.ok(rhythms[2].some(pattern => pattern.join('') === '221'))
 })

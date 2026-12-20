@@ -1,4 +1,4 @@
-const cacheName = 'ilha-dos-sons-v2'
+const cacheName = 'ilha-dos-sons-v3'
 const files = [
   './', './index.html', './style.css', './game.js', './music.js',
   './assets/OFL.txt', './assets/cao.mp3', './assets/estrela.png',
@@ -13,8 +13,26 @@ const files = [
   './assets/violino.mp3', './assets/xilofone.mp3'
 ]
 
+const requests = files.map(file => new Request(file, { cache: 'reload' }))
+
+async function fillCache() {
+  const cache = await caches.open(cacheName)
+  // addAll substitui os ficheiros em conjunto e mantém a cópia anterior se uma transferência falhar.
+  await cache.addAll(requests)
+  return cache
+}
+
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)))
+  event.waitUntil(fillCache().then(() => self.skipWaiting()))
+})
+self.addEventListener('message', event => {
+  if (event.data !== 'clearCache' || !event.ports[0]) return
+  event.waitUntil(fillCache().then(async cache => {
+    const current = new Set(requests.map(request => request.url))
+    const stale = (await cache.keys()).filter(request => !current.has(request.url))
+    await Promise.all(stale.map(request => cache.delete(request)))
+    event.ports[0].postMessage(true)
+  }).catch(() => event.ports[0].postMessage(false)))
 })
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys

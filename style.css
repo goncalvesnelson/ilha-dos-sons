@@ -26,12 +26,14 @@ body {
   min-height: 100dvh;
   background: url(assets/mar.webp) center / 100% 100% no-repeat;
   overscroll-behavior: none;
+  touch-action: pan-y;
+  -webkit-text-size-adjust: 100%;
 }
 button, select, input {
   font: inherit;
   color: inherit;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: pan-y;
   border: none;
 }
 button {
@@ -59,7 +61,9 @@ header {
   pointer-events: none;
 }
 header > * { pointer-events: auto }
-.tools { display: flex; gap: .6rem }
+.tools { display: flex; gap: .45rem }
+#refresh:disabled svg { animation: updating 1s linear infinite }
+@keyframes updating { to { transform: rotate(360deg) } }
 .pill, .round {
   background: linear-gradient(white,var(--cream));
   border: 3px solid white;
@@ -176,53 +180,55 @@ h1 svg {
 .animal2 { --u: 0%; --v: 100%; --light: #ffab3d; --dark: #e85c10; --shade: #b4420a }
 .animal3 { --u: 100%; --v: 100%; --light: #ff7184; --dark: #e62b65; --shade: #b31b4e }
 .island .star { position: absolute; top: 0; right: 3%; filter: drop-shadow(0 3px 1px #75440655) }
-.foot { display: flex; gap: 1.15rem; align-items: center; position: absolute; bottom: max(6%, env(safe-area-inset-bottom)); font-size: clamp(18px, 3.7vmin, 42px); min-height: 2.4em }
-.foot .pill { font-size: .92em; min-height: max(44px, 2.45em) }
+.foot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: absolute;
+  bottom: max(6%, env(safe-area-inset-bottom));
+  white-space: nowrap;
+  font-size: min(2.03vw, 3.35vh);
+  gap: 1.15vw;
+}
+.foot .pill { position: relative; font-size: .92em; padding-inline: .75em; min-height: max(46px, 2.65em) }
+.earned::after {
+  content: '';
+  position: absolute;
+  right: 3%;
+  top: -.75em;
+  width: 1.24em;
+  aspect-ratio: 1;
+  background: url(assets/estrela.png) center / contain;
+}
+#write svg { font-size: 1.3em }
+.cat { --y: 100%; width: 1.6em }
+#animals { padding-left: .5em }
+#game .reward > .picture:not(.star) { width: 75%; margin: auto }
 #concert svg { transform: rotate(-10deg) }
 @media (max-aspect-ratio: 11/10) {
-  #islands { top: 24%; height: 62%; width: 95%; flex-wrap: wrap; justify-content: space-around }
-  .island, .island:nth-of-type(even) { top: 0; width: min(44vw, 34vh); margin: 0 1%; font-size: min(3.35vw, 2.65vh) }
+  #islands { top: 22%; height: 59%; width: 95%; flex-wrap: wrap; justify-content: space-around }
+  .island, .island:nth-of-type(even) { top: 0; width: min(44vw, 32vh); margin: 0 1%; font-size: min(3.35vw, 2.65vh) }
   .path { display: none }
   h1 { font-size: min(10vw, 8.6vh) }
   .heading { top: 7% }
   .heading p { font-size: 3.4vw; margin-top: 1.4vh }
-  .foot { bottom: 4% }
+  .foot { bottom: 3% }
 }
 @media (max-width: 650px) and (orientation: portrait) {
   .heading { top: max(9%, 72px) }
   h1 { font-size: 11.6vw }
   .heading p { font-size: 4.6vw }
-  #islands { top: 26%; height: 58% }
+  #islands { top: 26%; height: 52% }
   .island, .island:nth-of-type(even) { width: 47%; font-size: 3.7vw }
-  .foot { bottom: 7% }
-}
-@media (max-height: 520px) and (orientation: landscape) {
-  :root { --size: 42px; --edge: 9px }
-  .heading { top: 3% }
-  .foot { bottom: 4% }
-  .tools { gap: 6px }
-}
-.foot { justify-content: center; white-space: nowrap; gap: 1.5vmin; font-size: min(2.4vw, 3.5vh) }
-.foot .pill { padding-inline: .82em }
-.cat { --y: 100%; width: 1.6em }
-#animals { padding-left: .5em }
-#game .reward > .picture:not(.star) { width: 75%; margin: auto }
-@media (max-aspect-ratio: 11/10) {
-  .foot { font-size: 2.85vw; bottom: 4.7% }
-  .foot .pill { padding-inline: .65em }
-  .earned::after { position: absolute; transform: translate(0, -1.3em) }
-}
-@media (max-width: 650px) and (orientation: portrait) {
-  #islands { top: 26%; height: 53% }
-  .foot { bottom: max(2%, env(safe-area-inset-bottom)); width: 100%; flex-wrap: wrap; font-size: 3.65vw }
-  #concert { flex-basis: 48% }
   #animals { order: -1 }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  .foot { font-size: 2.25vw; bottom: 3% }
   #islands { top: 26% }
+  :root { --size: 44px; --edge: 9px }
+  .heading { top: 3% }
+  .foot { bottom: 3% }
+  .tools { gap: 6px }
 }
-.earned::after { content: ''; width: 1.24em; aspect-ratio: 1; background: url(assets/estrela.png) center / contain }
 dialog {
   width: min(94vw, 23rem);
   max-height: 92dvh;
@@ -241,6 +247,8 @@ select, input { appearance: none; background: #dbf4ff; border-radius: .6rem; pad
 select { background: #dbf4ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M1 1L7 7L13 1' stroke='%23103f70' stroke-width='2' fill='none'/%3E%3C/svg%3E") right .5em center no-repeat; padding-right: 1.6em }
 input { appearance: auto; accent-color: var(--ocean); min-width: 44px }
 dialog button { margin-top: .65rem }
+#clearCache { color: var(--ocean); font-size: .9rem; padding-inline: .7em }
+#cacheStatus { margin: .8em 0 0 }
 #game { justify-content: center; gap: 2.5vmin; padding: 2vmin }
 #game h2 {
   font-size: clamp(29px, 6vmin, 80px);
@@ -307,8 +315,6 @@ dialog button { margin-top: .65rem }
   .players .picture { width: 26% }
 }
 @media (max-width: 650px) and (orientation: portrait) {
-  .foot { gap: 2.5vw; font-size: 3.85vw }
-  .foot .pill { padding-inline: .62em }
   .choice, #game p { font-size: 1rem }
   .choice { padding: .6em }
   .count3 { flex-wrap: wrap; width: 98% }
@@ -318,7 +324,6 @@ dialog button { margin-top: .65rem }
   .players button { width: 42vw }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  .foot { font-size: 15px }
   .choice, .actions .pill, #game p { font-size: .9rem }
   .choice { padding: .55em; width: 30vmin }
   .count0 { flex-direction: row }
@@ -332,4 +337,51 @@ dialog button { margin-top: .65rem }
 .choice .picture { transition: transform .3s ease }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important }
+}
+
+#paper {
+  display: flex;
+  gap: 1.6vmin;
+  max-width: 94vw;
+  background: var(--cream);
+  box-shadow: 0 .35em #8ad3e6, 0 .6em 1em #155a8859;
+  border: .22em solid white;
+  padding: 2.4vmin;
+  border-radius: 3vmin;
+  margin-block: 1.6vmin;
+}
+.slot {
+  width: min(20vw, 22vmin);
+  height: 14vmin;
+  min-height: 55px;
+  background: #e2f5fc;
+  border: max(2px,.38vmin) dashed #6ba7ca;
+  padding: 1.65vmin;
+  border-radius: 2vmin;
+}
+.slot.selected { border: max(3px,.5vmin) solid #8454de; background: #f1eaff }
+.slot.lit { background:#ffe788; border: max(3px,.5vmin) solid #ee9d14 }
+.slot, #pens .choice > span { display: flex; align-items: center; gap: 1.2vmin }
+.stroke { flex: 1; background: #154e82; height: max(7px,1.8vmin); border-radius: 100px; box-shadow: inset 0 -.36vmin #0c3560 }
+#pens { margin-block: 1.2vmin 3.2vmin }
+#pens .choice { padding: .8em .4em; font-size: clamp(16px,3.2vmin,32px); gap: .85em }
+#pens .choice > span { width: 70%; margin-top: .3em }
+#pens .choice:not(.lit):active { background: #ffe788 }
+#controls button:disabled { filter: saturate(.35); opacity: .76 }
+@media (max-aspect-ratio: 11/10) {
+  .foot { display: grid; grid-template-columns: 1fr 1fr; gap: 1.35vh 2vw; font-size: min(3.1vw, 2.4vh); bottom: 3% }
+  #pens .choice { width: 39vw }
+  #controls { gap: 1.5vw }
+  #controls .pill { font-size: 3.2vw; padding-inline: .68em }
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  .foot { width: 96%; font-size: 3.7vw }
+  .foot .pill { padding-inline: .42em }
+  #controls .pill { min-height: 48px; font-size: 3.65vw }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  #pens .choice { width: min(37vw, 44vmin); padding: .35em; gap: .45em }
+  #paper { margin-block: .4vmin }
+  .foot .pill { min-height: 44px }
+  #controls button { min-height: 44px }
 }

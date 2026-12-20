@@ -1,4 +1,4 @@
-import { games, names, bandParts, pairFor, order, question, matches, prepare, resetAudio, example, comparePair, playBeats, drum, chime, playStep } from './music.js'
+import { games, names, bandParts, pairFor, order, question, matches, prepare, resetAudio, example, comparePair, playBeats, drum, chime, playStep, rhythms, playStrokes, pulse } from './music.js'
 
 /** @param {string} id */
 function element(id) {
@@ -10,6 +10,7 @@ function element(id) {
 const map = element('map')
 const stage = element('game')
 const options = document.querySelector('dialog')
+const refresh = element('refresh')
 const sound = element('sound')
 const settings = element('settings')
 const back = element('back')
@@ -19,7 +20,8 @@ const prompts = [
   'Que instrumento ouves?',
   'Ouve e repete o ritmo no tambor.',
   'Ouve os dois exemplos. São iguais ou diferentes?',
-  'Quem fez este som?'
+  'Quem fez este som?',
+  'Ouve o ritmo. Depois escolhe os traços.'
 ]
 const levels = games.map((_, i) => Number(read('level' + i, '1', ['0', '1', '2'])))
 const stars = games.map((_, i) => read('star' + i, '0', ['0', '1']) === '1')
@@ -69,7 +71,7 @@ function home() {
   stage.replaceChildren()
   back.hidden = true
   element('score').hidden = false
-  settings.hidden = false
+  refresh.hidden = settings.hidden = false
   element('total').textContent = stars.filter(Boolean).length + ' / ' + games.length
   element('islands').querySelectorAll('button').forEach(button => button.remove())
   games.slice(0, 4).forEach((label, i) => {
@@ -79,15 +81,66 @@ function home() {
     button.onclick = () => start(i)
     element('islands').append(button)
   })
+  element('write').classList.toggle('earned', stars[6])
   element('animals').classList.toggle('earned', stars[5])
   element('ear').classList.toggle('earned', stars[4])
+}
+
+document.addEventListener('gesturestart', event => event.preventDefault(), { passive: false })
+
+refresh.onclick = async () => {
+  refresh.toggleAttribute('disabled', true)
+  try {
+    const registration = await navigator.serviceWorker?.getRegistration()
+    await registration?.update()
+    const worker = registration?.installing ?? registration?.waiting
+    if (worker) {
+      await new Promise(resolve => {
+        worker.onstatechange = () => {
+          if (worker.state === 'activated' || worker.state === 'redundant') resolve(undefined)
+        }
+      })
+    }
+  } catch {
+    // Sem rede, o jogo pode continuar a usar a versão guardada.
+  }
+  if (map.hidden || options?.open) refresh.removeAttribute('disabled')
+  else location.reload()
+}
+
+const clearCache = element('clearCache')
+const cacheStatus = element('cacheStatus')
+let cacheCleared = false
+clearCache.onclick = () => {
+  const worker = navigator.serviceWorker?.controller
+  cacheStatus.hidden = false
+  if (!worker || !navigator.onLine) {
+    cacheStatus.textContent = 'Abre o jogo com internet para limpar a cache.'
+    return
+  }
+  if (!confirm('Limpar a cache e voltar a descarregar o jogo? As estrelas e as definições ficam guardadas.')) {
+    cacheStatus.hidden = true
+    return
+  }
+  clearCache.toggleAttribute('disabled', true)
+  cacheStatus.textContent = 'A descarregar o jogo…'
+  const channel = new MessageChannel()
+  channel.port1.onmessage = event => {
+    channel.port1.close()
+    clearCache.removeAttribute('disabled')
+    cacheCleared = event.data
+    cacheStatus.textContent = cacheCleared ? 'Cache limpa. Toca em Guardar para atualizar o jogo.' : 'Não foi possível limpar a cache. Tenta outra vez.'
+  }
+  worker.postMessage('clearCache', [channel.port2])
 }
 
 back.onclick = home
 element('ear').onclick = () => start(4)
 element('animals').onclick = () => start(5)
-element('concert').onclick = () => start(6)
+element('write').onclick = () => start(6)
+element('concert').onclick = () => start(games.length)
 settings.onclick = () => {
+  cacheStatus.hidden = true
   element('levels').innerHTML = games.map((label, i) =>
     `<label>${label}<select id="level${i}">${['Fácil', 'Médio', 'Difícil'].map((name, j) =>
       `<option value="${j}" ${levels[i] === j ? 'selected' : ''}>${name}</option>`).join('')}</select></label>`
@@ -112,6 +165,7 @@ if (options) options.onsubmit = () => {
   if (tips instanceof HTMLInputElement) hints = tips.checked
   save('length', String(length))
   save('hints', hints ? '1' : '0')
+  if (cacheCleared) location.reload()
 }
 
 function showVoice() {
@@ -170,11 +224,15 @@ async function start(i = 0) {
   cancel()
   game = i
   round = 0
-  sequence = order(i === 2 || i === 5 ? levels[i] + 2 : 2, length)
+  let size = 2
+  if (i === 2 || i === 5) size = levels[i] + 2
+  if (i === 3) size = rhythms[levels[i]].length
+  if (i === 6) size = rhythms[levels[i] + 1].length
+  sequence = i === 3 || i === 6 ? order(size, Math.max(size, length)).slice(0, length) : order(size, length)
   group = Math.floor(Math.random() * (i === 2 ? 8 : 4))
   map.hidden = true
   stage.hidden = false
-  settings.hidden = element('score').hidden = true
+  refresh.hidden = settings.hidden = element('score').hidden = true
   back.hidden = false
   stage.innerHTML = '<h2>A preparar os sons…</h2>'
   const current = generation
@@ -187,7 +245,7 @@ async function start(i = 0) {
     return
   }
   if (current !== generation) return
-  if (i === 6) band()
+  if (i === games.length) band()
   else nextQuestion()
 }
 
@@ -199,6 +257,7 @@ function nextQuestion() {
   cancel()
   if (round === length) return complete()
   misses = 0
+  if (game === 6) return dictation(rhythms[levels[game] + 1][sequence[round]])
   task = question(game, levels[game], round, sequence[round], group)
   const choices = task.choices.map(i => `<button class="choice" id="answer${i}">${picture(i)}${names[i]}</button>`).join('')
   const beats = [0, ...task.beats].map((gap, i) => `<i style="margin-left:${i ? gap / 400 : 0}em"></i>`).join('')
@@ -326,6 +385,119 @@ function tap(time = 0) {
   }
 }
 
+/** @param {number[]} pattern */
+function dictation(pattern) {
+  const written = pattern.map(() => 0)
+  let cursor = 0
+  const lines = ['', '<span class="stroke"></span>', '<span class="stroke"></span><span class="stroke"></span>']
+  const words = ['Vazio', 'Um comprido', 'Dois curtos']
+  stage.innerHTML = `
+    <div class="progress">${progress()}</div>
+    <h2>${games[game]}</h2>
+    <p id="status" role="status">Ouve o ritmo…</p>
+    <div id="paper">${pattern.map(() => '<button class="slot"></button>').join('')}</div>
+    <div class="actions" id="pens">
+      <button id="long" class="choice"><span>${lines[1]}</span>${words[1]}</button>
+      <button id="short" class="choice"><span>${lines[2]}</span>${words[2]}</button>
+    </div>
+    <div class="actions" id="controls">
+      <button id="listen" class="pill">${icon('repeat')} Ouvir</button>
+      <button id="mine" class="pill">${icon('play')} O meu ritmo</button>
+      <button id="checkRhythm" class="pill gold">${icon('check')} Confirmar</button>
+    </div>`
+
+  const slots = element('paper').querySelectorAll('button')
+  const controls = stage.querySelectorAll('button')
+  function edit() {
+    ready = true
+    controls.forEach(button => { button.disabled = false })
+    slots.forEach((slot, i) => {
+      slot.disabled = !written[i] && i !== written.indexOf(0)
+      slot.classList.toggle('selected', cursor === i)
+      slot.classList.remove('lit')
+      slot.innerHTML = lines[written[i]]
+      slot.setAttribute('aria-label', 'Tempo ' + (i + 1) + '. ' + words[written[i]])
+    })
+    element('mine').toggleAttribute('disabled', !written.some(Boolean))
+    element('checkRhythm').toggleAttribute('disabled', written.includes(0))
+    status(written.includes(0) ? 'Escolhe os traços.' : 'Ouve o teu ritmo e confirma.')
+  }
+
+  /** @param {number[]} notes @param {string} title @param {() => void} done */
+  function listen(notes, title, done) {
+    cancel()
+    status(title)
+    controls.forEach(button => { button.disabled = true })
+    slots.forEach(slot => slot.classList.remove('selected'))
+    playStrokes(notes)
+    notes.forEach((_, i) => {
+      later(40 + i * pulse, () => slots[i].classList.add('lit'))
+      later(40 + (i + 1) * pulse, () => slots[i].classList.remove('lit'))
+    })
+    later(100 + notes.length * pulse, done)
+  }
+
+  function original() {
+    listen(pattern, 'Ouve o ritmo…', edit)
+  }
+
+  function enter(count = 1) {
+    if (!ready) return
+    cancel()
+    written[cursor] = count
+    cursor = written.indexOf(0)
+    if (cursor === -1) cursor = written.length - 1
+    playStrokes([count])
+    edit()
+  }
+
+  slots.forEach((slot, i) => {
+    slot.addEventListener('click', () => {
+      cursor = i
+      edit()
+    })
+  })
+  element('long').onclick = () => enter(1)
+  element('short').onclick = () => enter(2)
+  element('listen').onclick = original
+  element('mine').onclick = () => {
+    const filled = written.filter(Boolean)
+    listen(filled, 'O teu ritmo', edit)
+  }
+  element('checkRhythm').onclick = () => {
+    const difference = written.findIndex((value, i) => pattern[i] !== value)
+    if (difference < 0) return listen(written, 'O teu ritmo', () => grade(true))
+    misses++
+    if (hints) cursor = difference
+    listen(written, 'O teu ritmo', () => {
+      status('Ouve outra vez…')
+      speak('Agora ouve o meu ritmo.', () => later(250, original))
+    })
+  }
+
+  function demonstrateStroke(count = 1) {
+    if (count > 2) {
+      status(prompts[game])
+      return speak(prompts[game], original)
+    }
+    const label = count === 1 ? 'Um som comprido' : 'Dois sons curtos'
+    const button = element(count === 1 ? 'long' : 'short')
+    status(label)
+    button.classList.add('lit')
+    speak(label, () => {
+      playStrokes([count])
+      later(pulse + 200, () => {
+        button.classList.remove('lit')
+        demonstrateStroke(count + 1)
+      })
+    })
+  }
+
+  if (round > 0) return original()
+  controls.forEach(button => { button.disabled = true })
+  demonstrateStroke()
+}
+
 function answer(i = 0) {
   if (!ready) return
   if (i === task.answer) element('answer' + i).classList.add('lit')
@@ -367,7 +539,7 @@ function complete() {
   stage.innerHTML = `
     <h2>Ganhaste uma estrela!</h2>
     <div class="reward ${game < 4 ? 'animal' + game : ''}">
-      ${game < 4 ? '<span class="land"></span>' : game === 5 ? picture(12) : icon('phones')}
+      ${game < 4 ? '<span class="land"></span>' : game === 5 ? picture(12) : icon(game === 6 ? 'pencil' : 'phones')}
       <span class="picture star"></span>
     </div>
     <div class="actions">
@@ -377,7 +549,7 @@ function complete() {
     </div>`
   element('mapAgain').onclick = home
   element('again').onclick = () => start(game)
-  element('bandNow').onclick = () => start(6)
+  element('bandNow').onclick = () => start(games.length)
   speak('Muito bem! Ganhaste uma estrela!')
 }
 

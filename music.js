@@ -1,4 +1,4 @@
-export const games = ['Grave ou agudo', 'Lento ou rápido', 'Instrumentos', 'Ritmo', 'Ouvido musical', 'Quem fez este som?']
+export const games = ['Grave ou agudo', 'Lento ou rápido', 'Instrumentos', 'Ritmo', 'Ouvido musical', 'Quem fez este som?', 'Desenha o ritmo']
 export const names = [
   'Grave', 'Agudo', 'Lento', 'Rápido',
   'Piano', 'Flauta', 'Violino', 'Tambor', 'Trompete', 'Harpa', 'Xilofone', 'Triângulo',
@@ -16,10 +16,17 @@ const registers = [
   [[0, 1, 2], [1, 2, 3], [2, 3, 4], [3, 4, 5], [4, 5, 6]]
 ]
 
-const rhythms = [
-  [[640], [500], [760]],
-  [[520, 520], [440, 880], [880, 440], [600, 600]],
-  [[400, 800, 400], [800, 400, 400], [400, 400, 800], [380, 760, 760], [720, 720, 360]]
+// Cada intervalo do tambor vale uma ou duas unidades. No ditado, cada número indica quantos sons cabem numa pulsação.
+function mixed(size = 2) {
+  return Array.from({ length: 2 ** size - 2 }, (_, mask) =>
+    Array.from({ length: size }, (_, i) => 1 + ((mask + 1) >> i & 1)))
+}
+
+export const rhythms = [
+  [[1], [1, 1], [1, 2], [2, 1]],
+  [...mixed(2), ...mixed(3)],
+  [...mixed(3), ...mixed(4)],
+  mixed(5)
 ]
 
 /** @param {number} size @param {number} count */
@@ -64,11 +71,9 @@ export function question(game, level, round, index, group = 0) {
     return { choices: [16, 17], answer: 16 + index, beats: [], base: 0, pair }
   }
   if (game === 3) {
-    const patterns = rhythms[level]
-    let pattern = (round + index) % patterns.length
-    if (level === 1 && round < 2) pattern = 0
-    if (level === 1 && round === 2) pattern = index ? 1 : 2
-    return { choices: [], beats: patterns[pattern], answer: 7, base: 0 }
+    const unit = [520, 410, 350][level]
+    const beats = rhythms[level][index].map(value => value * unit)
+    return { choices: [], beats, answer: 7, base: 0 }
   }
   if (game === 2 || game === 5) {
     const pool = game === 2 ? [4, 7, 5, 6, 8, 10, 9, 11] : [12, 13, 14, 15]
@@ -103,7 +108,7 @@ export async function prepare(game) {
   resetAudio()
   await audio.resume()
   const sounds = [
-    piano, piano, instruments, drums, flute, animals,
+    piano, piano, instruments, drums, flute, animals, flute,
     [...piano, ...flute, ...drums, 'violino', 'violino-sol']
   ]
   const needed = new Set([...sounds[game], 'harpa', 'harpa-la'])
@@ -209,4 +214,17 @@ export function comparePair(pair) {
     sequence.forEach(([note, length], i) => sample(flute[note], now + n * separation + i * gap, length))
   })
   return separation * 1000
+}
+
+export const pulse = 820
+
+/** @param {number[]} pattern */
+export function playStrokes(pattern) {
+  const start = audio.currentTime + .04
+  pattern.forEach((count, i) => {
+    const interval = pulse / 1000 / count
+    for (let j = 0; j < count; j++) {
+      sample('flauta', start + i * pulse / 1000 + j * interval, interval * .87)
+    }
+  })
 }
