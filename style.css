@@ -84,12 +84,12 @@ header > * { pointer-events: auto }
 .picture {
   display: block;
   background: url(assets/figuras.webp) no-repeat;
-  background-size: 300% 300%;
+  background-size: 400% 400%;
   background-position: var(--x,0%) var(--y,0%);
   aspect-ratio: 1;
   width: 100%;
 }
-.star { --x: 100%; --y: 100%; width: calc(.86 * var(--size)) }
+.star { background: url(assets/estrela.png) center / contain no-repeat; width: calc(.86 * var(--size)) }
 #map, #game {
   height: 100vh;
   height: 100dvh;
@@ -151,31 +151,20 @@ h1 svg {
 .island:nth-of-type(even) { top: -15% }
 .land {
   width: 108%;
-  aspect-ratio: 1.54;
+  aspect-ratio: 1.5;
   display: block;
   background: url(assets/ilhas.webp) no-repeat;
-  background-size: 200% 205%;
+  background-size: 200% 200%;
   background-position: var(--u) var(--v);
   position: relative;
   filter: url(#silhouette) drop-shadow(0 5px 2px #06517638);
-}
-.animal2 .land, .animal3 .land { background-size: 200% 193%; aspect-ratio: 1.45 }
-.island::before {
-  content: "";
-  position: absolute;
-  background: #24e4dc8c;
-  bottom: 10%;
-  width: 96%;
-  height: 22%;
-  border-radius: 50%;
-  box-shadow: 0 0 0 .15em #fff9, 0 0 0 .38em #95fffc69, 0 .4em .55em #00658c6e;
 }
 .tag {
   z-index: 1;
   padding: .39em .9em .46em;
   border-radius: 2em;
   font-weight: 650;
-  margin-top: -.5em;
+  margin-top: -.25em;
   background: linear-gradient(var(--light), var(--dark));
   color: white;
   border: max(2px,.13em) solid white;
@@ -213,7 +202,26 @@ h1 svg {
   .foot { bottom: 4% }
   .tools { gap: 6px }
 }
-.foot { justify-content: center; white-space: nowrap }
+.foot { justify-content: center; white-space: nowrap; gap: 1.5vmin; font-size: min(2.4vw, 3.5vh) }
+.foot .pill { padding-inline: .82em }
+.cat { --y: 100%; width: 1.6em }
+#animals { padding-left: .5em }
+#game .reward > .picture:not(.star) { width: 75%; margin: auto }
+@media (max-aspect-ratio: 11/10) {
+  .foot { font-size: 2.85vw; bottom: 4.7% }
+  .foot .pill { padding-inline: .65em }
+  .earned::after { position: absolute; transform: translate(0, -1.3em) }
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  #islands { top: 26%; height: 53% }
+  .foot { bottom: max(2%, env(safe-area-inset-bottom)); width: 100%; flex-wrap: wrap; font-size: 3.65vw }
+  #concert { flex-basis: 48% }
+  #animals { order: -1 }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .foot { font-size: 2.25vw; bottom: 3% }
+  #islands { top: 26% }
+}
 .earned::after { content: ''; width: 1.24em; aspect-ratio: 1; background: url(assets/estrela.png) center / contain }
 dialog {
   width: min(94vw, 23rem);

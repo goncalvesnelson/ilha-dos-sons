@@ -1,11 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { question, matches, order } from '../music.js'
+import { question, matches, order, pairFor } from '../music.js'
 
 test('As rondas variam as respostas e respeitam o nível escolhido', () => {
   for (const level of [0, 1, 2]) {
-    for (const game of [0, 1, 2, 4]) {
-      const size = game === 2 ? level + 2 : 2
+    for (const game of [0, 1, 2, 4, 5]) {
+      const size = game === 2 || game === 5 ? level + 2 : 2
       for (const length of [3, 5, 7]) {
         const questions = order(size, length).map((answer, i) => question(game, level, i, answer))
         assert.equal(new Set(questions.map(q => q.answer)).size, Math.min(length, size))
@@ -21,7 +21,7 @@ test('Ouvido musical distingue altura, duração e sequências mistas', () => {
       for (const index of [0, 1]) {
         const { pair: [a, b], answer } = question(4, level, mode, index)
         assert.equal(a.length, level + (mode === 2 ? 2 : 1))
-        if (answer === 8) assert.deepEqual(a, b)
+        if (answer === 16) assert.deepEqual(a, b)
         else assert.notDeepEqual(a, b)
         if (mode < 2) assert.deepEqual(a.map(n => n[1 - mode]), b.map(n => n[1 - mode]))
       }
@@ -45,4 +45,24 @@ test('Ritmo aceita mudanças uniformes de andamento e distingue a posição de u
   assert.ok(!matches([0, 400, 1200], [600, 600], 1))
   assert.ok(!matches([0, 400, 1200], [800, 400], 1))
   assert.ok(!matches([0, 100, 200], [520, 520], 1))
+})
+
+test('A ajuda de duração mantém a altura da nota', () => {
+  for (const level of [0, 1, 2]) {
+    const [[first], [second]] = pairFor(1, level, 1, true)
+    assert.equal(first[0], second[0])
+    assert.notEqual(first[1], second[1])
+  }
+})
+
+test('As rondas permitem ouvir os oito instrumentos e os quatro animais', () => {
+  for (const [game, count] of [[2, 8], [5, 4]]) {
+    const sounds = new Set()
+    for (let group = 0; group < count; group++) {
+      const { choices, answer } = question(game, 2, 0, 0, group)
+      assert.equal(new Set(choices).size, 4)
+      sounds.add(answer)
+    }
+    assert.equal(sounds.size, count)
+  }
 })

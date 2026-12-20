@@ -1,4 +1,4 @@
-import { games, names, samples, order, question, matches, prepare, resetAudio, example, comparePair, playBeats, drum, chime, playBar } from './music.js'
+import { games, names, bandParts, pairFor, order, question, matches, prepare, resetAudio, example, comparePair, playBeats, drum, chime, playStep } from './music.js'
 
 /** @param {string} id */
 function element(id) {
@@ -18,7 +18,8 @@ const prompts = [
   'A segunda melodia é mais lenta ou mais rápida?',
   'Que instrumento ouves?',
   'Ouve e repete o ritmo no tambor.',
-  'Ouve os dois exemplos. São iguais ou diferentes?'
+  'Ouve os dois exemplos. São iguais ou diferentes?',
+  'Quem fez este som?'
 ]
 const levels = games.map((_, i) => Number(read('level' + i, '1', ['0', '1', '2'])))
 const stars = games.map((_, i) => read('star' + i, '0', ['0', '1']) === '1')
@@ -27,6 +28,7 @@ let hints = read('hints', '1', ['0', '1']) === '1'
 let length = Number(read('length', '5', ['3', '5', '7']))
 let game = 0
 let round = 0
+let group = 0
 /** @type {number[]} */
 let sequence = []
 let task = question(0, 1, 0, 0)
@@ -55,8 +57,8 @@ function icon(id = '') {
 }
 
 function picture(i = 0) {
-  if (i >= 8) return `<span aria-hidden="true" class="pair ${i === 9 ? 'different' : ''}"><i></i><i></i></span>`
-  return `<span class="picture" style="--x:${i % 3 * 50}%;--y:${Math.floor(i / 3) * 50}%"></span>`
+  if (i >= 16) return `<span aria-hidden="true" class="pair ${i === 17 ? 'different' : ''}"><i></i><i></i></span>`
+  return `<span class="picture" style="--x:${i % 4 * 100 / 3}%;--y:${Math.floor(i / 4) * 100 / 3}%"></span>`
 }
 
 function home() {
@@ -77,12 +79,14 @@ function home() {
     button.onclick = () => start(i)
     element('islands').append(button)
   })
+  element('animals').classList.toggle('earned', stars[5])
   element('ear').classList.toggle('earned', stars[4])
 }
 
 back.onclick = home
 element('ear').onclick = () => start(4)
-element('concert').onclick = () => start(5)
+element('animals').onclick = () => start(5)
+element('concert').onclick = () => start(6)
 settings.onclick = () => {
   element('levels').innerHTML = games.map((label, i) =>
     `<label>${label}<select id="level${i}">${['Fácil', 'Médio', 'Difícil'].map((name, j) =>
@@ -143,7 +147,8 @@ function speak(words = '', next = () => {}) {
   const utterance = new SpeechSynthesisUtterance(words)
   utterance.lang = 'pt-PT'
   utterance.rate = .94
-  const local = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-') === 'pt-PT' && v.localService)
+  const portuguese = speechSynthesis.getVoices().filter(v => v.lang.replace('_', '-') === 'pt-PT' && v.localService)
+  const local = portuguese.find(v => /premium|enhanced|melhorada/i.test(v.name)) ?? portuguese[0]
   if (local) utterance.voice = local
   let done = false
   function finish() {
@@ -165,7 +170,8 @@ async function start(i = 0) {
   cancel()
   game = i
   round = 0
-  sequence = order(i === 2 ? levels[i] + 2 : 2, length)
+  sequence = order(i === 2 || i === 5 ? levels[i] + 2 : 2, length)
+  group = Math.floor(Math.random() * (i === 2 ? 8 : 4))
   map.hidden = true
   stage.hidden = false
   settings.hidden = element('score').hidden = true
@@ -181,7 +187,7 @@ async function start(i = 0) {
     return
   }
   if (current !== generation) return
-  if (i === 5) band()
+  if (i === 6) band()
   else nextQuestion()
 }
 
@@ -193,7 +199,7 @@ function nextQuestion() {
   cancel()
   if (round === length) return complete()
   misses = 0
-  task = question(game, levels[game], round, sequence[round])
+  task = question(game, levels[game], round, sequence[round], group)
   const choices = task.choices.map(i => `<button class="choice" id="answer${i}">${picture(i)}${names[i]}</button>`).join('')
   const beats = [0, ...task.beats].map((gap, i) => `<i style="margin-left:${i ? gap / 400 : 0}em"></i>`).join('')
   const pad = `<button id="pad" aria-label="Tambor">${picture(7)}</button><div class="beats">${beats}</div>`
@@ -242,9 +248,10 @@ function demonstrate() {
     button.classList.add('lit')
     status(names[i])
     speak(names[i], () => {
-      const ms = i < 8 ? example(i, task.base, levels[game], game < 2)
-        : comparePair([[[392, .45]], [[i === 8 ? 392 : 587, .45]]]) * 2 - 300
-      if (game === 0) later(860, () => button.classList.add(i === 0 ? 'fall' : 'rise'))
+      const ms = game === 4
+        ? comparePair(pairFor(round % 3, levels[game], 1, i === 17)) * 2 - 300
+        : example(i, task.base, levels[game])
+      if (game === 0) later(1240, () => button.classList.add(i === 0 ? 'fall' : 'rise'))
       later(ms + 120, () => {
         button.classList.remove('lit', 'rise', 'fall')
         show(n + 1)
@@ -256,7 +263,7 @@ function demonstrate() {
 
 function play(explain = false) {
   resetTurn()
-  const prompt = game === 4 ? ['Ouve as notas.', 'Ouve a duração dos sons.', 'Ouve a altura e a duração.'][round % 3] : prompts[game]
+  const prompt = game === 4 ? ['Ouve as notas.', 'Ouve os sons curtos e compridos.', 'Ouve as notas e o tempo que duram.'][round % 3] : prompts[game]
   status(prompt)
   const listen = () => {
     if (game === 3) {
@@ -280,7 +287,7 @@ function play(explain = false) {
       later(delay * 2 - 420, invite)
     } else {
       status('Ouve…')
-      later(example(task.answer, task.base, levels[game], true), invite)
+      later(example(task.answer, task.base, levels[game]), invite)
     }
   }
   if (game === 4) speak(prompt + (explain ? " São iguais ou diferentes?" : ""), listen)
@@ -304,7 +311,7 @@ function invite() {
 
 function tap(time = 0) {
   if (!ready || time - taps[taps.length - 1] < 110) return
-  drum()
+  drum(taps.length)
   const dots = stage.querySelectorAll('.beats i')
   if (time - taps[taps.length - 1] > 2000) {
     taps = []
@@ -321,7 +328,7 @@ function tap(time = 0) {
 
 function answer(i = 0) {
   if (!ready) return
-  element('answer' + i).classList.add('lit')
+  if (i === task.answer) element('answer' + i).classList.add('lit')
   grade(i === task.answer, i)
 }
 
@@ -342,9 +349,16 @@ function grade(correct = false, picked = 7) {
     later(550, demonstrate)
     return
   }
-  if (game < 3) status('Escolheste ' + names[picked].toLowerCase() + '. Ouve a diferença.')
-  const duration = game < 3 ? example(picked, task.base, levels[game], true) : 400
-  later(duration + 250, () => play())
+  if (game === 3 || game === 4) {
+    speak(game === 3 ? 'Ouve mais devagar.' : 'Ouve os dois exemplos outra vez.', () => later(350, () => play()))
+    return
+  }
+  const feedback = 'Escolheste ' + names[picked].toLowerCase() + '. Ouve a diferença.'
+  status(feedback)
+  speak(feedback, () => {
+    const duration = example(picked, task.base, levels[game])
+    later(duration + 400, () => play())
+  })
 }
 
 function complete() {
@@ -353,7 +367,7 @@ function complete() {
   stage.innerHTML = `
     <h2>Ganhaste uma estrela!</h2>
     <div class="reward ${game < 4 ? 'animal' + game : ''}">
-      ${game < 4 ? '<span class="land"></span>' : icon('phones')}
+      ${game < 4 ? '<span class="land"></span>' : game === 5 ? picture(12) : icon('phones')}
       <span class="picture star"></span>
     </div>
     <div class="actions">
@@ -363,7 +377,7 @@ function complete() {
     </div>`
   element('mapAgain').onclick = home
   element('again').onclick = () => start(game)
-  element('bandNow').onclick = () => start(5)
+  element('bandNow').onclick = () => start(6)
   speak('Muito bem! Ganhaste uma estrela!')
 }
 
@@ -375,7 +389,7 @@ function band() {
   stage.innerHTML = `
     <h2>A minha banda</h2>
     <p>Toca nos animais para escolher quem toca.</p>
-    <div class="players">${samples.map((sample, i) => `
+    <div class="players">${bandParts.map((sample, i) => `
       <button class="animal${i}" aria-label="${sample}" aria-pressed="${tracks[i]}">
         <span class="land"></span>${picture(i + 4)}
       </button>`).join('')}
@@ -390,15 +404,21 @@ function band() {
     go.innerHTML = playing ? icon('stop') + ' Parar' : icon('play') + ' Tocar'
     stage.classList.toggle('music', playing)
     if (playing) {
-      let bars = 0
-      const bar = () => {
-        if (bars++ === 4) {
+      let beat = 0
+      let start = 0
+      const step = () => {
+        if (beat === 32) {
           playing = false
-          return perform()
+          go.innerHTML = icon('play') + ' Tocar'
+          stage.classList.remove('music')
+          return
         }
-        later(playBar(tracks, [72, 100, 140][speed]), bar)
+        const next = playStep(tracks, [72, 100, 140][speed], beat, start)
+        start = next.time
+        beat++
+        later(next.wait, step)
       }
-      bar()
+      step()
     }
   }
   stage.querySelectorAll('.players button').forEach((b, i) => {
@@ -407,14 +427,14 @@ function band() {
       b.setAttribute('aria-pressed', String(tracks[i]))
       go.toggleAttribute('disabled', !tracks.some(Boolean))
       if (go.hasAttribute('disabled')) playing = false
-      perform()
-      if (!playing && tracks[i]) example(i + 4, 0, 0, false)
+      if (!playing) perform()
+      if (!playing && tracks[i]) example(i + 4, 0, 0)
     })
   })
   element('tempo').onclick = () => {
     speed = (speed + 1) % 3
     element('tempo').textContent = ['Lento', 'Normal', 'Rápido'][speed]
-    perform()
+    if (!playing) speak(element('tempo').textContent ?? '')
   }
   go.onclick = () => {
     playing = !playing

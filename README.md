@@ -10,11 +10,18 @@ O jogo começa no nível médio. A roda dentada permite escolher um nível para 
 
 | Jogo | Fácil | Médio | Difícil |
 | --- | --- | --- | --- |
-| Grave ou agudo | 12 semitons | 7 semitons | 4 semitons |
+| Grave ou agudo | 17 ou 19 semitons | 12 semitons | 5 ou 7 semitons |
 | Lento ou rápido | Relação de 2 entre velocidades | 1,5 | 1,35 |
-| Instrumentos | Piano e tambor | Acrescenta flauta | Acrescenta violino |
+| Instrumentos | 2 instrumentos | 3 instrumentos | 4 instrumentos |
 | Ritmo | 2 batidas | 3 batidas, primeiro regulares | 4 batidas com intervalos diferentes |
 | Ouvido musical | 1 a 2 notas | 2 a 3 notas | 3 a 4 notas |
+| Quem fez este som? | 2 animais | 3 animais | 4 animais |
+
+O jogo **Instrumentos** escolhe um grupo em cada ronda. As oito opções são o piano, a flauta, o violino, o tambor, o trompete, a harpa, o xilofone e o triângulo.
+
+Em **Quem fez este som?**, a criança reconhece as gravações de um gato, um cão, uma ovelha e uma vaca.
+
+Em **Grave ou agudo**, o piano toca duas notas. O elefante corresponde a uma segunda nota mais grave. O pássaro corresponde a uma segunda nota mais aguda.
 
 Em **Ritmo**, a criança escolhe quando começa. Pode tocar um pouco mais depressa ou mais devagar se mantiver as proporções entre as batidas. Experimentem também bater palmas juntos.
 
@@ -63,4 +70,4 @@ NODE_PATH="$(npm root -g)" node tests/play.cjs
 
 - Ilustrações originais criadas com a ferramenta de geração de imagens da OpenAI.
 - [Fredoka](https://github.com/google/fonts/tree/main/ofl/fredoka), [SIL Open Font License 1.1](assets/OFL.txt).
-- Gravações da [Versilian Studios Chamber Orchestra Community Edition](https://github.com/sgossner/VSCO-2-CE), [CC0](https://github.com/sgossner/VSCO-2-CE/blob/master/LICENSE). O jogo usa excertos normalizados em MP3 de [piano](https://github.com/sgossner/VSCO-2-CE/blob/master/Keys/Upright%20Nr1/UR1_C4_mf_RR1.wav), [flauta](https://github.com/sgossner/VSCO-2-CE/blob/master/Woodwinds/Flute/susvib/LDFlute_susvib_C4_v1_1.wav), [violino](https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_C4_f.wav) e [tambor](https://github.com/sgossner/VSCO-2-CE/blob/master/Percussion/Snare2-HitNS_v5_rr1_Sum.wav).
+- [Gravações originais, autores e licenças](SONS.md).
