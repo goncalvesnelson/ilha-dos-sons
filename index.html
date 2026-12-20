@@ -61,7 +61,13 @@
         <span>Ilha</span> <small>dos</small> <span>Sons</span>
         <svg class="right-note"><use href="#note"/></svg>
       </h1>
-      <button class="pill" id="more">Mais jogos →</button>
+      <button class="pill" id="more" aria-label="Ir para o segundo mapa">
+        <svg aria-hidden="true" viewBox="0 0 92 32">
+          <circle cx="9" cy="16" r="8"/>
+          <circle cx="31" cy="16" r="6" fill="none" stroke="currentColor" stroke-width="3"/>
+          <path d="M53 16h34M75 4l12 12-12 12" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
     </div>
     <div id="islands">
       <svg class="path" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">

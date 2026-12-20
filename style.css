@@ -392,9 +392,12 @@ dialog button { margin-top: .65rem }
   pointer-events: auto;
   margin-top: 1.6vh;
   font-size: clamp(16px,2.7vmin,30px);
+  padding: .28em .9em;
   min-height: max(44px, 5.9vmin);
   color: #14517e;
 }
+#more svg { width: 4.6em; height: 1.6em }
+#more.previous svg { transform: scaleX(-1) }
 .adventure .land { background-image: url(assets/aventuras.webp) }
 .adventure .tag { font-size: .91em; white-space: nowrap; padding-inline: .62em }
 .contour { width: 100%; height: auto }

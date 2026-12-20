@@ -2,7 +2,11 @@
 
 [Jogar no navegador](https://goncalvesnelson.github.io/ilha-dos-sons/)
 
-Jogo de iniciação musical para crianças dos 5 aos 6 anos. Abre o mapa e toca num animal. Usa **Mais jogos →** para visitar o segundo mapa. Toca em **← Primeiro mapa** para voltar. No mapa, a seta circular atualiza o jogo. Durante uma pergunta, a seta circular repete o exemplo. Os jogos começam pela pergunta. Toca em **?** para ouvir os exemplos e depois a mesma pergunta.
+Jogo de iniciação musical para crianças dos 5 aos 6 anos. Abre o mapa e toca num animal. Toca na seta por baixo do título para mudar de mapa. O ponto preenchido indica o mapa atual. A seta circular no canto superior direito atualiza o jogo.
+
+Os jogos começam pela pergunta. Durante uma pergunta, a seta circular repete o exemplo. Toca em **?** para ouvir os exemplos e depois a mesma pergunta.
+
+No fim da ronda, toca em **Jogar outra vez** para repetir o jogo com o mesmo nível. **Mapa** volta ao mapa de onde saíste. **A minha banda** está no primeiro mapa.
 
 ## Para famílias e educadores
 

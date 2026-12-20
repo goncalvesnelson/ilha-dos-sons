@@ -14,6 +14,7 @@ const refresh = element('refresh')
 const sound = element('sound')
 const settings = element('settings')
 const back = element('back')
+const more = element('more')
 const replayPrompt = 'O som parou. Toca em Ouvir para tentar outra vez.'
 const prompts = [
   'O segundo som é mais grave ou mais agudo?',
@@ -110,7 +111,8 @@ function home() {
   refresh.hidden = settings.hidden = false
   element('islands').querySelectorAll('button').forEach(button => button.remove())
   element('extras').hidden = secondMap
-  element('more').textContent = secondMap ? '← Primeiro mapa' : 'Mais jogos →'
+  more.classList.toggle('previous', secondMap)
+  more.setAttribute('aria-label', secondMap ? 'Voltar ao primeiro mapa' : 'Ir para o segundo mapa')
   const first = secondMap ? 7 : 0
   games.slice(first, first + 4).forEach((label, slot) => {
     const i = first + slot
@@ -170,10 +172,10 @@ clearCache.onclick = () => {
   worker.postMessage('clearCache', [channel.port2])
 }
 
-element('more').onclick = () => {
+more.onclick = () => {
   secondMap = !secondMap
   home()
-  speak(secondMap ? 'Mais jogos! Escolhe um desafio.' : 'Escolhe um jogo!')
+  speak(secondMap ? 'Segundo mapa. Escolhe um jogo!' : 'Primeiro mapa. Escolhe um jogo!')
 }
 back.onclick = home
 element('ear').onclick = chooseListening
@@ -753,8 +755,7 @@ function complete() {
     <div class="actions">
       <button class="pill" id="mapAgain">${icon('home')} Mapa</button>
       ${game === 7 ? `<button class="pill" id="trace">${icon('pencil')} Traços</button>` : ''}
-      <button class="pill gold" id="bandNow">${icon('note')} A minha banda</button>
-      <button class="round" id="again" aria-label="Jogar outra vez">${icon('repeat')}</button>
+      <button class="pill gold" id="again">${icon('repeat')} Jogar outra vez</button>
     </div>`
   if (game === 7) element('trace').onclick = () => {
     if (!task.train) return
@@ -765,7 +766,6 @@ function complete() {
   }
   element('mapAgain').onclick = home
   element('again').onclick = () => start(game, durationOnly)
-  element('bandNow').onclick = () => start(games.length)
   speak('Muito bem!')
 }
 
