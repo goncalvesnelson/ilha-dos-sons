@@ -76,6 +76,7 @@ test('A mesma duração pode ser curta ou longa e o contraste diminui com o nív
     const [[middle, short], [long, other]] = pairs
     assert.equal(middle, other)
     assert.ok(Math.abs(long / middle - middle / short) < .001)
+    assert.ok(Math.abs(long / middle - [1.85, 1.65, 1.4][level]) < .001)
     assert.ok(long / middle < previous)
     previous = long / middle
   }

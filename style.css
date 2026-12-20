@@ -61,7 +61,7 @@ header {
   pointer-events: none;
 }
 header > * { pointer-events: auto }
-.tools { display: flex; gap: .45rem }
+.tools { margin-left: auto; display: flex; gap: .45rem }
 #refresh:disabled svg { animation: updating 1s linear infinite }
 @keyframes updating { to { transform: rotate(360deg) } }
 .pill, .round {
@@ -84,7 +84,6 @@ header > * { pointer-events: auto }
   box-shadow: inset 0 3px #fff3a8, 0 5px #db8213, 0 9px 14px #00578b73;
   color: #704012;
 }
-#score { gap: .4em; padding: 0 .76em 0 .23em; height: var(--size); letter-spacing: .04em }
 .picture {
   display: block;
   background: url(assets/figuras.webp) no-repeat;
@@ -93,7 +92,6 @@ header > * { pointer-events: auto }
   aspect-ratio: 1;
   width: 100%;
 }
-.star { background: url(assets/estrela.png) center / contain no-repeat; width: calc(.86 * var(--size)) }
 #map, #game {
   height: 100vh;
   height: 100dvh;
@@ -172,7 +170,6 @@ h1 svg {
 .animal1 { --u: 100%; --v: 0%; --light: #54ce54; --dark: #169343; --shade: #137047 }
 .animal2 { --u: 0%; --v: 100%; --light: #ffab3d; --dark: #e85c10; --shade: #b4420a }
 .animal3 { --u: 100%; --v: 100%; --light: #ff7184; --dark: #e62b65; --shade: #b31b4e }
-.island .star { position: absolute; top: 0; right: 3%; filter: drop-shadow(0 3px 1px #75440655) }
 .foot {
   display: flex;
   justify-content: center;
@@ -184,19 +181,10 @@ h1 svg {
   gap: 1.15vw;
 }
 .foot .pill { position: relative; font-size: .92em; padding-inline: .75em; min-height: max(46px, 2.65em) }
-.earned::after {
-  content: '';
-  position: absolute;
-  right: 3%;
-  top: -.75em;
-  width: 1.24em;
-  aspect-ratio: 1;
-  background: url(assets/estrela.png) center / contain;
-}
 #write svg { font-size: 1.3em }
 #animals .picture { width: 1.65em }
 #animals { padding-left: .5em }
-#game .reward > .picture:not(.star) { width: 75%; margin: auto }
+#game .reward > .picture { width: 75%; margin: auto }
 #concert svg { transform: rotate(-10deg) }
 @media (max-aspect-ratio: 11/10) {
   #islands { top: 22%; height: 59%; width: 95%; flex-wrap: wrap; justify-content: space-around }
@@ -237,6 +225,16 @@ label { display: flex; align-items: center; justify-content: space-between; gap:
 select, input { appearance: none; background: #dbf4ff; border-radius: .6rem; padding: .35rem; min-height: 44px; min-width: 6rem }
 select { background: #dbf4ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M1 1L7 7L13 1' stroke='%23103f70' stroke-width='2' fill='none'/%3E%3C/svg%3E") right .5em center no-repeat; padding-right: 1.6em }
 input { appearance: auto; accent-color: var(--ocean); min-width: 44px }
+#prefs { margin-bottom: .6rem; outline: none }
+#adjust { margin-top: .5rem; border-block: 2px solid #c6e8ed }
+summary { color: var(--ocean); cursor: pointer; min-height: 46px; padding: .65rem 0 }
+#levels { display: grid; padding-bottom: .35rem; text-align: left; font-size: .92rem }
+#levels select { font-size: 1rem }
+@media (min-width: 720px) {
+  dialog:has(details[open]) { width: min(94vw, 39rem); padding-block: .6rem 1rem }
+  #levels { grid-template-columns: repeat(2, 1fr); column-gap: 1.6rem }
+  #levels label { padding-block: .1rem }
+}
 dialog button { margin-top: .65rem }
 #clearCache { color: var(--ocean); font-size: .9rem; padding-inline: .7em }
 #cacheStatus { margin: .8em 0 0 }
@@ -297,7 +295,6 @@ dialog button { margin-top: .65rem }
 .beats i { width: 1em }
 .reward { position: relative; width: min(66vw, 54vmin); margin-block: 3vmin }
 .reward svg { font-size: 10rem; color: white }
-.reward .star { position: absolute; width: 34%; right: 0; top: -5% }
 .players button { width: min(21vw, 35vh); flex-direction: column }
 .players .picture { width: 30%; border-radius: 50%; padding: 0; box-shadow: 0 0 0 .18em white; background-color: white }
 .players [aria-pressed=false] { filter: grayscale(1); opacity: .68 }
@@ -423,10 +420,6 @@ dialog button { margin-top: .65rem }
 }
 @media (prefers-reduced-motion: reduce) { #pad.turn { animation: none } }
 
-@media (min-width: 860px) {
-  dialog { width: min(94vw, 44rem) }
-  #levels { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 1.4rem; text-align: left }
-}
 @media (max-width: 650px) {
   .actions:has(#trace) { flex-wrap: wrap; max-width: 94vw }
   #game h2 { max-width: 93vw }

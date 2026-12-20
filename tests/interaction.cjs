@@ -17,7 +17,7 @@ async function check(engine) {
         getVoices() { return [] },
         async speak(utterance) {
           window.words.push(utterance.text)
-          if (utterance.text.startsWith('Ouve as notas.')) {
+          if (window.audio && utterance.text.startsWith('Ouve as notas.')) {
             await window.audio.suspend()
             await new Promise(resolve => setTimeout(resolve, 150))
             await window.audio.resume()
@@ -29,11 +29,18 @@ async function check(engine) {
         constructor(text) { this.text = text }
       } })
       window.tones = []
+      window.lengths = []
       const start = AudioBufferSourceNode.prototype.start
       AudioBufferSourceNode.prototype.start = function (...args) {
+        this.when = args[0]
         window.audio = this.context
         window.tones.push(this.buffer)
         return start.call(this, ...args)
+      }
+      const stop = AudioBufferSourceNode.prototype.stop
+      AudioBufferSourceNode.prototype.stop = function (time) {
+        window.lengths.push(time - this.when)
+        return stop.call(this, time)
       }
       window.disconnected = []
       const disconnect = GainNode.prototype.disconnect
@@ -100,6 +107,7 @@ async function check(engine) {
     }
     await page.tap('#settings')
     await page.selectOption('#length', '3')
+    await page.tap('#adjust summary')
     await page.selectOption('#level3', '0')
     await page.tap('dialog button.gold')
     await page.route('**/flauta-mi.mp3', route => route.abort())
@@ -209,6 +217,7 @@ async function check(engine) {
     assert.ok(words.includes('Na caixa marcada, ouve um som longo.'))
     await page.tap('#back')
     await page.tap('#settings')
+    await page.tap('#adjust summary')
     await page.selectOption('#level8', '2')
     await page.tap('dialog button.gold')
     await page.tap('#more')
@@ -241,7 +250,6 @@ async function check(engine) {
         await page.evaluate(() => window.audio.suspend())
         await page.waitForSelector('#perform:enabled')
         assert.ok(await page.isDisabled('#finish'))
-        assert.equal(await page.evaluate(() => localStorage.getItem('ilha.star10')), null)
         assert.match(await page.evaluate(() => window.words.at(-1)), /Toca em Ouvir/)
         await page.tap('#perform')
         await page.waitForSelector('#finish:enabled')
@@ -250,6 +258,54 @@ async function check(engine) {
       }
       await page.tap('#back')
     }
+    await page.evaluate(() => {
+      localStorage.removeItem('ilha.level')
+      localStorage.removeItem('ilha.level11')
+      localStorage.setItem('ilha.level4', '0')
+      localStorage.setItem('ilha.level1', '1')
+      localStorage.setItem('ilha.star0', '1')
+    })
+    await page.reload()
+    await page.tap('#settings')
+    await page.tap('#adjust summary')
+    assert.equal(await page.inputValue('#level1'), 'auto')
+    assert.equal(await page.inputValue('#level4'), '0')
+    assert.equal(await page.inputValue('#level11'), '0')
+    await page.selectOption('#level', '2')
+    await page.selectOption('#level11', 'auto')
+    await page.tap('dialog button.gold')
+    await page.reload()
+    await page.tap('#settings')
+    assert.equal(await page.inputValue('#level'), '2')
+    assert.equal(await page.inputValue('#level4'), '0')
+    assert.equal(await page.inputValue('#level11'), 'auto')
+    await page.tap('dialog button.gold')
+    await page.tap('#concert')
+    await page.waitForSelector('.players button')
+    assert.equal(await page.locator('.players [aria-pressed=true]').count(), 4)
+    await page.tap('#back')
+    await page.tap('#ear')
+    await page.evaluate(() => { window.tones = [] })
+    await page.tap('#mixed')
+    await page.waitForSelector('#answer16:enabled')
+    assert.equal(await page.evaluate(() => window.tones.length), 2)
+    await page.tap('#back')
+    await page.tap('#ear')
+    await page.evaluate(() => { window.lengths = [] })
+    await page.tap('#duration')
+    await page.waitForSelector('#answer26:enabled')
+    const ratio = await page.evaluate(() => Math.max(...window.lengths) / Math.min(...window.lengths))
+    assert.ok(Math.abs(ratio - 1.4) < .001)
+    await page.tap('#back')
+    await page.tap('#settings')
+    await page.selectOption('#level', '1')
+    await page.tap('dialog button.gold')
+    await page.tap('#ear')
+    await page.evaluate(() => { window.lengths = [] })
+    await page.tap('#duration')
+    await page.waitForSelector('#answer26:enabled')
+    const medium = await page.evaluate(() => Math.max(...window.lengths) / Math.min(...window.lengths))
+    assert.ok(Math.abs(medium - 1.65) < .001)
     assert.deepEqual(errors, [])
     console.log(engine.name(), 'OK sem recompensa, tambor e toques rápidos')
   } finally {

@@ -6,7 +6,7 @@ Jogo de iniciação musical para crianças dos 5 aos 6 anos. Abre o mapa e toca 
 
 ## Para famílias e educadores
 
-O jogo começa no nível médio. A roda dentada permite escolher um nível para cada jogo, ativar dicas e escolher 3, 5 ou 7 perguntas. O altifalante liga ou desliga as instruções faladas. Os exemplos musicais continuam audíveis.
+O jogo começa no nível médio. A roda dentada permite escolher a dificuldade geral, afinar o nível de cada jogo, ativar dicas e escolher 3, 5 ou 7 perguntas. O altifalante liga ou desliga as instruções faladas. Os exemplos musicais continuam audíveis.
 
 | Jogo | Fácil | Médio | Difícil |
 | --- | --- | --- | --- |
@@ -40,9 +40,9 @@ Em **Desenha o ritmo**, ouve o ritmo. Cada caixa representa uma pulsação. Esco
 
 A partir do nível médio, o ditado alterna ritmos sem pausa e com uma pausa. Escolhe **Pausa** para marcar uma pulsação de silêncio. A caixa fica com o símbolo da pausa. Quando ouvires o ritmo, mantém a pulsação com o pé, mesmo durante o silêncio.
 
-Em **Ouvido musical**, escolham um dos dois exercícios. Ambos usam o nível de dificuldade de **Ouvido musical** e partilham a estrela.
+Em **Ouvido musical**, escolham um dos dois exercícios. Podes ajustar cada exercício separadamente em **Definições → Afinar por jogo**.
 
-- **Curto ou longo?** O mesmo instrumento toca duas vezes a mesma nota. Decide se o segundo som dura menos ou mais tempo. Nos níveis mais difíceis, a diferença diminui.
+- **Curto ou longo?** O mesmo instrumento toca duas vezes a mesma nota. Decide se o segundo som dura menos ou mais tempo. O som mais longo dura mais 85% no nível fácil, 65% no médio e 40% no difícil.
 - **Iguais ou diferentes?** Comparem dois exemplos. Primeiro muda apenas a altura. Depois muda apenas a duração. A terceira pergunta junta as duas propriedades. Em qualquer pergunta os exemplos podem ser iguais.
 
 No **Comboio dos ritmos**, ouve duas sequências na mesma nota. Decide se são iguais. A partir do nível médio, ambos os exemplos têm o mesmo número de sons. No fim, toca em **Traços** para escrever o segundo ritmo da última pergunta.
@@ -53,11 +53,11 @@ Em **Caminho da melodia**, segue as três notas do piano da esquerda para a dire
 
 Em **Quem desapareceu?**, ouve a banda duas vezes. A segunda vez, um músico fica em silêncio. Escolhe o instrumento que falta.
 
-Em **O maestro**, toca nos instrumentos para escolher a ordem dos músicos. Toca num lugar para trocar o instrumento. Podes repetir o mesmo instrumento. Ouve a composição e escolhe **Terminar** para ganhar uma estrela. Este jogo não tem respostas certas ou erradas.
+Em **O maestro**, toca nos instrumentos para escolher a ordem dos músicos. Toca num lugar para trocar o instrumento. Podes repetir o mesmo instrumento. Ouve a composição e escolhe **Terminar**. Este jogo não tem respostas certas ou erradas.
 
-Em **A minha banda**, escolham quem toca e experimentem os três andamentos. O jogo começa em **Moderado**. Toquem no botão para passar a **Rápido** e depois a **Lento**. Experimentem tirar um instrumento e descobrir que som desapareceu.
+Em **A minha banda**, escolham quem toca e experimentem os três andamentos. A banda começa com os quatro músicos em **Moderado**. Toquem no botão para passar a **Rápido** e depois a **Lento**. Experimentem tirar um instrumento e descobrir que som desapareceu.
 
-Cada ronda completa dá uma estrela ao respetivo jogo. Podem repetir as perguntas sem perder estrelas. O nível só muda quando alguém altera as definições. Ajustem a dificuldade à criança. Estes valores são escolhas de desenho e ainda precisam de testes com crianças.
+Os pontos no topo mostram o progresso na ronda. Em **Afinar por jogo**, a opção **Geral** acompanha a dificuldade geral. Um nível escolhido para um jogo mantém-se quando alteras a dificuldade geral. Ajustem a dificuldade à criança. Estes valores são escolhas de desenho e ainda precisam de testes com crianças.
 
 ## Referências pedagógicas
 
@@ -71,13 +71,13 @@ Cada ronda completa dá uma estrela ao respetivo jogo. Podem repetir as pergunta
 
 Abre o jogo no Safari com ligação à internet e deixa carregar os recursos antes de jogar sem rede. Para um acesso direto, usa **Partilhar → Adicionar ao ecrã principal**. Abre também esse atalho com rede na primeira utilização.
 
-Para procurar uma versão nova, toca na seta circular junto ao altifalante no mapa. A atualização mantém as estrelas e as definições. Se ainda vires a versão sem a seta, abre o jogo com rede, espera que carregue e volta a abrir.
+Para procurar uma versão nova, toca na seta circular junto ao altifalante no mapa. A atualização mantém as definições. Se ainda vires a versão sem a seta, abre o jogo com rede, espera que carregue e volta a abrir.
 
 Se ainda vires imagens antigas, escolhe **Definições → Limpar cache**. O jogo substitui os ficheiros locais e elimina os que já não usa. Depois, toca em **Guardar** para recarregar o jogo. Se a transferência falhar, conservas a cópia anterior.
 
 As instruções usam a síntese de voz do navegador em português de Portugal. A disponibilidade da voz sem rede depende do dispositivo. O navegador pode remover os recursos guardados se precisar de espaço.
 
-O jogo guarda as estrelas e as preferências no navegador. Não pede microfone, nome ou conta. Não inclui publicidade nem ferramentas de análise. O [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) gere os registos de acesso do alojamento.
+O jogo guarda as preferências no navegador. Não pede microfone, nome ou conta. Não inclui publicidade nem ferramentas de análise. O [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) gere os registos de acesso do alojamento.
 
 ## Desenvolvimento
 

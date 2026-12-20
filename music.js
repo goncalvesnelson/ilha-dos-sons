@@ -85,7 +85,7 @@ export function pairFor(mode, level, count, different) {
 export function question(game, level, round, index, group = 0, durationOnly = false, availableSounds = sources) {
   const size = level + 2
   if (durationOnly) {
-    const ratio = [1.65, 1.45, 1.25][level]
+    const ratio = [1.85, 1.65, 1.4][level]
     const middle = .45
     const lengths = Math.random() < .5 ? [middle, middle / ratio] : [middle * ratio, middle]
     if (index === 1) lengths.reverse()

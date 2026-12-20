@@ -1,7 +1,7 @@
-const cacheName = 'ilha-dos-sons-v7'
+const cacheName = 'ilha-dos-sons-v8'
 const files = [
   './', './index.html', './style.css', './game.js', './music.js',
-  './assets/OFL.txt', './assets/estrela.png', './assets/papagaio.png',
+  './assets/OFL.txt', './assets/papagaio.png',
   './assets/figuras.webp', './assets/flauta-la.mp3', './assets/flauta-mi.mp3',
   './assets/flauta.mp3', './assets/fredoka.ttf',
   './assets/sons.webp', './assets/objetos.webp', './assets/aventuras.webp', './assets/ilhas.webp',

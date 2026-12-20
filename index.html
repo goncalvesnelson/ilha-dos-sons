@@ -47,7 +47,6 @@
     <symbol id="repeat" viewBox="0 0 32 32"><path d="M5 15a11 11 0 1 1 2 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M1 7 2 19 14 16Z"/></symbol>
   </svg>
   <header>
-    <div id="score" class="pill"><span class="picture star"></span><span id="total"></span></div>
     <button id="back" class="round" aria-label="Voltar ao mapa" hidden><svg><use href="#home"/></svg></button>
     <div class="tools">
       <button id="refresh" class="round" aria-label="Atualizar o jogo" title="Atualizar o jogo"><svg><use href="#repeat"/></svg></button>
@@ -79,13 +78,23 @@
   <main id="game" hidden></main>
   <dialog id="options" aria-labelledby="prefs">
     <form method="dialog">
-      <h2 id="prefs">Definições</h2>
-      <p>Escolhe a dificuldade de cada jogo.</p>
-      <div id="levels"></div>
+      <h2 id="prefs" tabindex="-1" autofocus>Definições</h2>
+      <label>Dificuldade geral
+        <select id="level">
+          <option value="0">Fácil</option>
+          <option value="1">Médio</option>
+          <option value="2">Difícil</option>
+        </select>
+      </label>
       <label>Perguntas por ronda
         <select id="length"><option>3</option><option>5</option><option>7</option></select>
       </label>
       <label>Dicas visuais<input type="checkbox" id="hints"></label>
+      <details id="adjust">
+        <summary>Afinar por jogo</summary>
+        <p>Escolhe «Geral» para acompanhar a dificuldade geral.</p>
+        <div id="levels"></div>
+      </details>
       <div class="actions">
         <button class="pill gold">Guardar</button>
         <button class="pill" type="button" id="clearCache">Limpar cache</button>

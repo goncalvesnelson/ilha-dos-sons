@@ -28,8 +28,19 @@ const prompts = [
   'Que instrumento desapareceu?',
   'Escolhe os músicos pela ordem em que vão tocar.'
 ]
-const levels = games.map((_, i) => Number(read('level' + i, '1', ['0', '1', '2'])))
-const stars = games.map((_, i) => read('star' + i, '0', ['0', '1']) === '1')
+const levelValues = ['0', '1', '2']
+let generalLevel = read('level', '', levelValues)
+const adjustments = games.map((_, i) => read('level' + i, 'auto', [...levelValues, 'auto']))
+if (!generalLevel) {
+  // Antes do nível geral, Guardar gravava um nível para todos os jogos.
+  generalLevel = adjustments.every(value => value === adjustments[0]) && adjustments[0] !== 'auto' ? adjustments[0] : '1'
+  adjustments.forEach((value, i) => {
+    if (value === generalLevel) adjustments[i] = 'auto'
+  })
+}
+const durationIndex = adjustments.length
+adjustments.push(read('level' + durationIndex, adjustments[4], [...levelValues, 'auto']))
+let level = 1
 let voice = read('voice', '1', ['0', '1']) === '1'
 let hints = read('hints', '1', ['0', '1']) === '1'
 let length = Number(read('length', '5', ['3', '5', '7']))
@@ -96,9 +107,7 @@ function home() {
   stage.classList.remove('music')
   stage.replaceChildren()
   back.hidden = true
-  element('score').hidden = false
   refresh.hidden = settings.hidden = false
-  element('total').textContent = stars.filter(Boolean).length + ' / ' + games.length
   element('islands').querySelectorAll('button').forEach(button => button.remove())
   element('extras').hidden = secondMap
   element('more').textContent = secondMap ? '← Primeiro mapa' : 'Mais jogos →'
@@ -107,13 +116,10 @@ function home() {
     const i = first + slot
     const button = document.createElement('button')
     button.className = 'island animal' + slot + (secondMap ? ' adventure' : '')
-    button.innerHTML = `<span class="land"></span><span class="tag">${label}</span>${stars[i] ? '<span class="picture star"></span>' : ''}`
+    button.innerHTML = `<span class="land"></span><span class="tag">${label}</span>`
     button.onclick = () => start(i)
     element('islands').append(button)
   })
-  element('write').classList.toggle('earned', stars[6])
-  element('animals').classList.toggle('earned', stars[5])
-  element('ear').classList.toggle('earned', stars[4])
 }
 
 document.addEventListener('gesturestart', event => event.preventDefault(), { passive: false })
@@ -148,7 +154,7 @@ clearCache.onclick = () => {
     cacheStatus.textContent = 'Abre o jogo com internet para limpar a cache.'
     return
   }
-  if (!confirm('Limpar a cache e voltar a descarregar o jogo? As estrelas e as definições ficam guardadas.')) {
+  if (!confirm('Limpar a cache e voltar a descarregar o jogo? As definições ficam guardadas.')) {
     cacheStatus.hidden = true
     return
   }
@@ -176,9 +182,18 @@ element('write').onclick = () => start(6)
 element('concert').onclick = () => start(games.length)
 settings.onclick = () => {
   cacheStatus.hidden = true
-  element('levels').innerHTML = games.map((label, i) =>
-    `<label>${label}<select id="level${i}">${['Fácil', 'Médio', 'Difícil'].map((name, j) =>
-      `<option value="${j}" ${levels[i] === j ? 'selected' : ''}>${name}</option>`).join('')}</select></label>`
+  const general = element('level')
+  if (general instanceof HTMLSelectElement) general.value = generalLevel
+  element('adjust').removeAttribute('open')
+  const labels = [...games, 'Curto ou longo?']
+  labels[4] = 'Iguais ou diferentes?'
+  const order = games.map((_, i) => i)
+  order.splice(5, 0, durationIndex)
+  element('levels').innerHTML = order.map(i =>
+    `<label>${labels[i]}<select id="level${i}">
+      <option value="auto">Geral</option>
+      ${['Fácil', 'Médio', 'Difícil'].map((name, j) =>
+        `<option value="${j}" ${adjustments[i] === String(j) ? 'selected' : ''}>${name}</option>`).join('')}</select></label>`
   ).join('')
   const rounds = element('length')
   const tips = element('hints')
@@ -187,10 +202,15 @@ settings.onclick = () => {
   options?.showModal()
 }
 if (options) options.onsubmit = () => {
-  levels.forEach((_, i) => {
+  const general = element('level')
+  if (general instanceof HTMLSelectElement) {
+    generalLevel = general.value
+    save('level', generalLevel)
+  }
+  adjustments.forEach((_, i) => {
     const select = element('level' + i)
     if (select instanceof HTMLSelectElement) {
-      levels[i] = Number(select.value)
+      adjustments[i] = select.value
       save('level' + i, select.value)
     }
   })
@@ -261,7 +281,7 @@ function openGame() {
   cancel()
   map.hidden = true
   stage.hidden = false
-  refresh.hidden = settings.hidden = element('score').hidden = true
+  refresh.hidden = settings.hidden = true
   back.hidden = false
 }
 
@@ -269,25 +289,27 @@ async function start(i = 0, duration = false) {
   openGame()
   game = i
   durationOnly = duration
+  const adjustment = adjustments[duration ? durationIndex : i]
+  level = Number(adjustment === 'auto' || i === games.length ? generalLevel : adjustment)
   round = 0
   let size = 2
-  if ([2, 5, 8, 9].includes(i)) size = levels[i] + 2
-  if (i === 3) size = rhythms[levels[i]].length
-  if (i === 6) size = dictations[levels[i]].length
+  if ([2, 5, 8, 9].includes(i)) size = level + 2
+  if (i === 3) size = rhythms[level].length
+  if (i === 6) size = dictations[level].length
   sequence = i === 3 || i === 6 ? order(size, Math.max(size, length)).slice(0, length) : order(size, length)
-  if (i === 3 && levels[i] === 1) {
+  if (i === 3 && level === 1) {
     const starter = Math.random() < .5 ? 2 : 3
     sequence = [starter, ...sequence.filter(index => index !== starter)].slice(0, length)
   }
   let groups = 4
   if (i === 2) groups = 8
-  if (i === 6) groups = rests[levels[i]].length
-  if (i === 7) groups = dictations[levels[i]].length
+  if (i === 6) groups = rests[level].length
+  if (i === 7) groups = dictations[level].length
   group = Math.floor(Math.random() * groups)
   stage.innerHTML = '<h2>A preparar os sons…</h2>'
   const current = generation
   try {
-    const available = await prepare(i, levels[i], duration)
+    const available = await prepare(i, level, duration)
     if (current !== generation) return
     const instruments = available.timbres
     timbres = order(instruments.length, length).map(index => instruments[index])
@@ -340,12 +362,11 @@ function nextQuestion() {
   notes = timbres[round]
   if (game === 5) group = sourceGroups[round]
   if (game === 6) {
-    const level = levels[game]
     const pauses = rests[level]
     if (pauses.length && round % 2) return dictation(pauses[(group + Math.floor(round / 2)) % pauses.length])
     return dictation(dictations[level][sequence[round]])
   }
-  task = question(game, levels[game], round, sequence[round], group, durationOnly, availableSounds)
+  task = question(game, level, round, sequence[round], group, durationOnly, availableSounds)
   const choices = task.choices.map(i => `<button class="choice" id="answer${i}">${picture(i)}${names[i]}</button>`).join('')
   const beats = [0, ...task.beats].map((gap, i) => `<i style="margin-left:${i ? gap / 400 : 0}em"></i>`).join('')
   const pad = `<button id="pad" aria-label="Tambor">${picture(7)}</button><div class="beats">${beats}</div>`
@@ -394,9 +415,9 @@ function demonstrate() {
     speak(names[i], () => {
       resetAudio()
       let ms
-      if (game === 4 && !durationOnly) ms = comparePair(pairFor(round % 3, levels[game], 1, i === 17), notes) * 2 - 300
+      if (game === 4 && !durationOnly) ms = comparePair(pairFor(round % 3, level, 1, i === 17), notes) * 2 - 300
       else if (game === 7) ms = compareRhythms([[1, 2], i === 17 ? [2, 1] : [1, 2]], notes[1]) * 2 - 400
-      else ms = example(i, game === 2 || game === 9 ? 0 : task.base, levels[game], notes[1])
+      else ms = example(i, game === 2 || game === 9 ? 0 : task.base, level, notes[1])
       if (game === 0) button.classList.add(i === 0 ? 'fall' : 'rise')
       later(ms + 120, () => {
         button.classList.remove('lit', 'rise', 'fall')
@@ -438,7 +459,7 @@ function play(explain = false) {
     } else {
       status('Ouve…')
       const playSound = game === 0 || game === 1 ? comparison : example
-      later(playSound(task.answer, task.base, levels[game]), invite)
+      later(playSound(task.answer, task.base, level), invite)
     }
   }
   if (mixed) speak(prompt + (explain ? " São iguais ou diferentes?" : ""), listen)
@@ -502,13 +523,13 @@ function tap(time = 0) {
   } else {
     ready = false
     element('listen').toggleAttribute('disabled', true)
-    later(270, () => grade(matches(taps, task.beats, levels[game])))
+    later(270, () => grade(matches(taps, task.beats, level)))
   }
 }
 
 /** @param {number[]} pattern */
 function dictation(pattern) {
-  const withRests = game === 6 && levels[game] > 0
+  const withRests = game === 6 && level > 0
   const written = pattern.map(() => -1)
   let soundUntil = 0
   let cursor = 0
@@ -673,7 +694,6 @@ function grade(correct = false, picked = 7) {
   stage.querySelectorAll('button').forEach(node => { node.disabled = true })
   if (correct) {
     round++
-    if (round === length) awardStar()
     status('Muito bem!')
     stage.querySelectorAll('.progress i')[round - 1].classList.add('won')
     chime()
@@ -713,7 +733,7 @@ function grade(correct = false, picked = 7) {
     status(feedback)
     speak(feedback, () => {
       resetAudio()
-      const duration = example(picked, task.base, levels[game])
+      const duration = example(picked, task.base, level)
       later(duration + 400, () => {
         if (audioInterrupted()) return requestReplay()
         play(game === 0 || game === 1 || game === 8)
@@ -724,17 +744,11 @@ function grade(correct = false, picked = 7) {
   replayChoice()
 }
 
-function awardStar() {
-  stars[game] = true
-  save('star' + game, '1')
-}
-
 function complete() {
   stage.innerHTML = `
-    <h2>Ganhaste uma estrela!</h2>
+    <h2>Muito bem!</h2>
     <div class="reward ${game < 4 ? 'animal' + game : game >= 7 ? 'adventure animal' + (game - 7) : ''}">
       ${game < 4 || game >= 7 ? '<span class="land"></span>' : game === 5 ? picture(task.answer) : icon(game === 6 ? 'pencil' : 'phones')}
-      <span class="picture star"></span>
     </div>
     <div class="actions">
       <button class="pill" id="mapAgain">${icon('home')} Mapa</button>
@@ -752,11 +766,11 @@ function complete() {
   element('mapAgain').onclick = home
   element('again').onclick = () => start(game, durationOnly)
   element('bandNow').onclick = () => start(games.length)
-  speak('Muito bem! Ganhaste uma estrela!')
+  speak('Muito bem!')
 }
 
 function conduct() {
-  const size = levels[game] + 2
+  const size = level + 2
   const score = Array.from({ length: size }, () => -1)
   let cursor = 0
   let heard = false
@@ -830,7 +844,6 @@ function conduct() {
   }
   element('finish').onclick = () => {
     cancel()
-    awardStar()
     chime()
     complete()
   }
@@ -839,8 +852,7 @@ function conduct() {
 }
 
 function band() {
-  const tracks = stars.slice(0, 4)
-  if (!tracks.some(Boolean)) tracks.fill(true)
+  const tracks = bandParts.map(() => true)
   const prompt = 'Escolhe os músicos. Depois, toca no botão amarelo.'
   let playing = false
   const tempos = ['Lento', 'Moderado', 'Rápido']
