@@ -71,9 +71,19 @@ async function check(engine) {
       await page.tap(control)
     }
     await page.goto(process.argv[2] || 'http://127.0.0.1:8189/')
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } })
+      window.AudioContext = class extends AudioContext {
+        constructor() {
+          window.sessionAtStart = navigator.audioSession.type
+          super()
+        }
+      }
+    })
     await page.route('**/piano-C6.mp3', route => route.abort())
     await page.tap('.animal1')
     await page.waitForSelector('#answer2:enabled')
+    assert.equal(await page.evaluate(() => window.sessionAtStart), 'playback')
     await page.tap('#back')
     await page.unroute('**/piano-C6.mp3')
     for (const selector of ['.animal0', '.animal2', '#ear', '#animals', '#concert']) {
@@ -280,8 +290,17 @@ async function check(engine) {
     assert.equal(await page.inputValue('#level4'), '0')
     assert.equal(await page.inputValue('#level11'), 'auto')
     await page.tap('dialog button.gold')
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'audioSession', { value: {
+        set type(value) {
+          window.requestedSession = value
+          throw new DOMException('Denied', 'NotAllowedError')
+        }
+      } })
+    })
     await page.tap('#concert')
     await page.waitForSelector('.players button')
+    assert.equal(await page.evaluate(() => window.requestedSession), 'playback')
     assert.equal(await page.locator('.players [aria-pressed=true]').count(), 4)
     await page.tap('#back')
     await page.tap('#ear')

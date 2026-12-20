@@ -167,6 +167,12 @@ function recording(index) {
 /** @param {number} game @param {number} level @param {boolean} durationOnly */
 export async function prepare(game, level, durationOnly) {
   if (!audio) {
+    try {
+      const session = 'audioSession' in navigator && navigator.audioSession
+      if (session && typeof session === 'object' && 'type' in session) session.type = 'playback'
+    } catch {
+      // Se o navegador recusar o modo de reprodução, mantém a sessão de áudio predefinida.
+    }
     audio = new AudioContext()
     audio.onstatechange = () => {
       // O relógio do áudio pode parar enquanto o jogo avança para a resposta.

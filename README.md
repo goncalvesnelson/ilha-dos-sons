@@ -75,6 +75,8 @@ Os pontos no topo mostram o progresso na ronda. Em **Afinar por jogo**, a opçã
 
 Abre o jogo no Safari com ligação à internet e deixa carregar os recursos antes de jogar sem rede. Para um acesso direto, usa **Partilhar → Adicionar ao ecrã principal**. Abre também esse atalho com rede na primeira utilização.
 
+Ao iniciar o primeiro jogo, o navegador tenta usar o modo de reprodução de música para que possas ouvir os sons em modo silencioso. Isto pode interromper a música de outra aplicação. Se o navegador não aceitar este modo e não ouvires os sons, desativa o modo silencioso e verifica o volume multimédia.
+
 Para procurar uma versão nova, toca na seta circular junto ao altifalante no mapa. A atualização mantém as definições. Se ainda vires a versão sem a seta, abre o jogo com rede, espera que carregue e volta a abrir.
 
 Se ainda vires imagens antigas, escolhe **Definições → Limpar cache**. O jogo substitui os ficheiros locais e elimina os que já não usa. Depois, toca em **Guardar** para recarregar o jogo. Se a transferência falhar, conservas a cópia anterior.
