@@ -36,3 +36,6 @@ As gravações pertencem à coleção [Versilian Studios Chamber Orchestra Commu
 | violino.mp3 | [LLVln_ArcoVib_C4_p.wav](https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_C4_p.wav) |
 | violino-sol.mp3 | [LLVln_ArcoVib_G3_p.wav](https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_G3_p.wav) |
 | xilofone.mp3 | [Xylo_Medium_C4_ff_01_far.wav](https://github.com/sgossner/VSCO-2-CE/blob/master/Percussion/Xylo/Xylo_Medium_C4_ff_01_far.wav) |
+| trompete-fa.mp3 | [Sum_SHTrumpet_sus_F4_v3_rr1.wav](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_F4_v3_rr1.wav) |
+| triangulo2.mp3 | [Triangle6-Hit_v2_rr2_Sum.wav](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Triangle6-Hit_v2_rr2_Sum.wav) |
+| xilofone-sol.mp3 | [Xylo_Medium_G4_ff_01_far.wav](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Xylo/Xylo_Medium_G4_ff_01_far.wav) |

@@ -1,10 +1,10 @@
-const cacheName = 'ilha-dos-sons-v4'
+const cacheName = 'ilha-dos-sons-v5'
 const files = [
   './', './index.html', './style.css', './game.js', './music.js',
   './assets/OFL.txt', './assets/cao.mp3', './assets/estrela.png',
   './assets/figuras.webp', './assets/flauta-la.mp3', './assets/flauta-mi.mp3',
   './assets/flauta.mp3', './assets/fredoka.ttf', './assets/gato.mp3',
-  './assets/harpa-la.mp3', './assets/harpa.mp3', './assets/ilhas.webp',
+  './assets/aventuras.webp', './assets/ilhas.webp',
   './assets/mar.webp', './assets/ovelha.mp3', './assets/piano-C3.mp3',
   './assets/piano-C5.mp3', './assets/piano-C6.mp3', './assets/piano-G3.mp3',
   './assets/piano-G4.mp3', './assets/piano-G5.mp3', './assets/piano.mp3',
@@ -13,12 +13,15 @@ const files = [
   './assets/violino.mp3', './assets/xilofone.mp3'
 ]
 
+const optional = ['harpa', 'harpa-la', 'trompete-fa', 'triangulo2', 'xilofone-sol']
+  .map(name => new Request('./assets/' + name + '.mp3', { cache: 'reload' }))
 const requests = files.map(file => new Request(file, { cache: 'reload' }))
 
 async function fillCache() {
   const cache = await caches.open(cacheName)
   // addAll substitui os ficheiros em conjunto e mantém a cópia anterior se uma transferência falhar.
   await cache.addAll(requests)
+  await Promise.allSettled(optional.map(request => cache.add(request)))
   return cache
 }
 
@@ -28,7 +31,7 @@ self.addEventListener('install', event => {
 self.addEventListener('message', event => {
   if (event.data !== 'clearCache' || !event.ports[0]) return
   event.waitUntil(fillCache().then(async cache => {
-    const current = new Set(requests.map(request => request.url))
+    const current = new Set([...requests, ...optional].map(request => request.url))
     const stale = (await cache.keys()).filter(request => !current.has(request.url))
     await Promise.all(stale.map(request => cache.delete(request)))
     event.ports[0].postMessage(true)

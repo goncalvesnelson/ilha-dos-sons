@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { question, matches, order, pairFor, rhythms } from '../music.js'
+import { question, matches, order, pairFor, rhythms, dictations } from '../music.js'
 
 test('As rondas variam as respostas e respeitam o nível escolhido', () => {
   for (const level of [0, 1, 2]) {
@@ -45,6 +45,8 @@ test('Ritmo aceita mudanças uniformes de andamento e distingue a posição de u
   assert.ok(!matches([0, 400, 1200], [600, 600], 1))
   assert.ok(!matches([0, 400, 1200], [800, 400], 1))
   assert.ok(!matches([0, 100, 200], [520, 520], 1))
+  assert.ok(!matches([0, 500, 980, 1460], [820, 410, 410], 1))
+  assert.ok(matches([0, 760, 1140, 1560], [820, 410, 410], 1))
 })
 
 test('A ajuda de duração mantém a altura da nota', () => {
@@ -70,7 +72,7 @@ test('As rondas permitem ouvir os oito instrumentos e os quatro animais', () => 
 test('O tambor e o ditado variam as figuras e misturam durações no médio e no difícil', () => {
   for (const level of [0, 1, 2]) {
     const drum = rhythms[level].map((_, i) => question(3, level, 0, i).beats)
-    const dictation = rhythms[level + 1]
+    const dictation = dictations[level]
     for (const patterns of [drum, dictation]) {
       assert.equal(new Set(patterns.map(p => p.join(','))).size, patterns.length)
       if (level > 0) {
@@ -81,4 +83,30 @@ test('O tambor e o ditado variam as figuras e misturam durações no médio e no
     assert.ok(dictation.every(pattern => pattern.every(n => n === 1 || n === 2)))
   }
   assert.ok(rhythms[2].some(pattern => pattern.join('') === '221'))
+})
+
+test('O comboio muda a posição dos sons sem mudar a sua quantidade a partir do médio', () => {
+  for (const level of [0, 1, 2]) {
+    for (let i = 0; i < dictations[level].length; i++) {
+      for (const answer of [0, 1]) {
+        const { train: [a, b] } = question(7, level, i, answer)
+        if (answer) assert.notDeepEqual(a, b)
+        else assert.deepEqual(a, b)
+        if (level) assert.deepEqual([...a].sort(), [...b].sort())
+      }
+    }
+  }
+})
+
+test('A melodia e a banda apresentam duas, três ou quatro opções distintas', () => {
+  for (const game of [8, 9]) {
+    for (const level of [0, 1, 2]) {
+      for (let i = 0; i < level + 2; i++) {
+        const { choices, answer } = question(game, level, i, i, 3)
+        assert.equal(new Set(choices).size, level + 2)
+        assert.equal(choices[i], answer)
+        assert.ok(choices.every(n => game === 8 ? n >= 18 && n <= 21 : n >= 4 && n <= 7))
+      }
+    }
+  }
 })

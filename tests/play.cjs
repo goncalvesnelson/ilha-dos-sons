@@ -65,7 +65,7 @@ async function play(engine) {
         assert.equal(await page.locator('.choice').count(), 4)
       }
       if (game === 3) {
-        for (const intervals of [[390, 790], [790, 390, 390], [390, 790, 390]]) {
+        for (const intervals of [[790, 390, 390], [390, 790], [390, 390, 790]]) {
           await page.tap('#pad:enabled')
           for (const gap of intervals) {
             await page.waitForTimeout(gap)
@@ -77,7 +77,7 @@ async function play(engine) {
         for (const answer of answers) await page.tap('#answer' + answer + ':enabled')
       }
       await page.tap('#mapAgain')
-      assert.equal(await page.textContent('#total'), (game + 1) + ' / 7')
+      assert.equal(await page.textContent('#total'), (game + 1) + ' / 11')
       console.log(engine.name(), 'OK', game + 1)
     }
     await page.tap('#write')
@@ -92,6 +92,7 @@ async function play(engine) {
     assert.equal(await page.locator('.won').count(), 0)
     await page.tap('.slot:nth-child(2)')
     await page.tap('#short')
+    await page.waitForSelector('#mine:enabled')
     await page.evaluate(() => { window.notes = [] })
     await page.tap('#mine')
     await page.waitForSelector('#checkRhythm:enabled')
@@ -131,7 +132,7 @@ async function play(engine) {
     await Promise.all([page.waitForEvent('load'), page.tap('dialog button.gold')])
     await page.context().setOffline(true)
     await Promise.all([page.waitForEvent('load'), page.tap('#refresh')])
-    assert.equal(await page.textContent('#total'), '7 / 7')
+    assert.equal(await page.textContent('#total'), '7 / 11')
     await page.tap('#settings')
     assert.equal(await page.inputValue('#level2'), '2')
     assert.equal(await page.inputValue('#length'), '3')
@@ -153,6 +154,35 @@ async function play(engine) {
     await page.tap('#animals')
     await page.waitForSelector('#answer15:enabled')
     await page.tap('#back')
+    await page.evaluate(() => { Math.random = () => 0 })
+    await page.tap('#more')
+    for (const [i, answers] of [[17, 16, 16], [19, 20, 18], [5, 6, 4]].entries()) {
+      await islands.nth(i).tap()
+      for (const answer of answers) await page.tap('#answer' + answer + ':enabled')
+      if (i === 0) {
+        await page.tap('#trace')
+        for (const stroke of ['short', 'short', 'long']) await page.tap('#' + stroke + ':enabled')
+        await page.tap('#checkRhythm:enabled')
+      }
+      await page.tap('#mapAgain')
+      assert.equal(await page.textContent('#total'), (8 + i) + ' / 11')
+      console.log(engine.name(), 'OK', 8 + i)
+    }
+    await islands.nth(3).tap()
+    assert.ok(await page.isDisabled('#perform'))
+    for (const i of [1, 2, 3]) await page.tap('#musicians button:nth-child(' + i + ')')
+    await page.tap('#perform')
+    await page.waitForSelector('#finish:enabled')
+    await page.tap('#scoreLine button:nth-child(2)')
+    await page.tap('#musicians button:nth-child(4)')
+    assert.ok(await page.isDisabled('#finish'))
+    assert.match(await page.getAttribute('#scoreLine button:nth-child(2)', 'aria-label'), /Tambor/)
+    await page.tap('#perform')
+    await page.tap('#finish:enabled')
+    await page.tap('#mapAgain')
+    assert.equal(await page.textContent('#total'), '11 / 11')
+    await page.tap('#more')
+    await page.waitForSelector('#write:visible')
     assert.deepEqual(errors, [])
     console.log(engine.name(), 'OK banda, progresso e modo offline')
   } finally {

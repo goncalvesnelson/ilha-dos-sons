@@ -128,13 +128,6 @@ h1 svg {
 }
 .left-note { color: #ff517d; left: -1.62em; transform: rotate(-18deg) }
 .right-note { color: #9c58f8; right: -1.65em; transform: rotate(19deg) }
-.heading p {
-  margin-top: 2.2vh;
-  color: #114778;
-  text-shadow: 0 1px 2px #ffffff94;
-  font-size: min(2.4vw, 3.65vh);
-  font-weight: 550;
-}
 #islands {
   position: absolute;
   top: 29%;
@@ -211,13 +204,11 @@ h1 svg {
   .path { display: none }
   h1 { font-size: min(10vw, 8.6vh) }
   .heading { top: 7% }
-  .heading p { font-size: 3.4vw; margin-top: 1.4vh }
   .foot { bottom: 3% }
 }
 @media (max-width: 650px) and (orientation: portrait) {
   .heading { top: max(9%, 72px) }
   h1 { font-size: 11.6vw }
-  .heading p { font-size: 4.6vw }
   #islands { top: 26%; height: 52% }
   .island, .island:nth-of-type(even) { width: 47%; font-size: 3.7vw }
   #animals { order: -1 }
@@ -385,3 +376,45 @@ dialog button { margin-top: .65rem }
   .foot .pill { min-height: 44px }
   #controls button { min-height: 44px }
 }
+
+#more {
+  pointer-events: auto;
+  margin-top: 1.6vh;
+  font-size: clamp(16px,2.7vmin,30px);
+  min-height: max(44px, 5.9vmin);
+  color: #14517e;
+}
+.adventure .land { background-image: url(assets/aventuras.webp) }
+.adventure .tag { font-size: .91em; white-space: nowrap; padding-inline: .62em }
+.contour { width: 100%; height: auto }
+#scoreLine { display: flex; gap: 1.6vmin }
+#scoreLine .slot { justify-content: center; width: min(20vw,16vmin); height: min(20vw,16vmin); background-color: var(--cream); font-size: 4vmin }
+#scoreLine .picture { height: 100%; width: auto }
+#musicians { margin: 1.5vmin auto; min-height: 0 }
+#musicians .choice { width: min(20vw,24vmin); padding: .5em; font-size: max(15px,2.6vmin) }
+#musicians .picture { width: 70% }
+#pad.turn { animation: turn .6s ease-in-out 2 alternate }
+@keyframes turn { to { transform: scale(1.09) } }
+@media (max-aspect-ratio:11/10) {
+  #musicians .choice { width: min(37vw,22vh) }
+  #musicians .picture { width: 54% }
+  #more { margin-top: 1vh }
+}
+@media (max-height:520px) and (orientation:landscape) {
+  #more { margin-top: .5vh; font-size: 14px; padding-block: 0 }
+  #musicians .choice { width: 31vh; padding: .2em; gap: .1em; font-size: 13px }
+  #musicians .picture { width: 50% }
+  #scoreLine .slot { height: 14vh; width: 16vh }
+  #game:has(#scoreLine) { gap: 1vh }
+}
+@media (prefers-reduced-motion: reduce) { #pad.turn { animation: none } }
+
+@media (min-width: 860px) {
+  dialog { width: min(94vw, 44rem) }
+  #levels { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 1.4rem; text-align: left }
+}
+@media (max-width: 650px) {
+  .actions:has(#trace) { flex-wrap: wrap; max-width: 94vw }
+  #game h2 { max-width: 93vw }
+}
+#finish:disabled, #perform:disabled { filter: grayscale(.85); opacity: .7 }

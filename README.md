@@ -2,7 +2,7 @@
 
 [Jogar no navegador](https://goncalvesnelson.github.io/ilha-dos-sons/)
 
-Jogo de iniciação musical para crianças dos 5 aos 6 anos. Abre o mapa e toca num animal. Cada jogo começa com um exemplo. No mapa, a seta circular atualiza o jogo. Durante uma pergunta, a seta circular repete o exemplo. O ponto de interrogação repete a demonstração.
+Jogo de iniciação musical para crianças dos 5 aos 6 anos. Abre o mapa e toca num animal. Usa **Mais jogos →** para visitar o segundo mapa. Toca em **← Primeiro mapa** para voltar. No mapa, a seta circular atualiza o jogo. Durante uma pergunta, a seta circular repete o exemplo. O ponto de interrogação repete a demonstração.
 
 ## Para famílias e educadores
 
@@ -13,24 +13,36 @@ O jogo começa no nível médio. A roda dentada permite escolher um nível para 
 | Grave ou agudo | 17 ou 19 semitons | 12 semitons | 5 ou 7 semitons |
 | Lento ou rápido | Relação de 2 entre velocidades | 1,5 | 1,35 |
 | Instrumentos | 2 instrumentos | 3 instrumentos | 4 instrumentos |
-| Ritmo | 2 ou 3 batidas | 3 ou 4 batidas | 4 ou 5 batidas |
+| Ritmo | 2 ou 3 batidas | 3 a 5 batidas | 4 ou 5 batidas |
 | Ouvido musical | 1 a 2 notas | 2 a 3 notas | 3 a 4 notas |
 | Quem fez este som? | 2 animais | 3 animais | 4 animais |
 | Desenha o ritmo | 2 ou 3 pulsações | 3 ou 4 pulsações | 5 pulsações |
+| Comboio dos ritmos | 2 ou 3 pulsações | 3 ou 4 pulsações | 5 pulsações |
+| Caminho da melodia | Sobe e desce | Também inclui o monte | Também inclui o vale |
+| Quem desapareceu? | 2 músicos | 3 músicos | 4 músicos |
+| O maestro | 2 lugares | 3 lugares | 4 lugares |
 
-O jogo **Instrumentos** escolhe um grupo em cada ronda. As oito opções são o piano, a flauta, o violino, o tambor, o trompete, a harpa, o xilofone e o triângulo.
+O jogo **Instrumentos** escolhe um grupo em cada ronda. As oito opções são o piano, a flauta, o violino, o tambor, o trompete, a harpa, o xilofone e o triângulo. Cada instrumento tem duas gravações. Depois das primeiras perguntas, o jogo usa outro exemplo do mesmo instrumento.
 
 Em **Quem fez este som?**, a criança reconhece as gravações de um gato, um cão, uma ovelha e uma vaca.
 
 Em **Grave ou agudo**, o piano toca duas notas. O elefante corresponde a uma segunda nota mais grave. O pássaro corresponde a uma segunda nota mais aguda.
 
-Em **Ritmo**, a criança escolhe quando começa. Pode tocar um pouco mais depressa ou mais devagar se mantiver as proporções entre as batidas. Experimentem também bater palmas juntos.
+Em **Ritmo**, a criança escolhe quando começa. Pode tocar um pouco mais depressa ou mais devagar se mantiver as proporções entre as batidas. Se parar a meio durante dois segundos, o jogo volta a tocar o ritmo. Experimentem também bater palmas juntos.
 
 Em **Desenha o ritmo**, ouve a flauta. Cada caixa representa uma pulsação. Escolhe um traço comprido ou dois curtos. Para «1 e 2 e 3», escreve `━━ ━━ | ━━ ━━ | ━━━━━`. Toca numa caixa para corrigir. **Ouvir** repete o original. **O meu ritmo** toca o que escreveste.
 
 No nível médio, **Ritmo** usa oito padrões e **Desenha o ritmo** usa vinte. Todos combinam intervalos curtos e compridos. Cada ronda usa padrões diferentes.
 
 Em **Ouvido musical**, comparem dois exemplos. Primeiro muda apenas a altura. Depois muda apenas a duração. A terceira pergunta junta as duas propriedades. Em qualquer pergunta os exemplos podem ser iguais.
+
+No **Comboio dos ritmos**, a flauta toca duas sequências na mesma nota. Decide se são iguais. A partir do nível médio, ambos os exemplos têm o mesmo número de sons. No fim, toca em **Traços** para escrever o segundo ritmo da última pergunta.
+
+Em **Caminho da melodia**, segue as três notas do piano da esquerda para a direita. Escolhe a linha que acompanha as notas.
+
+Em **Quem desapareceu?**, ouve a banda duas vezes. A segunda vez, um músico fica em silêncio. Escolhe o instrumento que falta.
+
+Em **O maestro**, toca nos instrumentos para escolher a ordem dos músicos. Toca num lugar para trocar o instrumento. Podes repetir o mesmo instrumento. Ouve a composição e escolhe **Terminar** para ganhar uma estrela. Este jogo não tem respostas certas ou erradas.
 
 Em **A minha banda**, escolham quem toca e alterem a velocidade. Experimentem tirar um instrumento e descobrir que som desapareceu.
 
@@ -73,6 +85,7 @@ node --test tests/music.test.mjs
 node --check sw.js
 tsc --noEmit --allowJs --checkJs --strict --target es2022 --module esnext game.js music.js
 NODE_PATH="$(npm root -g)" node tests/play.cjs
+NODE_PATH="$(npm root -g)" node tests/interaction.cjs
 ```
 
 ## Créditos
