@@ -153,6 +153,7 @@ export function matches(taps, beats, level) {
 let audio
 /** @type {GainNode} */
 let output
+let interrupted = false
 /** @type {Map<string, AudioBuffer>} */
 const buffers = new Map()
 
@@ -165,7 +166,13 @@ function recording(index) {
 
 /** @param {number} game @param {number} level @param {boolean} durationOnly */
 export async function prepare(game, level, durationOnly) {
-  audio ??= new AudioContext()
+  if (!audio) {
+    audio = new AudioContext()
+    audio.onstatechange = () => {
+      // O relógio do áudio pode parar enquanto o jogo avança para a resposta.
+      if (audio.state !== 'running' && audio.state !== 'closed') interruptAudio()
+    }
+  }
   resetAudio()
   await audio.resume()
   const sounds = [
@@ -210,16 +217,35 @@ export async function prepare(game, level, durationOnly) {
 
 export function resetAudio() {
   if (!audio) return
+  interrupted = false
   output?.disconnect()
   output = audio.createGain()
   output.gain.value = .62
   output.connect(audio.destination)
 }
 
+function interruptAudio() {
+  resetAudio()
+  interrupted = true
+}
+
+export function audioInterrupted() {
+  return interrupted || audio.state !== 'running'
+}
+
+function resumeAudio() {
+  if (audio.state === 'running' || audio.state === 'closed') return
+  const channel = output
+  audio.resume().catch(() => {
+    if (output === channel && audio.state !== 'running') interruptAudio()
+  })
+}
+
 /** @param {string} name @param {number} start */
 function sample(name, start, duration = 0, volume = 1) {
   const buffer = buffers.get(name)
   if (!buffer) throw new Error(name)
+  resumeAudio()
   const source = audio.createBufferSource()
   source.buffer = buffer
   const length = duration || buffer.duration
@@ -327,6 +353,7 @@ export const pulse = 820
 
 /** @param {number[]} pattern */
 export function playStrokes(pattern, sound = 'flauta', delay = 0) {
+  if (!pattern.some(Boolean)) resumeAudio()
   const start = audio.currentTime + .04 + delay / 1000
   pattern.forEach((count, i) => {
     if (!count) return

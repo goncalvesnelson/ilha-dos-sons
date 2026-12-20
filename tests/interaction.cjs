@@ -15,8 +15,13 @@ async function check(engine) {
       Object.defineProperty(window, 'speechSynthesis', { value: {
         cancel() {},
         getVoices() { return [] },
-        speak(utterance) {
+        async speak(utterance) {
           window.words.push(utterance.text)
+          if (utterance.text.startsWith('Ouve as notas.')) {
+            await window.audio.suspend()
+            await new Promise(resolve => setTimeout(resolve, 150))
+            await window.audio.resume()
+          }
           utterance.onend()
         }
       } })
@@ -26,6 +31,7 @@ async function check(engine) {
       window.tones = []
       const start = AudioBufferSourceNode.prototype.start
       AudioBufferSourceNode.prototype.start = function (...args) {
+        window.audio = this.context
         window.tones.push(this.buffer)
         return start.call(this, ...args)
       }
@@ -36,6 +42,27 @@ async function check(engine) {
         return disconnect.call(this)
       }
     })
+    async function repeatInstruction() {
+      const count = await page.evaluate(() => window.words.length)
+      await page.tap('#sound')
+      await page.tap('#sound')
+      assert.equal(await page.evaluate(() => window.words.length), count + 1)
+      assert.equal(await page.evaluate(() => window.words.at(-1)), await page.textContent('#status'))
+    }
+    async function interruptAndReplay(control, playing) {
+      await page.tap(control + ':enabled')
+      await page.waitForSelector(playing)
+      await page.evaluate(async () => {
+        await window.audio.suspend()
+        await new Promise(resolve => setTimeout(resolve, 150))
+        await window.audio.resume()
+      })
+      await page.waitForSelector(control + '.hint:enabled')
+      assert.match(await page.textContent('#status'), /O som parou/)
+      assert.equal(await page.locator('#game button:enabled').count(), 1)
+      await repeatInstruction()
+      await page.tap(control)
+    }
     await page.goto(process.argv[2] || 'http://127.0.0.1:8189/')
     await page.route('**/piano-C6.mp3', route => route.abort())
     await page.tap('.animal1')
@@ -51,19 +78,31 @@ async function check(engine) {
         assert.match(await page.evaluate(() => window.words.at(-1)), /Iguais ou diferentes.*curto ou longo/)
       }
       if (selector === '#concert') {
+        await repeatInstruction()
         assert.equal(await page.textContent('#tempo'), 'Moderado')
         for (const tempo of ['Rápido', 'Lento', 'Moderado']) {
           await page.tap('#tempo')
           assert.equal(await page.textContent('#tempo'), tempo)
           assert.equal(await page.evaluate(() => window.words.at(-1)), tempo)
         }
+        await page.tap('#go')
+        await page.tap('#sound')
+        await page.tap('#sound')
+        assert.equal(await page.evaluate(() => window.words.at(-1)), 'Moderado')
+        await page.tap('#go')
+        await repeatInstruction()
+        for (const player of await page.locator('.players button').all()) await player.tap()
+        assert.ok(await page.isDisabled('#go'))
+        await repeatInstruction()
+        assert.equal(await page.textContent('#status'), 'Escolhe pelo menos um músico.')
       }
       await page.tap('#back')
     }
-    await page.route('**/flauta-mi.mp3', route => route.abort())
     await page.tap('#settings')
     await page.selectOption('#length', '3')
+    await page.selectOption('#level3', '0')
     await page.tap('dialog button.gold')
+    await page.route('**/flauta-mi.mp3', route => route.abort())
     await page.tap('#ear')
     await page.tap('#duration')
     await page.waitForSelector('#answer27:enabled')
@@ -72,15 +111,51 @@ async function check(engine) {
     await page.waitForSelector('#answer27:enabled')
     assert.ok(await page.evaluate(() => window.tones.length === 4 && new Set(window.tones).size === 1))
     await page.evaluate(() => { window.first = window.tones.at(-1) })
+    const stopped = await page.evaluate(async () => {
+      await window.audio.suspend()
+      return window.audio.currentTime
+    })
     await page.tap('#listen')
     await page.waitForSelector('#answer27:enabled')
+    assert.ok(await page.evaluate(time => window.audio.state === 'running' && window.audio.currentTime > time, stopped))
     assert.ok(await page.evaluate(() => window.tones.slice(-2).every(tone => tone === window.first)))
     await page.tap('#answer27')
     await page.waitForSelector('#answer26:enabled')
     assert.ok(await page.evaluate(() => window.tones.at(-1) !== window.first && window.tones.at(-2) === window.tones.at(-1)))
     await page.tap('#back')
     await page.unroute('**/flauta-mi.mp3')
+    await page.tap('#ear')
+    await page.tap('#mixed')
+    await page.waitForSelector('#listen:enabled')
+    assert.ok(await page.isEnabled('#answer16'))
+    await page.tap('#back')
     await page.tap('.animal3')
+    await page.waitForSelector('.beats .lit')
+    await page.evaluate(async () => {
+      window.disconnected = []
+      await window.audio.suspend()
+    })
+    await page.waitForSelector('#listen:enabled')
+    assert.ok(await page.isDisabled('#pad'))
+    assert.match(await page.textContent('#status'), /O som parou/)
+    await repeatInstruction()
+    assert.ok(await page.evaluate(() => window.disconnected.length > 0))
+    await page.tap('#listen')
+    await page.waitForSelector('#pad:enabled')
+    assert.equal(await page.evaluate(() => window.audio.state), 'running')
+    await repeatInstruction()
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await page.evaluate(() => {
+        for (const time of [0, 170, 340]) {
+          const tap = new PointerEvent('pointerdown', { isPrimary: true })
+          Object.defineProperty(tap, 'timeStamp', { value: 1000 + time })
+          document.getElementById('pad').dispatchEvent(tap)
+        }
+      })
+      await page.waitForSelector('#pad:disabled')
+      await page.waitForSelector('#pad:enabled')
+    }
+    assert.ok(await page.evaluate(() => window.words.includes('Segue os pontos. Mantém o mesmo tempo entre as batidas.')))
     await page.tap('#pad:enabled')
     assert.equal(await page.locator('.beats .lit').count(), 1)
     await page.waitForSelector('#pad:disabled', {timeout: 3000})
@@ -90,10 +165,18 @@ async function check(engine) {
     await page.tap('#write')
     await page.waitForSelector('#short:enabled')
     assert.equal(await page.evaluate(() => window.words.includes('Um som longo')), false)
-    await page.tap('#demo')
+    await interruptAndReplay('#demo', '#short.lit')
     await page.waitForSelector('#short:enabled')
     assert.equal(await page.textContent('#long'), 'Um longo')
     assert.equal(await page.getAttribute('.slot', 'aria-label'), 'Pulsação 1. Vazia')
+    await page.tap('#silence')
+    await page.waitForSelector('#mine:enabled')
+    await page.evaluate(() => window.audio.suspend())
+    await page.tap('#mine')
+    await page.waitForSelector('#mine:enabled')
+    assert.equal(await page.evaluate(() => window.audio.state), 'running')
+    assert.ok(await page.isEnabled('#short'))
+    await page.tap('.slot:first-child')
     await page.tap('#short')
     await page.evaluate(() => { window.disconnected = [] })
     await page.waitForTimeout(170)
@@ -105,9 +188,17 @@ async function check(engine) {
     assert.equal(await page.getAttribute('.slot:nth-child(2)', 'aria-label'), 'Pulsação 2. Um som longo')
     await page.tap('#long')
     await page.waitForSelector('#checkRhythm:enabled')
-    await page.tap('#checkRhythm')
+    await interruptAndReplay('#listen', '.slot.lit')
+    await interruptAndReplay('#mine', '.slot.lit')
     await page.waitForSelector('#checkRhythm:enabled')
+    assert.equal(await page.getAttribute('.slot', 'aria-label'), 'Pulsação 1. Dois sons curtos')
+    await repeatInstruction()
+    await interruptAndReplay('#checkRhythm', '.slot.lit')
+    await page.waitForSelector('#checkRhythm:enabled')
+    assert.ok(!await page.evaluate(() => window.words.includes('Na caixa marcada, ouve um som longo.')))
     await page.tap('#checkRhythm')
+    await page.waitForFunction(() => document.getElementById('status').textContent === 'Ouve o ritmo…')
+    assert.ok(await page.locator('.slot').first().evaluate(slot => slot.classList.contains('selected')))
     await page.waitForSelector('#checkRhythm:enabled')
     const words = await page.evaluate(() => window.words)
     assert.ok(words.includes('Agora é a tua vez!'))
@@ -131,6 +222,31 @@ async function check(engine) {
         const paths = ['Sobe', 'Desce', 'Sobe e desce', 'Desce e sobe']
         assert.deepEqual((await page.locator('.choice').allTextContents()).map(text => text.trim()), paths)
         assert.deepEqual(await page.evaluate(() => window.words.slice(-5, -1)), paths)
+        await page.tap('#answer18')
+        await page.evaluate(() => window.audio.suspend())
+        await page.tap('#listen.hint:enabled')
+        await page.waitForSelector('#answer18:enabled')
+        assert.deepEqual(await page.evaluate(() => window.words.slice(-2)), ['Ouve o caminho que escolheste.', 'Qual é o caminho das notas?'])
+        await page.evaluate(() => { window.tones = [] })
+        await page.tap('#listen')
+        await page.waitForSelector('#answer18:enabled')
+        assert.equal(await page.evaluate(() => window.tones.length), 3)
+      }
+      if (selector === '.animal3') {
+        await repeatInstruction()
+        for (const i of [1, 2, 3]) await page.tap('#musicians button:nth-child(' + i + ')')
+        assert.equal(await page.locator('#scoreLine .selected').count(), 0)
+        await page.tap('#perform')
+        await page.waitForSelector('#scoreLine button:last-child.lit')
+        await page.evaluate(() => window.audio.suspend())
+        await page.waitForSelector('#perform:enabled')
+        assert.ok(await page.isDisabled('#finish'))
+        assert.equal(await page.evaluate(() => localStorage.getItem('ilha.star10')), null)
+        assert.match(await page.evaluate(() => window.words.at(-1)), /Toca em Ouvir/)
+        await page.tap('#perform')
+        await page.waitForSelector('#finish:enabled')
+        assert.equal(await page.evaluate(() => window.words.at(-1)), await page.textContent('#status'))
+        await repeatInstruction()
       }
       await page.tap('#back')
     }

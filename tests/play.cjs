@@ -194,7 +194,12 @@ async function play(engine) {
         for (const stroke of ['short', 'short', 'long']) await page.tap('#' + stroke + ':enabled')
         await page.tap('#checkRhythm:enabled')
       }
-      await page.tap('#mapAgain')
+      if (i === 1) {
+        assert.equal(await page.textContent('#status'), 'Muito bem!')
+        await page.tap('#back')
+        await page.reload()
+        await page.tap('#more')
+      } else await page.tap('#mapAgain')
       assert.equal(await page.textContent('#total'), (8 + i) + ' / 11')
       console.log(engine.name(), 'OK', 8 + i)
     }

@@ -362,6 +362,7 @@ dialog button { margin-top: .65rem }
 }
 .slot.selected { border: max(3px,.5vmin) solid #8454de; background: #f1eaff }
 .slot.lit { background:#ffe788; border: max(3px,.5vmin) solid #ee9d14 }
+.slot.selected.lit { border-color: #8454de }
 .slot, #pens .choice > span { display: flex; align-items: center; gap: 1.2vmin }
 .stroke { flex: 1; background: #154e82; height: max(7px,1.8vmin); border-radius: 100px; box-shadow: inset 0 -.36vmin #0c3560 }
 #pens { margin-block: 1.2vmin 3.2vmin }
