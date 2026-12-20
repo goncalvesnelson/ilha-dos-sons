@@ -194,7 +194,7 @@ h1 svg {
   background: url(assets/estrela.png) center / contain;
 }
 #write svg { font-size: 1.3em }
-.cat { --y: 100%; width: 1.6em }
+#animals .picture { width: 1.65em }
 #animals { padding-left: .5em }
 #game .reward > .picture:not(.star) { width: 75%; margin: auto }
 #concert svg { transform: rotate(-10deg) }
@@ -273,6 +273,16 @@ dialog button { margin-top: .65rem }
   font-size: 1.38rem;
 }
 .choice .picture { width: 89% }
+.picture.sounds { background-image: url(assets/sons.webp); background-size: 400% 200% }
+#answer32 .picture, #answer33 .picture { clip-path: inset(0 1.6% 0 0) }
+.picture.object { background-image: url(assets/objetos.webp); background-size: 200% 200% }
+.choices:has(.contour), #listening { align-items: stretch; min-height: auto }
+#listening .choice { gap: 1em; text-wrap: balance }
+#listening .pair, .durations { height: 12vmin }
+.durations { width: 100%; display: grid; align-content: space-evenly; justify-items: center }
+.duration { height: 2.3vmin; width: 90%; border-radius: 2em; background: #1676b7; box-shadow: inset 0 -.5vmin #104d86 }
+.duration.short { width: 36% }
+#answer26, #answer27 { min-height: 24vmin; gap: 1.4em }
 .count4 .choice { width: min(20.5vw, 30vmin) }
 .pair { height: 20vmin; gap: 1.5vmin }
 .pair i { width: 9vmin; aspect-ratio: 1; border-radius: 100%; background: #9959e6; box-shadow: inset 0 -.5vmin #5b38aa }
@@ -357,6 +367,9 @@ dialog button { margin-top: .65rem }
 #pens { margin-block: 1.2vmin 3.2vmin }
 #pens .choice { padding: .8em .4em; font-size: clamp(16px,3.2vmin,32px); gap: .85em }
 #pens .choice > span { width: 70%; margin-top: .3em }
+#pens:has(#silence) .choice { width: min(29vw, 35vmin); padding-inline: .2em; gap: .55em }
+#pens:has(#silence) .choice > span { height: 6vmin; justify-content: center }
+#silence svg, #paper svg { height: 100%; width: 100% }
 #pens .choice:not(.lit):active { background: #ffe788 }
 #controls button:disabled { filter: saturate(.35); opacity: .76 }
 @media (max-aspect-ratio: 11/10) {

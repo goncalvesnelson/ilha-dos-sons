@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#12bbef">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Ilha dos Sons</title>
-  <link rel="icon" href="assets/estrela.png">
-  <link rel="apple-touch-icon" href="assets/estrela.png">
+  <link rel="icon" type="image/png" href="assets/papagaio.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/papagaio.png">
   <link rel="preload" href="assets/fredoka.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="game.js"></script>
@@ -40,6 +40,9 @@
     <symbol id="check" viewBox="0 0 32 32"><path d="M5 17l7 7L28 7" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="play" viewBox="0 0 32 32"><path d="M6 5q0-4 4-2l18 11q3 2 0 4L10 29q-4 2-4-2Z"/></symbol>
     <symbol id="stop" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="5"/></symbol>
+    <symbol id="rest" viewBox="0 0 24 48">
+      <path d="M7 1 19 15Q12 23 14 26L21 35C12 31 7 35 15 47 1 38 3 28 15 30L5 19Q15 11 7 1Z"/>
+    </symbol>
     <symbol id="note" viewBox="0 0 40 40"><path d="M13 10Q13 7 16 6L34 2Q37 1 37 4V26A8 6 -20 1 1 32 21V12L18 15V31A8 6 -20 1 1 13 26Z"/></symbol>
     <symbol id="repeat" viewBox="0 0 32 32"><path d="M5 15a11 11 0 1 1 2 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M1 7 2 19 14 16Z"/></symbol>
   </svg>
@@ -68,7 +71,7 @@
     </div>
     <div class="foot" id="extras">
       <button id="ear" class="pill"><svg><use href="#phones"/></svg>Ouvido musical</button>
-      <button id="animals" class="pill"><span class="picture cat"></span>Quem fez este som?</button>
+      <button id="animals" class="pill"><span class="picture object"></span>Que som é este?</button>
       <button id="write" class="pill"><svg><use href="#pencil"/></svg>Desenha o ritmo</button>
       <button id="concert" class="pill gold"><svg><use href="#note"/></svg>A minha banda</button>
     </div>

@@ -11,12 +11,32 @@ O jogo guarda as gravações no dispositivo. Cada MP3 contém um excerto de uma 
 | ovelha.mp3 | [Sheep bleat](https://commons.wikimedia.org/wiki/File:Sheep_bleat.ogg) de Eviatar Bach | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | vaca.mp3 | [Mudchute cow 1](https://commons.wikimedia.org/wiki/File:Mudchute_cow_1.ogg) de Secretlondon | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 
+## Sons do dia a dia
+
+Cortámos os excertos, ajustámos o volume e suavizámos os finais. Cada excerto mantém a licença indicada.
+
+| Ficheiro | Gravação e autor | Licença do excerto |
+| --- | --- | --- |
+| bicicleta.mp3 | [Bell-ring](https://commons.wikimedia.org/wiki/File:Bell-ring.flac) de qubodup | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| torneira.mp3 | [Tapsinkwaternoise](https://commons.wikimedia.org/wiki/File:Tapsinkwaternoise.ogg) de Secretlondon | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| carro.mp3 | [Car Horn](https://commons.wikimedia.org/wiki/File:Car_Horn.wav) de 15HPanska_Ruttner_Jan | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| porta.mp3 | [Knocking on wood or door](https://commons.wikimedia.org/wiki/File:Knocking_on_wood_or_door.ogg) de stephan | Domínio público |
+| relogio.mp3 | [Tick2](https://commons.wikimedia.org/wiki/File:Tick2.ogg) de Marble Toast | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| comboio.mp3 | [WWS SteamWhistle](https://commons.wikimedia.org/wiki/File:WWS_SteamWhistle.ogg) de Work With Sounds / Konrad Gutkowski | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| tesoura.mp3 | [Rejection letter cut into pieces](https://commons.wikimedia.org/wiki/File:Rejection_letter_cut_into_pieces.ogg) de Hugh | Domínio público |
+| aspirador.mp3 | [Het aanstaan van een stofzuiger](https://commons.wikimedia.org/wiki/File:Het_aanstaan_van_een_stofzuiger_-_SoundCloud_-_Beeld_en_Geluid.ogg) de Beeld en Geluid | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+
 ## Instrumentos
 
 As gravações pertencem à coleção [Versilian Studios Chamber Orchestra Community Edition](https://github.com/sgossner/VSCO-2-CE). A coleção usa [CC0](https://github.com/sgossner/VSCO-2-CE/blob/master/LICENSE).
 
 | Ficheiro | Original |
 | --- | --- |
+| trompete-la.mp3 | [Sum_SHTrumpet_sus_A4_v3_rr1.wav](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_A4_v3_rr1.wav) |
+| tuba.mp3 | [Tuba3_sus_F2_v2_rr1_Mid.wav](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tuba/sus/Tuba3_sus_F2_v2_rr1_Mid.wav) |
+| clarinete.mp3 | [DCClar_susLong_D3_v2_rr1_sum.wav](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_D3_v2_rr1_sum.wav) |
+| pratos.mp3 | [cymbal-crash1_mp_rr1.wav](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/cymbal-crash1_mp_rr1.wav) |
+| guizos.mp3 | [Sleighbells_Hit_v1_rr1_Mid.wav](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Sleighbells_Hit_v1_rr1_Mid.wav) |
 | flauta.mp3 | [LDFlute_susvib_C4_v1_1.wav](https://github.com/sgossner/VSCO-2-CE/blob/master/Woodwinds/Flute/susvib/LDFlute_susvib_C4_v1_1.wav) |
 | flauta-la.mp3 | [LDFlute_susvib_A3_v1_1.wav](https://github.com/sgossner/VSCO-2-CE/blob/master/Woodwinds/Flute/susvib/LDFlute_susvib_A3_v1_1.wav) |
 | flauta-mi.mp3 | [LDFlute_susvib_E4_v1_1.wav](https://github.com/sgossner/VSCO-2-CE/blob/master/Woodwinds/Flute/susvib/LDFlute_susvib_E4_v1_1.wav) |

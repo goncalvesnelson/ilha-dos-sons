@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { question, matches, order, pairFor, rhythms, dictations } from '../music.js'
+import { question, matches, order, pairFor, rhythms, dictations, rests, sources } from '../music.js'
 
 test('As rondas variam as respostas e respeitam o nível escolhido', () => {
   for (const level of [0, 1, 2]) {
@@ -57,15 +57,60 @@ test('A ajuda de duração mantém a altura da nota', () => {
   }
 })
 
-test('As rondas permitem ouvir os oito instrumentos e os quatro animais', () => {
-  for (const [game, count] of [[2, 8], [5, 4]]) {
+test('A mesma duração pode ser curta ou longa e o contraste diminui com o nível', t => {
+  const random = t.mock.method(Math, 'random')
+  let previous = Infinity
+  for (const level of [0, 1, 2]) {
+    const pairs = []
+    for (const value of [0, .99]) {
+      random.mock.mockImplementation(() => value)
+      const { pair: [[a], [b]], answer } = question(4, level, 0, 0, 0, true)
+      assert.equal(answer, 26)
+      assert.equal(a[0], b[0])
+      assert.ok(a[1] > b[1])
+      const long = question(4, level, 0, 1, 0, true)
+      assert.equal(long.answer, 27)
+      assert.deepEqual(long.pair, [[b], [a]])
+      pairs.push([a[1], b[1]])
+    }
+    const [[middle, short], [long, other]] = pairs
+    assert.equal(middle, other)
+    assert.ok(Math.abs(long / middle - middle / short) < .001)
+    assert.ok(long / middle < previous)
+    previous = long / middle
+  }
+})
+
+test('As rondas misturam animais, instrumentos e objetos sem repetir opções', () => {
+  for (const [game, count] of [[2, 8], [5, sources.length]]) {
     const sounds = new Set()
     for (let group = 0; group < count; group++) {
       const { choices, answer } = question(game, 2, 0, 0, group)
       assert.equal(new Set(choices).size, 4)
       sounds.add(answer)
     }
-    assert.equal(sounds.size, count)
+    assert.equal(sounds.size, game === 2 ? 8 : 24)
+  }
+  for (let group = 0; group < sources.length; group++) {
+    for (const level of [0, 1, 2]) {
+      const { choices } = question(5, level, 0, 0, group)
+      const animals = choices.filter(i => i >= 12 && i <= 15)
+      assert.ok(animals.length <= 1)
+      assert.ok(choices.some(i => i < 12 || i >= 28 && i <= 31))
+    }
+  }
+})
+
+test('O ditado introduz uma pulsação de silêncio entre sons a partir do médio', () => {
+  assert.deepEqual(rests[0], [])
+  for (const level of [1, 2]) {
+    assert.ok(rests[level].length >= 3)
+    assert.equal(new Set(rests[level].map(p => p.join())).size, rests[level].length)
+    for (const pattern of rests[level]) {
+      assert.equal(pattern.filter(n => n === 0).length, 1)
+      assert.ok(pattern[0] && pattern.at(-1))
+      assert.ok(level === 1 ? [3, 4].includes(pattern.length) : pattern.length === 5)
+    }
   }
 })
 

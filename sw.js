@@ -1,20 +1,24 @@
-const cacheName = 'ilha-dos-sons-v5'
+const cacheName = 'ilha-dos-sons-v6'
 const files = [
   './', './index.html', './style.css', './game.js', './music.js',
-  './assets/OFL.txt', './assets/cao.mp3', './assets/estrela.png',
+  './assets/OFL.txt', './assets/estrela.png', './assets/papagaio.png',
   './assets/figuras.webp', './assets/flauta-la.mp3', './assets/flauta-mi.mp3',
-  './assets/flauta.mp3', './assets/fredoka.ttf', './assets/gato.mp3',
-  './assets/aventuras.webp', './assets/ilhas.webp',
-  './assets/mar.webp', './assets/ovelha.mp3', './assets/piano-C3.mp3',
+  './assets/flauta.mp3', './assets/fredoka.ttf',
+  './assets/sons.webp', './assets/objetos.webp', './assets/aventuras.webp', './assets/ilhas.webp',
+  './assets/mar.webp', './assets/piano-C3.mp3',
   './assets/piano-C5.mp3', './assets/piano-C6.mp3', './assets/piano-G3.mp3',
   './assets/piano-G4.mp3', './assets/piano-G5.mp3', './assets/piano.mp3',
   './assets/tambor.mp3', './assets/tambor2.mp3', './assets/triangulo.mp3',
-  './assets/trompete.mp3', './assets/vaca.mp3', './assets/violino-sol.mp3',
+  './assets/trompete.mp3', './assets/violino-sol.mp3',
   './assets/violino.mp3', './assets/xilofone.mp3'
 ]
 
-const optional = ['harpa', 'harpa-la', 'trompete-fa', 'triangulo2', 'xilofone-sol']
-  .map(name => new Request('./assets/' + name + '.mp3', { cache: 'reload' }))
+// O jogo de identificação pode escolher outras fontes sonoras se faltar uma gravação.
+const optional = [
+  'harpa', 'harpa-la', 'trompete-fa', 'trompete-la', 'triangulo2', 'xilofone-sol',
+  'aspirador', 'bicicleta', 'carro', 'clarinete', 'comboio', 'guizos', 'porta', 'pratos',
+  'relogio', 'tesoura', 'torneira', 'tuba', 'cao', 'gato', 'ovelha', 'vaca'
+].map(name => new Request('./assets/' + name + '.mp3', { cache: 'reload' }))
 const requests = files.map(file => new Request(file, { cache: 'reload' }))
 
 async function fillCache() {

@@ -2,7 +2,7 @@
 
 [Jogar no navegador](https://goncalvesnelson.github.io/ilha-dos-sons/)
 
-Jogo de iniciação musical para crianças dos 5 aos 6 anos. Abre o mapa e toca num animal. Usa **Mais jogos →** para visitar o segundo mapa. Toca em **← Primeiro mapa** para voltar. No mapa, a seta circular atualiza o jogo. Durante uma pergunta, a seta circular repete o exemplo. O ponto de interrogação repete a demonstração.
+Jogo de iniciação musical para crianças dos 5 aos 6 anos. Abre o mapa e toca num animal. Usa **Mais jogos →** para visitar o segundo mapa. Toca em **← Primeiro mapa** para voltar. No mapa, a seta circular atualiza o jogo. Durante uma pergunta, a seta circular repete o exemplo. Os jogos começam pela pergunta. Toca em **?** para ouvir os exemplos e depois a mesma pergunta.
 
 ## Para famílias e educadores
 
@@ -15,28 +15,39 @@ O jogo começa no nível médio. A roda dentada permite escolher um nível para 
 | Instrumentos | 2 instrumentos | 3 instrumentos | 4 instrumentos |
 | Ritmo | 2 ou 3 batidas | 3 a 5 batidas | 4 ou 5 batidas |
 | Ouvido musical | 1 a 2 notas | 2 a 3 notas | 3 a 4 notas |
-| Quem fez este som? | 2 animais | 3 animais | 4 animais |
-| Desenha o ritmo | 2 ou 3 pulsações | 3 ou 4 pulsações | 5 pulsações |
+| Que som é este? | 2 fontes sonoras | 3 fontes sonoras | 4 fontes sonoras |
+| Desenha o ritmo | 2 ou 3 pulsações | 3 ou 4 pulsações, com ou sem pausa | 5 pulsações, com ou sem pausa |
 | Comboio dos ritmos | 2 ou 3 pulsações | 3 ou 4 pulsações | 5 pulsações |
-| Caminho da melodia | Sobe e desce | Também inclui o monte | Também inclui o vale |
+| Caminho da melodia | «Sobe» ou «Desce» | Acrescenta «Sobe e desce» | Acrescenta «Desce e sobe» |
 | Quem desapareceu? | 2 músicos | 3 músicos | 4 músicos |
 | O maestro | 2 lugares | 3 lugares | 4 lugares |
 
 O jogo **Instrumentos** escolhe um grupo em cada ronda. As oito opções são o piano, a flauta, o violino, o tambor, o trompete, a harpa, o xilofone e o triângulo. Cada instrumento tem duas gravações. Depois das primeiras perguntas, o jogo usa outro exemplo do mesmo instrumento.
 
-Em **Quem fez este som?**, a criança reconhece as gravações de um gato, um cão, uma ovelha e uma vaca.
+Em **Que som é este?**, a criança identifica 24 sons. As opções mudam em cada pergunta. Cada conjunto inclui pelo menos um instrumento e, no máximo, um animal.
 
-Em **Grave ou agudo**, o piano toca duas notas. O elefante corresponde a uma segunda nota mais grave. O pássaro corresponde a uma segunda nota mais aguda.
+- Os oito instrumentos do jogo **Instrumentos** e mais quatro. Tuba, clarinete, pratos e guizos.
+- Oito sons do dia a dia. Campainha de bicicleta, água da torneira, buzina de carro, batidas à porta, relógio, apito de comboio, tesoura e aspirador.
+- Quatro animais. Gato, cão, ovelha e vaca.
+
+Em **Grave ou agudo**, cada animal apresenta uma só nota de piano. Na pergunta, o piano toca duas notas. O elefante corresponde a uma segunda nota mais grave. O pássaro corresponde a uma segunda nota mais aguda.
+
+Em **Lento ou rápido**, cada animal apresenta a mesma melodia uma vez, devagar ou depressa. Na pergunta, ouve duas versões e compara a velocidade da segunda com a da primeira.
 
 Em **Ritmo**, a criança escolhe quando começa. Pode tocar um pouco mais depressa ou mais devagar se mantiver as proporções entre as batidas. Se parar a meio durante dois segundos, o jogo volta a tocar o ritmo. Experimentem também bater palmas juntos.
 
-Em **Desenha o ritmo**, ouve a flauta. Cada caixa representa uma pulsação. Escolhe um traço comprido ou dois curtos. Para «1 e 2 e 3», escreve `━━ ━━ | ━━ ━━ | ━━━━━`. Toca numa caixa para corrigir. **Ouvir** repete o original. **O meu ritmo** toca o que escreveste.
+Em **Desenha o ritmo**, ouve o ritmo. Cada caixa representa uma pulsação. Escolhe **Um longo** para um som longo ou **Dois curtos** para dois sons curtos. Para «1 e 2 e 3», escreve `━━ ━━ | ━━ ━━ | ━━━━━`. Toca numa caixa para corrigir. **Ouvir** repete o original. **O meu ritmo** toca o que escreveste.
 
-No nível médio, **Ritmo** usa oito padrões e **Desenha o ritmo** usa vinte. Todos combinam intervalos curtos e compridos. Cada ronda usa padrões diferentes.
+A partir do nível médio, o ditado alterna ritmos sem pausa e com uma pausa. Escolhe **Pausa** para marcar uma pulsação de silêncio. A caixa fica com o símbolo da pausa. Quando ouvires o ritmo, mantém a pulsação com o pé, mesmo durante o silêncio.
 
-Em **Ouvido musical**, comparem dois exemplos. Primeiro muda apenas a altura. Depois muda apenas a duração. A terceira pergunta junta as duas propriedades. Em qualquer pergunta os exemplos podem ser iguais.
+Em **Ouvido musical**, escolham um dos dois exercícios. Ambos usam o nível de dificuldade de **Ouvido musical** e partilham a estrela.
 
-No **Comboio dos ritmos**, a flauta toca duas sequências na mesma nota. Decide se são iguais. A partir do nível médio, ambos os exemplos têm o mesmo número de sons. No fim, toca em **Traços** para escrever o segundo ritmo da última pergunta.
+- **Curto ou longo?** O mesmo instrumento toca duas vezes a mesma nota. Decide se o segundo som dura menos ou mais tempo. Nos níveis mais difíceis, a diferença diminui.
+- **Iguais ou diferentes?** Comparem dois exemplos. Primeiro muda apenas a altura. Depois muda apenas a duração. A terceira pergunta junta as duas propriedades. Em qualquer pergunta os exemplos podem ser iguais.
+
+No **Comboio dos ritmos**, ouve duas sequências na mesma nota. Decide se são iguais. A partir do nível médio, ambos os exemplos têm o mesmo número de sons. No fim, toca em **Traços** para escrever o segundo ritmo da última pergunta.
+
+Em **Ouvido musical**, **Desenha o ritmo** e **Comboio dos ritmos**, o nível fácil usa a flauta. A partir do médio, a flauta e o trompete variam entre perguntas. Os exemplos, a pergunta, as repetições e a resposta da criança usam o mesmo instrumento. Se faltar uma gravação do trompete, a flauta permite continuar.
 
 Em **Caminho da melodia**, segue as três notas do piano da esquerda para a direita. Escolhe a linha que acompanha as notas.
 
@@ -44,7 +55,7 @@ Em **Quem desapareceu?**, ouve a banda duas vezes. A segunda vez, um músico fic
 
 Em **O maestro**, toca nos instrumentos para escolher a ordem dos músicos. Toca num lugar para trocar o instrumento. Podes repetir o mesmo instrumento. Ouve a composição e escolhe **Terminar** para ganhar uma estrela. Este jogo não tem respostas certas ou erradas.
 
-Em **A minha banda**, escolham quem toca e alterem a velocidade. Experimentem tirar um instrumento e descobrir que som desapareceu.
+Em **A minha banda**, escolham quem toca e experimentem os três andamentos. O jogo começa em **Moderado**. Toquem no botão para passar a **Rápido** e depois a **Lento**. Experimentem tirar um instrumento e descobrir que som desapareceu.
 
 Cada ronda completa dá uma estrela ao respetivo jogo. Podem repetir as perguntas sem perder estrelas. O nível só muda quando alguém altera as definições. Ajustem a dificuldade à criança. Estes valores são escolhas de desenho e ainda precisam de testes com crianças.
 
@@ -86,6 +97,7 @@ node --check sw.js
 tsc --noEmit --allowJs --checkJs --strict --target es2022 --module esnext game.js music.js
 NODE_PATH="$(npm root -g)" node tests/play.cjs
 NODE_PATH="$(npm root -g)" node tests/interaction.cjs
+NODE_PATH="$(npm root -g)" node tests/offline.cjs
 ```
 
 ## Créditos
