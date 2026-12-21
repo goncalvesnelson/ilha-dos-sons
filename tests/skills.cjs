@@ -55,7 +55,15 @@ async function check(engine) {
     assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.12.2')), '0')
     await page.tap('#back')
     await page.tap('#dynamics')
+    await page.waitForSelector('#answer37:disabled')
+    await page.waitForSelector('#answer37:enabled')
+    assert.ok(await page.evaluate(() => {
+      const elapsed = window.audio.currentTime - window.notes.at(-1).when
+      return elapsed >= 0 && elapsed < .95
+    }))
+    assert.ok(await page.isDisabled('#demo'))
     await page.tap('#answer37:enabled')
+    assert.ok(await page.isVisible('#answer37 .feedback'))
     await page.tap('#answer36:enabled')
     await page.tap('#answer36:enabled')
     await page.tap('#mapAgain')
@@ -79,7 +87,19 @@ async function check(engine) {
     await page.tap('#answer38')
     await page.waitForSelector('#listen.hint:enabled')
     assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.14.1')), '0')
+    await page.evaluate(() => {
+      const resume = window.audio.resume.bind(window.audio)
+      window.audio.resume = () => new Promise(resolve => {
+        window.resumeSound = () => resolve(resume())
+      })
+    })
     await page.tap('#listen')
+    assert.ok(await page.isDisabled('#answer38'))
+    await page.evaluate(() => {
+      delete window.audio.resume
+      window.resumeSound()
+    })
+    await page.waitForSelector('#answer38:enabled', { timeout: 1500 })
     await page.waitForSelector('#demo:enabled')
     await page.tap('#answer38:enabled')
     await page.tap('#answer38:enabled')

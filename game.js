@@ -38,6 +38,7 @@ const prompts = [
 const levelValues = ['0', '1', '2']
 let generalLevel = read('level', '', levelValues)
 const durationIndex = 11
+const answerDuringSound = [0, 2, 5, 13, 14]
 const adjustments = games.slice(0, durationIndex).map((_, i) => read('level' + i, 'auto', [...levelValues, 'auto']))
 if (!generalLevel) {
   // Antes do nível geral, Guardar gravava um nível para todos os jogos.
@@ -607,14 +608,22 @@ function play(explain = false) {
       later(game === 9 ? delay * 2 : delay * 2 - 420, invite)
     } else {
       status('Ouve…')
-      const playSound = game === 0 || game === 13 || (game === 1 && !singleMelody) ? comparison : example
-      later(playSound(task.answer, task.base, level), invite)
-      if (game === 14) {
-        ready = true
-        status(instruction())
-        stage.querySelectorAll('.choices button').forEach(button => button.removeAttribute('disabled'))
-        if (hints && misses >= 2) element('answer' + task.answer).classList.add('hint')
+      const twoSounds = game === 0 || game === 13
+      const playSound = twoSounds || (game === 1 && !singleMelody) ? comparison : example
+      const delay = playSound(task.answer, task.base, level)
+      if (!answerDuringSound.includes(game)) return later(delay, invite)
+      const onset = audioTime() + (twoSounds ? delay : 0)
+      const deadline = performance.now() + delay
+      function waitForSound() {
+        if (audioInterrupted()) {
+          if (performance.now() >= deadline) return requestReplay()
+          return later(20, waitForSound)
+        }
+        const wait = onset - audioTime()
+        if (wait > 0) return later(wait + 5, waitForSound)
+        invite()
       }
+      waitForSound()
     }
   }
   if (explain) speak(mixed ? prompt + ' São iguais ou diferentes?' : prompt, listen)
@@ -633,11 +642,25 @@ function requestReplay(id = 'listen') {
   status(help)
 }
 
-function invite() {
+function enableReplay() {
   if (audioInterrupted()) return requestReplay()
-  ready = true
+  const wait = audioRemaining()
+  if (wait > 0) return later(wait + 20, enableReplay)
   element('listen').classList.remove('playing')
-  stage.querySelectorAll('button').forEach(node => { node.disabled = false })
+  element('listen').removeAttribute('disabled')
+  element('demo').removeAttribute('disabled')
+}
+
+function invite() {
+  if (answerDuringSound.includes(game)) {
+    stage.querySelectorAll('.choices button').forEach(button => button.removeAttribute('disabled'))
+    later(audioRemaining() + 20, enableReplay)
+  } else {
+    if (audioInterrupted()) return requestReplay()
+    element('listen').classList.remove('playing')
+    stage.querySelectorAll('button').forEach(node => { node.disabled = false })
+  }
+  ready = true
   stage.querySelectorAll('.beats i').forEach(dot => dot.classList.remove('lit'))
   status(game === 3 ? 'Agora é a tua vez!' : instruction())
   if (game === 3) element('pad').classList.add('turn')
@@ -836,7 +859,7 @@ function answer(i = 0) {
   if (!ready) return
   const correct = i === task.answer
   const button = element('answer' + i)
-  if (game === 14) {
+  if (answerDuringSound.includes(game)) {
     if (audioInterrupted()) return requestReplay()
     button.insertAdjacentHTML('beforeend', `<span aria-hidden="true" class="feedback">${icon(correct ? 'check' : 'repeat')}</span>`)
   }
@@ -857,7 +880,7 @@ function grade(correct = false, picked = 7) {
     return
   }
   misses++
-  if (game === 14) {
+  if (answerDuringSound.includes(game)) {
     status('Tenta outra vez.')
     later(550, () => play())
     return
@@ -883,13 +906,8 @@ function grade(correct = false, picked = 7) {
     later(800, () => play())
     return
   }
-  let article = 'o '
-  if ([5, 9, 14, 15, 22, 23, 25, 28, 34].includes(picked)) article = 'a '
-  if (picked === 30 || picked === 31) article = 'os '
-  let feedback = 'Escolheste ' + article + names[picked].toLowerCase() + '. Ouve a diferença.'
-  if (game === 0 || game === 13) feedback = 'Ouve um som ' + names[picked].toLowerCase() + '.'
-  if (game === 1) feedback = picked === 2 ? 'Ouve uma melodia lenta.' : 'Ouve uma melodia rápida.'
-  if (game === 8) feedback = 'Ouve o caminho que escolheste.'
+  const feedback = game === 8 ? 'Ouve o caminho que escolheste.'
+    : picked === 2 ? 'Ouve uma melodia lenta.' : 'Ouve uma melodia rápida.'
   function replayChoice() {
     resetTurn()
     status(feedback)

@@ -104,9 +104,20 @@ async function play(engine) {
       else if (game === 3) await page.tap('#rhythm')
       else await islands.nth(game).tap()
       if (game === 1) await page.tap('#compare')
+      if (game === 2 || game === 5) {
+        await page.waitForSelector('#game .choice:enabled')
+        assert.ok(await page.isDisabled('#demo'))
+        await page.tap('#game .choice')
+        assert.equal(await page.textContent('#status'), 'Tenta outra vez.')
+        assert.ok(await page.isVisible('.choice .feedback'))
+        await page.waitForSelector('#game .choice:enabled', { timeout: 1500 })
+        assert.ok(await page.isDisabled('#listen'))
+      }
       if (game === 0 || game === 1) {
         const first = game === 0 ? 0 : 2
+        if (game === 0) await page.waitForSelector('#answer0:disabled')
         await page.waitForSelector('#answer' + first + ':enabled')
+        if (game === 0) assert.ok(await page.isDisabled('#demo'))
         assert.equal(await page.evaluate(() => window.notes.length), game === 0 ? 2 : 8)
         await page.evaluate(() => { window.notes = [] })
         await page.tap('#demo')
@@ -117,9 +128,9 @@ async function play(engine) {
         else assert.ok(notes[1].when - notes[0].when > notes[5].when - notes[4].when)
         assert.ok(notes.every(note => note.rate === 1))
         await page.tap('#answer' + first + ':enabled')
-        assert.equal(await page.textContent('#status'), game === 0 ? 'Ouve um som grave.' : 'Ouve uma melodia lenta.')
+        assert.equal(await page.textContent('#status'), game === 0 ? 'Tenta outra vez.' : 'Ouve uma melodia lenta.')
         await page.waitForSelector('#answer' + first + ':enabled')
-        assert.equal(await page.evaluate(() => window.notes.length), game === 0 ? 7 : 28)
+        assert.equal(await page.evaluate(() => window.notes.length), game === 0 ? 6 : 28)
         assert.equal(await page.locator('.won').count(), 0)
       }
       if (game === 2) {

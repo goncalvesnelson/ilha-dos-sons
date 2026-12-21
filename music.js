@@ -316,17 +316,19 @@ export function comparison(index, base, level) {
   if (index === 36 || index === 37) {
     const quiet = [.18, .32, .5][level]
     const note = piano[base + 1]
+    const secondStart = now + 1.15
     sample(note, now, .95, index === 36 ? 1 : quiet)
-    sample(note, now + 1.15, .95, index === 36 ? quiet : 1)
-    return 2200
+    sample(note, secondStart, .95, index === 36 ? quiet : 1)
+    return (secondStart - audio.currentTime) * 1000
   }
   if (index < 2) {
     const [low, reference, high] = registers[level][Math.abs(base) - 1]
     const first = base > 0 ? reference : index === 0 ? high : low
     const second = base < 0 ? reference : index === 0 ? low : high
+    const secondStart = now + 1.24
     sample(piano[first], now, 1.05)
-    sample(piano[second], now + 1.24, 1.05)
-    return 2350
+    sample(piano[second], secondStart, 1.05)
+    return (secondStart - audio.currentTime) * 1000
   }
   const factor = [2, 1.5, 1.35][level]
   const ratio = index === 2 ? 1 / factor : factor
