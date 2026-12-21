@@ -136,7 +136,9 @@ export function question(game, level, round, index, group = 0, durationOnly = fa
   }
   if (game === 13 || game === 14) {
     const choices = game === 13 ? [36, 37] : [38, 39]
-    return { choices, answer: choices[index], beats: [], base: (group + round + 2 * index) % 4 }
+    const note = (group + round + 2 * index) % 4
+    const base = game === 13 && Math.random() >= .5 ? note + 4 : note
+    return { choices, answer: choices[index], beats: [], base }
   }
   if (game === 4) {
     const mode = round % 3
@@ -160,7 +162,8 @@ export function question(game, level, round, index, group = 0, durationOnly = fa
     return { choices: [16, 17], answer: 16 + index, beats: [], base: 0, train: [first, second] }
   }
   if (game === 8 || game === 9) {
-    const choices = Array.from({ length: size }, (_, i) => game === 8 ? 18 + i : 4 + (group + i) % 4)
+    const start = level === 0 ? group + round : group
+    const choices = Array.from({ length: size }, (_, i) => game === 8 ? 18 + i : 4 + (start + i) % 4)
     return { choices, beats: [], answer: choices[index], base: (round + group) % 3 }
   }
   if (game === 3) {
@@ -266,20 +269,27 @@ export async function prepare(game, level, durationOnly) {
     if (!response.ok) throw new Error(name)
     buffers.set(name, await audio.decodeAudioData(await response.arrayBuffer()))
   }
-  const vary = level > 0 && [4, 6, 7].includes(game)
-  const alternate = game === 4 && !durationOnly ? trumpet : [trumpet[1]]
+  const varyPitch = level === 3 && (game === 0 || game === 8)
+  const vary = varyPitch || (level > 0 && [4, 6, 7].includes(game))
+  const alternate = varyPitch || (game === 4 && !durationOnly) ? trumpet : [trumpet[1]]
   const optional = ['harpa', 'harpa-la']
   if (vary) optional.push(...alternate)
   if (game === 2) optional.push(...variants.filter(name => !optional.includes(name)))
   const needed = sounds[game].filter(name => !optional.includes(name))
   const extras = Promise.allSettled(optional.map(load))
   const downloads = needed.map(load)
-  if (game === 5) await Promise.allSettled(downloads)
+  if (game === 2 || game === 5) await Promise.allSettled(downloads)
   else await Promise.all(downloads)
   if (vary || game === 2 || game === 5) await extras
   const hasHarp = buffers.has('harpa') || buffers.has('harpa-la')
-  if (game === 2 && !hasHarp) throw new Error('harpa')
   const groups = []
+  if (game === 2) {
+    for (let i = 0; i < instruments.length; i++) {
+      const { choices } = question(2, level, 0, 0, i)
+      if (choices.every(id => buffers.has(recording(id)) || buffers.has(variants[id - 4]))) groups.push(i)
+    }
+    if (!groups.length) throw new Error('instrumentos')
+  }
   const pool = (level === 3 ? advancedSources : sources).filter(id => id === 9 ? hasHarp : buffers.has(recording(id)))
   if (game === 5 && pool.length >= Math.min(4, level + 2)) {
     for (let i = 0; i < pool.length; i++) {
@@ -362,14 +372,16 @@ function melody(start, notesPerMinute, notes) {
 }
 
 /** @param {number} index @param {number} base @param {number} level */
-export function comparison(index, base, level) {
+export function comparison(index, base, level, sound = 'flauta') {
   const now = audio.currentTime + .025
   if (index === 36 || index === 37) {
-    const quiet = [.18, .32, .5, .67][level]
-    const note = piano[base + 1]
+    const middle = [.30, .39, .5, .67][level]
+    const strong = base < 4 ? 1 : middle
+    const weak = base < 4 ? middle : middle * middle
+    const note = piano[base % 4 + 1]
     const secondStart = now + 1.15
-    sample(note, now, .95, index === 36 ? 1 : quiet)
-    sample(note, secondStart, .95, index === 36 ? quiet : 1)
+    sample(note, now, .95, index === 36 ? strong : weak)
+    sample(note, secondStart, .95, index === 36 ? weak : strong)
     return (secondStart - audio.currentTime) * 1000
   }
   if (index < 2) {
@@ -377,7 +389,7 @@ export function comparison(index, base, level) {
     const first = index === 0 ? high : low
     const second = index === 0 ? low : high
     const secondStart = now + 1.24
-    const notes = level === 3 ? flute : piano
+    const notes = level < 3 ? piano : sound === trumpet[1] ? trumpet : flute
     sample(notes[first], now, 1.05)
     sample(notes[second], secondStart, 1.05)
     return (secondStart - audio.currentTime) * 1000
@@ -394,13 +406,13 @@ export function comparison(index, base, level) {
 /** @param {number} index @param {number} base @param {number} level */
 export function example(index, base, level, sound = 'flauta') {
   const now = audio.currentTime + .025
-  if (index === 36 || index === 37) return sample(piano[base + 1], now, 1, index === 36 ? .2 : 1) * 1000 + 60
+  if (index === 36 || index === 37) return sample(piano[base % 4 + 1], now, 1, index === 36 ? .2 : 1) * 1000 + 60
   if (index === 38 || index === 39) {
     const count = index === 38 ? 1 : voiceCounts[level]
     return sample('canto-' + count + '-' + base, audio.currentTime, level === 3 ? 1.8 : 0) * 1000 + 60
   }
   if (index < 2) {
-    const notes = level === 3 ? flute : piano
+    const notes = level < 3 ? piano : sound === trumpet[1] ? trumpet : flute
     return sample(notes[index === 0 ? 0 : notes.length - 1], now, 1.05) * 1000 + 60
   }
   if (index < 4) return melody(now, index === 2 ? 144 : 288, tunes[Math.abs(base) - 1]) * 1000 + 60
@@ -408,7 +420,8 @@ export function example(index, base, level, sound = 'flauta') {
   if (index >= 18 && index < 22) {
     const paths = [[0, 1, 2], [2, 1, 0], [0, 2, 0], [2, 0, 2]]
     const step = level === 0 ? 2 : 1
-    paths[index - 18].forEach((note, i) => sample(level === 3 ? flute[note] : piano[base + note * step], now + i * .58, .54))
+    const wind = sound === trumpet[1] ? trumpet : flute
+    paths[index - 18].forEach((note, i) => sample(level === 3 ? wind[note] : piano[base + note * step], now + i * .58, .54))
     return 1830
   }
   const alt = variants[index - 4]
@@ -518,7 +531,31 @@ export function pulseBeat(time, gap, level) {
 
 /** @param {number[]} taps @param {number} gap @param {number} level */
 export function inTime(taps, gap, level) {
-  const beats = new Set(taps.map(time => pulseBeat(time, gap, level)))
-  beats.delete(-1)
-  return beats.size >= 5 + level && taps.length <= Math.max(8, beats.size + 2)
+  const beats = new Map()
+  for (const time of taps) {
+    const beat = pulseBeat(time, gap, level)
+    if (beat >= 0 && !beats.has(beat)) beats.set(beat, time)
+  }
+  if (beats.size < 5 + level || taps.length > Math.max(8, beats.size + 2)) return false
+  const first = Math.min(...beats.keys())
+  const last = Math.max(...beats.keys())
+  const average = (beats.get(last) - beats.get(first)) / (last - first)
+  const margin = .16 * gap
+  if (Math.abs(average - gap) > margin) return false
+
+  // Um andamento regular diferente pode voltar a coincidir com o tambor.
+  // Os dois toques extra permitidos não devem esconder esse desvio.
+  /** @param {number[]} times @param {number} extras @returns {boolean} */
+  function offTempo(times, extras) {
+    const mean = (times[times.length - 1] - times[0]) / (times.length - 1)
+    if (Math.abs(mean - gap) > margin &&
+        times.every((time, i) => Math.abs(time - times[0] - i * mean) <= margin)) return true
+    if (!extras || times.length === beats.size) return false
+    const hits = times.map(time => pulseBeat(time, gap, level))
+    return hits.some((beat, i) => {
+      if (beat >= 0 && hits.indexOf(beat) === hits.lastIndexOf(beat)) return false
+      return offTempo(times.filter((_, n) => n !== i), extras - 1)
+    })
+  }
+  return !offTempo(taps, 2)
 }

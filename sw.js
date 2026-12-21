@@ -1,4 +1,4 @@
-const cacheName = 'ilha-dos-sons-v22'
+const cacheName = 'ilha-dos-sons-v23'
 const files = [
   './', './index.html', './style.css', './game.js', './music.js',
   './assets/escuta.webp', './assets/ritmos.webp',
@@ -10,19 +10,20 @@ const files = [
   './assets/mar.webp', './assets/piano-C3.mp3',
   './assets/piano-C5.mp3', './assets/piano-C6.mp3', './assets/piano-G3.mp3',
   './assets/piano-G4.mp3', './assets/piano-G5.mp3', './assets/piano.mp3',
-  './assets/tambor.mp3', './assets/tambor2.mp3', './assets/triangulo.mp3',
+  './assets/tambor.mp3', './assets/tambor2.mp3',
   './assets/trompete.mp3', './assets/violino-sol.mp3',
-  './assets/violino.mp3', './assets/xilofone.mp3'
+  './assets/violino.mp3'
 ]
 
 // O jogo de identificação pode escolher outras fontes sonoras se faltar uma gravação.
 const optional = [
-  'harpa', 'harpa-la', 'trompete-fa', 'trompete-la', 'triangulo2', 'xilofone-sol',
+  'harpa', 'harpa-la', 'trompete-fa', 'trompete-la', 'triangulo', 'triangulo2', 'xilofone', 'xilofone-sol',
   'aspirador', 'bicicleta', 'carro', 'clarinete', 'comboio', 'guizos', 'porta', 'pratos',
   'relogio', 'tesoura', 'torneira', 'tuba', 'cao', 'gato', 'ovelha', 'vaca',
   'trombone', 'trompa', 'violoncelo', 'fagote', 'timpano', 'gongo', 'bongo', 'orgao'
 ].map(name => new Request('./assets/' + name + '.mp3', { cache: 'reload' }))
 const requests = files.map(file => new Request(file, { cache: 'reload' }))
+const current = new Set([...requests, ...optional].map(request => request.url))
 
 async function fillCache() {
   const cache = await caches.open(cacheName)
@@ -38,7 +39,6 @@ self.addEventListener('install', event => {
 self.addEventListener('message', event => {
   if (event.data !== 'clearCache' || !event.ports[0]) return
   event.waitUntil(fillCache().then(async cache => {
-    const current = new Set([...requests, ...optional].map(request => request.url))
     const stale = (await cache.keys()).filter(request => !current.has(request.url))
     await Promise.all(stale.map(request => cache.delete(request)))
     event.ports[0].postMessage(true)
@@ -52,6 +52,13 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return
-  event.respondWith(caches.open(cacheName).then(async cache =>
-    await cache.match(request, { ignoreSearch: true }) || fetch(request)))
+  event.respondWith(caches.open(cacheName).then(async cache => {
+    const saved = await cache.match(request, { ignoreSearch: true })
+    if (saved) return saved
+    const response = await fetch(request)
+    if (response.status === 200 && current.has(request.url)) {
+      await cache.put(request, response.clone()).catch(() => {})
+    }
+    return response
+  }))
 })

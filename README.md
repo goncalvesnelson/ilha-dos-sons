@@ -36,7 +36,7 @@ O jogo começa no nível médio. A roda dentada permite escolher a dificuldade g
 | Vozes | Uma voz ou quatro | Uma voz ou três | Uma voz ou duas | Uma voz ou duas durante 1,8 segundos |
 | Pulsação | 5 de 8 batidas | 6 de 8 batidas | 7 de 8 batidas | 8 de 8 batidas |
 
-O jogo **Instrumentos** escolhe um grupo em cada ronda. As oito opções são o piano, a flauta, o violino, o tambor, o trompete, a harpa, o xilofone e o triângulo. Cada instrumento tem duas gravações. Depois das primeiras perguntas, o jogo usa outro exemplo do mesmo instrumento.
+O jogo **Instrumentos** escolhe um grupo em cada ronda. Se faltar uma gravação, usa a outra. Se faltarem ambas, procura um grupo sem esse instrumento. As oito opções são o piano, a flauta, o violino, o tambor, o trompete, a harpa, o xilofone e o triângulo. Cada instrumento tem duas gravações. Depois das primeiras perguntas, o jogo usa outro exemplo do mesmo instrumento.
 
 Em **Que som é este?**, a criança identifica 32 sons. O jogo escolhe um som diferente em cada pergunta da ronda, se houver gravações suficientes disponíveis. Cada conjunto inclui pelo menos um instrumento e, no máximo, um animal.
 
@@ -46,7 +46,7 @@ Em **Que som é este?**, a criança identifica 32 sons. O jogo escolhe um som di
 
 No nível avançado de **Que som é este?**, aparecem pelo menos dois instrumentos por pergunta. Ouve até um segundo de som. Podes encontrar quatro instrumentos de sopro na mesma pergunta, como o trompete, o trombone, a trompa e a tuba.
 
-Em **Grave ou agudo**, cada animal apresenta uma só nota. Na pergunta, ouvem-se duas notas de piano. No nível avançado, a flauta permite comparar notas mais próximas. O elefante corresponde a uma segunda nota mais grave. O pássaro corresponde a uma segunda nota mais aguda.
+Em **Grave ou agudo**, cada animal apresenta uma só nota. Na pergunta, ouvem-se duas notas de piano. No nível avançado, a flauta e o trompete permitem comparar notas mais próximas. A pergunta e a repetição usam o mesmo instrumento. O elefante corresponde a uma segunda nota mais grave. O pássaro corresponde a uma segunda nota mais aguda.
 
 Em **Lento ou rápido**, ouve duas versões da mesma melodia. Escolhe a tartaruga se a segunda for mais lenta ou o coelho se for mais rápida. O jogo escolhe uma das sete melodias para cada pergunta, sem repetir nenhuma na ronda.
 
@@ -71,9 +71,9 @@ No **Comboio dos ritmos**, ouve duas sequências na mesma nota. Decide se são i
 
 Em **Ouvido musical**, **Desenha o ritmo** e **Comboio dos ritmos**, o nível fácil usa a flauta. A partir do médio, a flauta e o trompete variam entre perguntas. Os exemplos, a pergunta, as repetições e a resposta da criança usam o mesmo instrumento. Se faltar uma gravação do trompete, a flauta permite continuar.
 
-Em **Caminho da melodia**, segue as três notas da esquerda para a direita. O jogo usa o piano nos primeiros três níveis e a flauta no avançado. Escolhe a linha que acompanha as notas.
+Em **Caminho da melodia**, segue as três notas da esquerda para a direita. O jogo usa o piano nos primeiros três níveis. No avançado, alterna entre a flauta e o trompete quando as gravações estão disponíveis. Escolhe a linha que acompanha as notas.
 
-Em **Quem desapareceu?**, ouve a banda duas vezes. A segunda vez, um músico fica em silêncio. Escolhe o instrumento que falta.
+Em **Quem desapareceu?**, ouve a banda duas vezes. No Fácil, a dupla de músicos muda de pergunta para pergunta. A segunda vez, um músico fica em silêncio. Escolhe o instrumento que falta.
 
 Em **O maestro**, toca nos instrumentos para escolher a ordem dos músicos. Toca num lugar para trocar o instrumento. Podes repetir o mesmo instrumento. Ouve a composição e escolhe **Terminar**. Este jogo não tem respostas certas ou erradas.
 
@@ -81,31 +81,35 @@ No segundo mapa, o coala apresenta o **Desafio musical**. A ronda usa a dificuld
 
 A criança pode repetir o som. O botão **?** repete a instrução e a pergunta. O desafio aceita a primeira resposta sem dar pistas. No fim, mostra os acertos por competência. Toca num visto verde ou numa seta laranja para ouvir e ver os exemplos. Os resultados desaparecem ao sair ou iniciar outro desafio.
 
-Em **Memória musical**, ouve o piano e toca as notas pela mesma ordem. As teclas sobem do grave para o agudo. A partir do nível médio, cada pergunta da ronda apresenta uma sequência diferente. Com **Dicas visuais** ativas, cada tecla acende quando a nota toca. Desliga as dicas para treinar só pelo ouvido. O botão **?** mostra sempre a sequência. Se o som parar, toca em **Ouvir outra vez** para repetir a mesma sequência sem penalização.
+Em **Memória musical**, ouve o piano e toca as notas pela mesma ordem. As teclas sobem do grave para o agudo. No Fácil, podes ouvir duas notas iguais. O jogo sorteia entre quatro sequências. Em todos os níveis, guarda a última sequência no dispositivo para evitar repetições imediatas ao reabrir o jogo. A partir do nível médio, cada pergunta da ronda apresenta uma sequência diferente. Com **Dicas visuais** ativas, cada tecla acende quando a nota toca. Desliga as dicas para treinar só pelo ouvido. O botão **?** mostra sempre a sequência. Se o som parar, toca em **Ouvir outra vez** para repetir a mesma sequência sem penalização.
 
-Em **Forte ou fraco**, o piano toca a mesma nota duas vezes. Compara a intensidade do segundo som com a do primeiro.
+Em **Forte ou fraco**, o piano toca a mesma nota duas vezes. A intensidade intermédia pode ser mais forte ou mais fraca do que a primeira. Compara a intensidade do segundo som com a do primeiro.
 
 Em **Vozes**, ouve um excerto cantado sem instrumentos. Escolhe uma pessoa ou um grupo. Podes ouvir o canto mesmo com a narração desligada.
 
 Em **Pulsação**, ouve quatro batidas de tambor. Quando o tambor ficar verde, acompanha as oito batidas seguintes. Toca uma vez por batida. A velocidade mantém-se durante a pergunta e muda na pergunta seguinte. O anel aproxima-se do tambor até à próxima batida. Cada visto verde marca um acerto. Com as pistas desligadas, o anel só acompanha a demonstração a partir do nível médio.
 
-Podem bater palmas juntos, mas só os toques no ecrã contam. O jogo não usa o microfone. Os níveis fácil e médio dão mais margem para tocar um pouco antes ou depois da batida. Os níveis difícil e avançado usam a mesma margem de tempo. O avançado exige que a criança acerte todas as batidas. Se houver atraso com auscultadores sem fios, experimenta o altifalante do dispositivo.
+Podem bater palmas juntos, mas só os toques no ecrã contam. O jogo não usa o microfone. Os níveis fácil e médio dão mais margem para tocar um pouco antes ou depois da batida. Os níveis difícil e avançado usam a mesma margem de tempo. O avançado exige que a criança acerte todas as batidas. O intervalo médio entre batidas deve ficar dentro de uma margem de 16% do intervalo pedido. O jogo desconta batidas saltadas ao calcular a média. Também verifica se os toques seguem regularmente outro andamento. Se houver atraso com auscultadores sem fios, experimenta o altifalante do dispositivo.
 
 ## Progressão
 
-Os pontos no topo mostram o progresso na ronda. Nas perguntas com duas opções, as quantidades diferem no máximo por uma. O jogo evita três respostas seguidas na mesma posição, mesmo entre rondas do mesmo exercício.
+Os pontos no topo mostram o progresso na ronda. Nos jogos de três ou quatro opções, a posição correta pode repetir-se antes de aparecerem todas as posições. Nas perguntas com duas opções, as quantidades diferem no máximo por uma. O jogo evita três respostas seguidas na mesma posição, mesmo entre rondas do mesmo exercício.
 
 Em **Definições → Progresso**, os pais podem consultar os acertos à primeira nas últimas dez perguntas por exercício e nível. Uma correção não conta como outra resposta. O maestro, o desafio e os traços opcionais do comboio ficam fora do registo.
 
 Em **Ouvido musical**, cada competência tem o seu próprio histórico e nível. Os acertos do treino misto contam para a competência da pergunta. O atalho **Curto ou longo?** tem um ajuste próprio. Os resultados antigos de **Iguais ou diferentes?** ficam visíveis em separado. Os novos exercícios herdam o ajuste manual desse jogo.
 
-- **A explorar** indica que ainda há menos de dez respostas nesse nível.
-- **A praticar** indica menos de oito acertos à primeira em dez respostas.
-- **Consolidado** indica pelo menos oito acertos à primeira em dez respostas.
+A progressão automática começa ativa. O jogo aplica a subida na ronda seguinte, até ao Avançado.
 
-A progressão automática começa ativa. Quando a criança atinge oito acertos em dez, o nível sobe na ronda seguinte, até ao avançado. O jogo não baixa o nível automaticamente. Em **Afinar por jogo**, escolher um nível fixa esse jogo. Escolher **Geral** permite a progressão a partir da dificuldade geral. Podes desligar a progressão e voltar a ligá-la sem perder o histórico.
+- **Duas opções de resposta**. Cada bloco de dez perguntas exige nove acertos à primeira. O bloco seguinte começa do zero. O contador fica no dispositivo. A lista de resultados continua a mostrar as últimas dez respostas.
+- **Outros exercícios**. O jogo exige oito acertos à primeira nas últimas dez perguntas.
+- **Memória musical**. Ao atingir oito em dez, a criança confirma o resultado numa pergunta sem luzes. Precisa de acertar à primeira. Pode repetir o som. Se usar «?», vê a sequência e pode tentar a confirmação noutra pergunta.
 
-O progresso fica neste navegador, sem nomes nem gravações. Todas as crianças que usam o mesmo perfil partilham o histórico. **Apagar progresso** remove os resultados, as subidas de nível e a memória do sorteio. Mantém as outras definições. **Limpar cache** mantém o progresso.
+Ao instalar a atualização, o jogo aproveita o histórico de cada exercício com menos de dez respostas. Com dez respostas, inicia um novo bloco. Mantém os níveis já conquistados.
+
+Em **Afinar por jogo**, escolher um nível fixa esse jogo. Com a progressão ativa, **Geral** aplica o valor mais alto entre a dificuldade geral e o nível conquistado. Para baixar a dificuldade, fixa o nível desse exercício ou desliga a progressão. O histórico mantém-se.
+
+O progresso fica neste navegador, sem nomes nem gravações. Todas as crianças que usam o mesmo perfil partilham o histórico. **Apagar progresso** remove os resultados, os contadores dos blocos, as subidas de nível e a memória do sorteio. Mantém as outras definições. **Limpar cache** mantém o progresso.
 
 Estes limites orientam a prática em casa. Ainda precisam de testes com crianças.
 

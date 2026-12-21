@@ -36,6 +36,7 @@ async function check(engine) {
       window.lengths = []
       const start = AudioBufferSourceNode.prototype.start
       AudioBufferSourceNode.prototype.start = function (...args) {
+        if (document.querySelector('#scoreLine .lit') && args[0] < window.soundEnd - .01) window.overlapAtStart = true
         this.when = args[0]
         window.audio = this.context
         window.tones.push(this.buffer)
@@ -76,7 +77,18 @@ async function check(engine) {
       await toggleVoice()
       await page.tap(control)
     }
-    async function freezeAudio() {
+    async function delayResume(ms = 1200) {
+      await page.evaluate(async delay => {
+        await window.audio.suspend()
+        const resume = window.audio.resume.bind(window.audio)
+        const delayed = new Promise(resolve => setTimeout(resolve, delay)).then(() => {
+          delete window.audio.resume
+          return resume()
+        })
+        window.audio.resume = () => delayed
+      }, ms)
+    }
+    async function freezeAudio(control = '#answer16') {
       await page.evaluate(async () => {
         const now = window.audio.currentTime
         Object.defineProperty(window.audio, 'currentTime', { configurable: true, get: () => now })
@@ -84,7 +96,7 @@ async function check(engine) {
         await window.audio.suspend()
       })
       await page.waitForSelector('#listen.hint:enabled', { timeout: 3500 })
-      assert.ok(await page.isDisabled('#answer16'))
+      assert.ok(await page.isDisabled(control))
       await page.evaluate(() => {
         delete window.audio.currentTime
         delete window.audio.state
@@ -124,6 +136,11 @@ async function check(engine) {
       if (selector === '#challenge') await page.tap('#more')
       await page.tap(selector)
       await page.waitForSelector('#game .choices, #listening', {timeout: 4500})
+      if (selector === '#pitch') {
+        await page.waitForFunction(() => window.soundEnd > window.audio.currentTime)
+        await freezeAudio('#answer0')
+        await page.waitForSelector('#answer0:enabled')
+      }
       if (selector === '#ear') await toggleVoice()
       if (selector === '#challenge') {
         const intro = await words()
@@ -209,6 +226,17 @@ async function check(engine) {
     assert.deepEqual(await words(), drum)
     await page.tap('#demo')
     await page.waitForSelector('#pad:enabled')
+    await page.tap('#pad')
+    await page.evaluate(async () => {
+      await window.audio.suspend()
+      await new Promise(resolve => setTimeout(resolve, 900))
+      await window.audio.resume()
+    })
+    await page.tap('#pad')
+    await page.waitForSelector('#listen.hint:enabled', { timeout: 2500 })
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.3.0')), null)
+    await page.tap('#listen')
+    await page.waitForSelector('#pad:enabled')
     const help = [...drum, drum.at(-1)]
     assert.deepEqual(await words(), help)
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -235,19 +263,33 @@ async function check(engine) {
     assert.equal(await page.evaluate(() => window.words.includes('Um som longo')), false)
     await interruptAndReplay('#demo', '#short.lit')
     await page.waitForSelector('#short:enabled')
+    await page.tap('#listen')
+    await page.waitForSelector('#paper .lit')
+    await page.evaluate(() => window.audio.close())
+    await page.tap('#listen.hint:enabled')
+    await page.waitForSelector('#short:enabled', { timeout: 6000 })
+    assert.equal(await page.locator('#listen.playing').count(), 0)
+    await delayResume()
+    await page.tap('#listen')
+    await page.waitForSelector('#long:enabled')
+    assert.ok(await page.evaluate(() => window.soundEnd <= window.audio.currentTime))
     const dictation = await words()
     assert.ok(dictation.includes('Um som longo'))
     assert.ok(dictation.includes('Pausa. Uma pulsação em silêncio.'))
     assert.equal(await page.textContent('#long'), 'Um longo')
     assert.equal(await page.getAttribute('.slot', 'aria-label'), 'Pulsação 1. Vazia')
+    await delayResume(300)
     await page.tap('#silence')
     await page.waitForSelector('#mine:enabled')
+    assert.equal(await page.evaluate(() => window.audio.state), 'running')
+    assert.ok(await page.isEnabled('#short'))
     await page.evaluate(() => window.audio.suspend())
     await page.tap('#mine')
     await page.waitForSelector('#mine:enabled')
     assert.equal(await page.evaluate(() => window.audio.state), 'running')
     assert.ok(await page.isEnabled('#short'))
     await page.tap('.slot:first-child')
+    assert.equal(await page.getAttribute('.slot:first-child', 'aria-pressed'), 'true')
     await page.tap('#short')
     await page.evaluate(() => { window.disconnected = [] })
     await page.waitForTimeout(170)
@@ -258,6 +300,8 @@ async function check(engine) {
     assert.equal(await page.getAttribute('.slot', 'aria-label'), 'Pulsação 1. Dois sons curtos')
     assert.equal(await page.getAttribute('.slot:nth-child(2)', 'aria-label'), 'Pulsação 2. Um som longo')
     await page.tap('#long')
+    await page.waitForSelector('#long:enabled', { timeout: 1450 })
+    assert.ok(await page.isDisabled('#checkRhythm'))
     await page.waitForSelector('#checkRhythm:enabled')
     await interruptAndReplay('#listen', '.slot.lit')
     await interruptAndReplay('#mine', '.slot.lit')
@@ -278,7 +322,13 @@ async function check(engine) {
     await page.selectOption('#level8', '2')
     await page.tap('dialog button.gold')
     for (const selector of ['#train', '#path', '#maestro', '#missing']) {
-      if (selector === '#missing') await page.tap('#previous')
+      if (selector === '#missing') {
+        await page.tap('#previous')
+        await page.tap('#settings')
+        await page.selectOption('#length', '5')
+        await page.tap('dialog button.gold')
+        await page.evaluate(() => { Math.random = () => .19 })
+      }
       await page.tap(selector)
       await page.waitForSelector('#game .choices', {timeout: 4500})
       if (selector === '#train') {
@@ -297,7 +347,7 @@ async function check(engine) {
         assert.deepEqual(await page.evaluate(() => window.words.slice(-5, -1)), paths)
         const melody = await words()
         await page.tap('#answer18')
-        await page.evaluate(() => window.audio.suspend())
+        await page.evaluate(() => window.audio.close())
         await page.tap('#listen.hint:enabled')
         await page.waitForSelector('#answer18:enabled')
         assert.deepEqual(await words(), melody)
@@ -305,6 +355,12 @@ async function check(engine) {
         await page.tap('#listen')
         await page.waitForSelector('#answer18:enabled')
         assert.equal(await page.evaluate(() => window.tones.length), 3)
+      }
+      if (selector === '#missing') {
+        for (const answer of [5, 6]) {
+          await page.tap('#answer' + answer + ':enabled')
+          assert.equal(await page.textContent('#status'), 'Muito bem!')
+        }
       }
       if (selector === '#maestro') {
         await toggleVoice()
@@ -316,8 +372,13 @@ async function check(engine) {
         await page.waitForSelector('#demo:enabled')
         assert.ok(await page.evaluate(() => window.soundEnd <= window.audio.currentTime))
         assert.equal(await page.locator('#scoreLine .selected').count(), 0)
+        await page.tap('#scoreLine button:first-child')
+        assert.equal(await page.getAttribute('#scoreLine button:first-child', 'aria-pressed'), 'true')
+        await delayResume()
+        await page.evaluate(() => { window.overlapAtStart = false })
         await page.tap('#perform')
         await page.waitForSelector('#scoreLine button:last-child.lit')
+        assert.equal(await page.evaluate(() => window.overlapAtStart), false)
         await page.evaluate(() => window.audio.suspend())
         await page.waitForSelector('#perform:enabled')
         assert.ok(await page.isDisabled('#finish'))

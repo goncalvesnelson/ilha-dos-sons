@@ -5,10 +5,10 @@ const { chromium, webkit } = require('playwright')
 
 const types = { js: 'text/javascript', css: 'text/css', html: 'text/html', mp3: 'audio/mpeg', png: 'image/png', webp: 'image/webp', ttf: 'font/ttf' }
 
-async function serve(request, response) {
+async function serve(request, response, recovered) {
   const file = request.url.slice(1) || 'index.html'
   if (!/^(assets\/)?[a-zA-Z0-9-]+\.[a-z0-9]+$/.test(file)) return response.writeHead(404).end()
-  if (/(harpa(-la)?|relogio)\.mp3$/.test(file)) return response.writeHead(503).end()
+  if (/(harpa(-la)?|relogio|triangulo)\.mp3$/.test(file) && !recovered) return response.writeHead(503).end()
   try {
     const bytes = await readFile(__dirname + '/../' + file)
     response.writeHead(200, { 'Content-Type': types[file.split('.').pop()] || 'text/plain' }).end(bytes)
@@ -19,7 +19,8 @@ async function serve(request, response) {
 
 async function check(engine) {
   const browser = await engine.launch({ headless: true })
-  const server = createServer(serve)
+  let recovered = false
+  const server = createServer((request, response) => serve(request, response, recovered))
   try {
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 }, isMobile: true, hasTouch: true })
@@ -31,14 +32,41 @@ async function check(engine) {
     await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10000 })
     await page.context().setOffline(true)
     await page.reload()
+    await page.tap('#more')
+    await page.tap('#more')
+    await page.tap('#memory')
+    await page.waitForSelector('#keys')
+    await page.tap('#back')
+    await page.reload()
+    await page.tap('#settings')
+    await page.tap('#history summary')
+    assert.ok(await page.isVisible('#erase'))
+    page.once('dialog', d => d.accept())
+    await page.tap('#erase')
+    await page.waitForSelector('#erase', { state: 'hidden' })
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.recent.12')), null)
+    await page.tap('dialog button.gold')
     await page.tap('#animals')
     await page.waitForSelector('#game .choice:enabled')
     const choices = await page.locator('.choice').allTextContents()
     assert.equal(choices.length, 3)
     assert.ok(!choices.includes('Harpa') && !choices.includes('Relógio'))
     await page.tap('#back')
+    await page.tap('#instruments')
+    await page.waitForSelector('#game .choice:enabled, #retry')
+    assert.equal(await page.locator('#game .choice').count(), 3)
+    assert.ok(!await page.locator('#answer9').count())
+    await page.tap('#game .choice:first-child')
+    assert.equal(await page.textContent('#status'), 'Muito bem!')
+    await page.tap('#back')
+    await page.evaluate(() => { Math.random = () => .8 })
+    await page.tap('#instruments')
+    await page.tap('#answer11:enabled')
+    assert.equal(await page.textContent('#status'), 'Muito bem!')
+    await page.tap('#back')
     await page.tap('#settings')
     await page.selectOption('#level', '3')
+    await page.selectOption('#length', '3')
     await page.tap('dialog button.gold')
     await page.evaluate(() => { Math.random = () => 0 })
     await page.tap('#animals')
@@ -48,7 +76,19 @@ async function check(engine) {
     assert.ok(await page.evaluate(() => caches.match('./assets/orquestra.webp').then(Boolean)))
     await page.tap('#answer40')
     assert.equal(await page.textContent('#status'), 'Muito bem!')
-    console.log(engine.name(), 'OK instalação e jogo sem rede com três ficheiros em falta')
+    recovered = true
+    await page.context().setOffline(false)
+    assert.ok(await page.evaluate(async () => (await fetch('./assets/harpa.mp3')).ok))
+    await page.waitForFunction(async () => !!await caches.match('./assets/harpa.mp3'), null, { timeout: 3000 })
+    assert.ok(await page.evaluate(async () => {
+      const key = (await caches.keys()).find(name => name.startsWith('ilha-dos-sons-'))
+      const cache = await caches.open(key)
+      return cache.delete('./assets/piano.mp3')
+    }))
+    assert.ok(await page.evaluate(async () => (await fetch('./assets/piano.mp3')).ok))
+    await page.context().setOffline(true)
+    assert.ok(await page.evaluate(async () => !!await caches.match('./assets/piano.mp3')))
+    console.log(engine.name(), 'OK instalação e jogo sem rede com quatro ficheiros em falta')
   } finally {
     await browser.close()
     server.close()

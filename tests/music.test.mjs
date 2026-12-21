@@ -21,6 +21,21 @@ test('As rondas variam as respostas e respeitam o nível escolhido', () => {
   }
 })
 
+test('Forte ou fraco permite os dois pares de volumes para cada nota e resposta', t => {
+  let draw = 0
+  t.mock.method(Math, 'random', () => draw)
+  for (const index of [0, 1]) {
+    for (let group = 0; group < 4; group++) {
+      draw = 0
+      const first = question(13, 1, 0, index, group)
+      draw = .99
+      const second = question(13, 1, 0, index, group)
+      assert.equal(first.answer, second.answer)
+      assert.equal(second.base, first.base + 4)
+    }
+  }
+})
+
 test('Ouvido musical distingue altura, duração e sequências mistas', () => {
   for (const level of [0, 1, 2, 3]) {
     for (const mode of [0, 1, 2]) {
@@ -199,6 +214,7 @@ test('O comboio muda a posição dos sons sem mudar a sua quantidade a partir do
 })
 
 test('A melodia e a banda apresentam duas, três ou quatro opções distintas', () => {
+  assert.notDeepEqual(question(9, 0, 1, 0).choices, question(9, 0, 2, 0).choices)
   for (const game of [8, 9]) {
     for (const level of [0, 1, 2, 3]) {
       const size = Math.min(4, level + 2)
@@ -236,9 +252,25 @@ test('Nenhuma ronda binária tem três respostas seguidas, mesmo ao mudar de ron
 })
 
 test('A pulsação exige sincronização e rejeita uma sequência de toques rápidos', () => {
+  assert.ok(inTime([0, 800, 1580, 2100, 2620, 3400, 4200, 4900], 700, 1))
+  assert.ok(inTime([60, 1540, 2460, 3940, 5540], 800, 0))
+  assert.ok(!inTime([0, 500, 840, 1680, 2520, 3360, 4200, 5040], 700, 1))
+  assert.ok(!inTime([0, 350, 840, 1680, 2520, 3360, 4200, 5040], 700, 1))
+  assert.ok(!inTime([0, 570, 1080, 1710, 2240, 2800, 3360, 3920], 700, 1))
+  assert.ok(inTime([0, 1600, 3200, 4800, 5600], 800, 0))
+  assert.ok(inTime([0, 440, 1360, 1640, 2560, 2840, 3760, 4200], 600, 3))
+  assert.ok(!inTime([-300, 950, 1600, 2400, 3500], 800, 0))
+  assert.ok(inTime([0, 800, 1600, 2400, 2800, 3200, 4000], 800, 0))
   for (const level of [0, 1, 2, 3]) {
     const taps = Array.from({ length: 8 }, (_, i) => i * 650 + 65)
     assert.ok(inTime(taps, 650, level))
+    const extra = [...taps, 2.5 * 650, 5.5 * 650].sort((a, b) => a - b)
+    assert.ok(inTime(extra, 650, level))
+    for (const scale of [.8, 1.2]) {
+      const drift = taps.map((_, i) => i * 650 * scale).filter(t => t < 7.6 * 650)
+      assert.ok(!inTime(drift, 650, level))
+    }
+    assert.ok(inTime(taps.map((time, i) => time + (i % 2 ? 85 : -85)), 650, level))
     assert.ok(inTime(taps.slice(0, 5 + level), 650, level))
     assert.ok(!inTime(taps.slice(0, 4 + level), 650, level))
     assert.ok(!inTime(taps.map(t => t + 250), 650, level))

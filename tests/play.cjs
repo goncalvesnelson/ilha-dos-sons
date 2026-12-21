@@ -95,7 +95,7 @@ async function play(engine) {
     assert.equal(await page.inputValue('#length'), '3')
     await page.tap('dialog button.gold')
     const islands = page.locator('.island')
-    const expected = [[1, 0, 0], [3, 2, 2], [7, 5, 6], [], [17, 16, 16], [5, 6, 12]]
+    const expected = [[1, 0, 0], [3, 2, 2], [7, 5, 6], [], [17, 16, 16], [12, 5, 6]]
     for (const [game, answers] of expected.entries()) {
       await page.evaluate(() => { window.notes = [] })
       if (game === 3) await page.tap('#more')
@@ -183,7 +183,7 @@ async function play(engine) {
         assert.deepEqual(await page.evaluate(() => [17, 18, 19].map(i => [
           localStorage.getItem('ilha.progress.' + i + '.1'),
           localStorage.getItem('ilha.earned.' + i)
-        ])), [['1111111001', '2'], ['1', null], ['1', null]])
+        ])), [['1111111001', null], ['1', null], ['1', null]])
       }
       if (game === 1) {
         await page.evaluate(() => { window.notes = [] })
@@ -211,7 +211,7 @@ async function play(engine) {
     await page.evaluate(() => { Math.random = () => .63 })
     await page.tap('#animals')
     const sounds = new Set()
-    for (const id of [15, 9, 35, 14, 31, 44, 34]) {
+    for (const id of [31, 25, 35, 15, 11, 40, 29]) {
       await page.waitForSelector('#answer' + id + ':enabled')
       sounds.add(await page.evaluate(() => window.notes.at(-1).tone))
       await page.tap('#answer' + id + ':enabled')
@@ -351,7 +351,7 @@ async function play(engine) {
     await page.tap('#more')
     assert.ok(await page.isEnabled('#previous'))
     assert.ok(await page.isVisible('#challenge'))
-    for (const [i, answers] of [[17, 16, 16], [19, 20, 18], [5, 6, 4]].entries()) {
+    for (const [i, answers] of [[17, 16, 16], [20, 18, 19], [6, 4, 5]].entries()) {
       if (i === 2) await page.tap('#previous')
       await page.tap(['#train', '#path', '#missing'][i])
       for (const answer of answers) await page.tap('#answer' + answer + ':enabled')

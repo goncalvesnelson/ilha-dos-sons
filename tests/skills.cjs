@@ -26,15 +26,20 @@ async function check(engine) {
       localStorage.setItem('ilha.length', '3')
       localStorage.setItem('ilha.progress.12.1', '111111100')
       localStorage.setItem('ilha.progress.13.1', '111111111')
+      localStorage.setItem('ilha.progress.0.1', '001111111')
       localStorage.setItem('ilha.level13', '1')
       localStorage.setItem('ilha.progress.16.1', '101')
+      localStorage.setItem('ilha.progress.14.1', '111111111')
     })
     await page.context().setOffline(true)
     await page.reload()
     await page.tap('#pitch')
     for (const n of [1, 0, 0]) await page.tap('#answer' + n + ':enabled')
     await page.tap('#mapAgain')
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.earned.0')), null)
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.0.1')), '1111111111')
     await page.reload()
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.block.0.1')), '2')
     await page.evaluate(() => { Math.random = () => .2 })
     await page.tap('#pitch')
     await page.tap('#answer1:enabled')
@@ -46,7 +51,7 @@ async function check(engine) {
     await page.tap('#settings')
     await page.selectOption('#length', '7')
     await page.tap('dialog button.gold')
-    await page.evaluate(() => {
+    function watchKeys() {
       window.lights = []
       new MutationObserver(changes => {
         for (const change of changes) {
@@ -55,6 +60,9 @@ async function check(engine) {
           }
         }
       }).observe(document.getElementById('game'), { attributes: true, attributeFilter: ['class'], subtree: true })
+    }
+    await page.evaluate(watchKeys)
+    await page.evaluate(() => {
       const resume = AudioContext.prototype.resume
       AudioContext.prototype.resume = function () {
         AudioContext.prototype.resume = resume
@@ -76,10 +84,20 @@ async function check(engine) {
     const patterns = new Set()
     for (let i = 0; i < 7; i++) {
       await page.waitForSelector('#keys button:enabled')
-      const keys = await page.evaluate(() => window.lights.slice(-3))
+      if (i === 1 || i === 2) {
+        assert.equal(await page.evaluate(() => window.lights.length), 0)
+        assert.equal(await page.evaluate(() => localStorage.getItem('ilha.earned.12')), null)
+        if (i === 1) {
+          await page.tap('#demo')
+          await page.waitForSelector('#keys button:enabled')
+          assert.deepEqual(await page.evaluate(() => window.lights), [2, 1, 3])
+        }
+      }
+      const keys = i === 2 ? [2, 1, 2] : await page.evaluate(() => window.lights.slice(-3))
       patterns.add(keys.join())
       for (const n of keys) await page.tap('#keys button:nth-child(' + n + '):enabled')
       await page.waitForSelector('#keys button:disabled, #again')
+      await page.evaluate(() => { window.lights = [] })
     }
     assert.equal(patterns.size, 7)
     await page.evaluate(() => { window.lights = [] })
@@ -140,10 +158,12 @@ async function check(engine) {
     assert.equal(await page.textContent('#status'), 'Muito bem!')
     assert.ok(await page.isVisible('#answer39 .feedback'))
     await page.waitForSelector('#answer38:enabled')
-    await page.evaluate(() => window.audio.suspend())
-    await page.tap('#answer38')
+    await page.evaluate(async () => {
+      await window.audio.suspend()
+      document.getElementById('answer38').click()
+    })
     await page.waitForSelector('#listen.hint:enabled')
-    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.14.1')), '0')
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.14.1')), '1111111110')
     await page.evaluate(() => {
       const resume = window.audio.resume.bind(window.audio)
       window.audio.resume = () => new Promise(resolve => {
@@ -167,9 +187,20 @@ async function check(engine) {
     assert.equal(await page.textContent('#status'), 'Muito bem!')
     await page.tap('#answer38:enabled')
     await page.tap('#mapAgain')
-    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.14.1')), '011')
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.14.1')), '1111111011')
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.earned.14')), '2')
     await page.evaluate(() => { window.notes = [] })
     await page.tap('#beat')
+    await page.waitForSelector('#lights .lit')
+    await page.evaluate(() => {
+      Object.defineProperty(window.audio, 'currentTime', { value: window.audio.currentTime, configurable: true })
+    })
+    await page.waitForSelector('#listen.hint:enabled', { timeout: 3500 })
+    await page.evaluate(() => {
+      delete window.audio.currentTime
+      window.notes = []
+    })
+    await page.tap('#listen')
     await page.waitForSelector('#lights .lit')
     assert.equal(await page.locator('#lights i:visible').count(), 4)
     assert.equal(await page.evaluate(() => window.notes.length), 12)
@@ -224,10 +255,35 @@ async function check(engine) {
     page.once('dialog', d => d.accept())
     await page.tap('#erase')
     await page.waitForSelector('#erase', { state: 'hidden' })
-    assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => /^ilha\.(progress|earned|recent)\./.test(k))), [])
+    assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => /^ilha\.(progress|earned|recent|block)\./.test(k))), [])
     assert.equal(await page.inputValue('#level13'), '1')
     await page.check('#auto')
     await page.check('#hints')
+    await page.selectOption('#level', '0')
+    await page.tap('dialog button.gold')
+    await page.evaluate(() => localStorage.setItem('ilha.progress.12.0', '1111111111'))
+    await page.tap('#memory')
+    await page.tap('#keys button:last-child:enabled')
+    await page.waitForSelector('#keys button:enabled')
+    assert.deepEqual(await page.evaluate(() => window.lights.slice(-2)), [1, 1])
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.12.0')), '1111111110')
+    for (const n of [1, 1]) await page.tap('#keys button:nth-child(' + n + '):enabled')
+    await page.waitForSelector('.won')
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.recent.12')), '00')
+    await page.reload()
+    await page.evaluate(watchKeys)
+    await page.tap('#more')
+    await page.tap('#more')
+    await page.tap('#memory')
+    await page.waitForSelector('#keys button:enabled')
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.earned.12')), null)
+    assert.deepEqual(await page.evaluate(() => window.lights), [])
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.recent.12')), '10')
+    for (const n of [2, 1]) await page.tap('#keys button:nth-child(' + n + '):enabled')
+    await page.waitForSelector('.won')
+    await page.tap('#back')
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.earned.12')), '1')
+    await page.tap('#settings')
     await page.selectOption('#level', '2')
     await page.tap('dialog button.gold')
     await page.evaluate(() => localStorage.setItem('ilha.progress.12.2', '111111100'))
@@ -235,7 +291,7 @@ async function check(engine) {
     for (let round = 0; round < 3; round++) {
       await page.waitForSelector('#keys button:enabled')
       assert.equal(await page.locator('#keys button').count(), 4)
-      const keys = await page.evaluate(() => window.lights.slice(-4))
+      const keys = round === 1 ? [2, 1, 3, 4] : await page.evaluate(() => window.lights.slice(-4))
       for (const n of keys) await page.tap('#keys button:nth-child(' + n + '):enabled')
     }
     await page.tap('#again')
