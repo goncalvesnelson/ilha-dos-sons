@@ -28,11 +28,50 @@ async function play(engine) {
         await page.waitForTimeout(20)
       }
       await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      assert.ok(await page.isVisible('#extras'))
+      const island = await page.locator('.island').nth(2).boundingBox()
+      for (const offset of [0, 60, 120, 180]) {
+        await session.send('Input.dispatchTouchEvent', {
+          type: offset ? 'touchMove' : 'touchStart',
+          touchPoints: [{ x: island.x + island.width / 2 - offset, y: island.y + island.height / 2 }]
+        })
+      }
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await page.waitForSelector('#more.previous', { timeout: 2000 })
+      assert.ok(await page.isHidden('#game'))
+      await page.tap('#more')
       await session.detach()
     } else {
       assert.equal(await page.evaluate(() => document.dispatchEvent(new Event('gesturestart', { cancelable: true }))), false)
     }
     assert.equal(await page.evaluate(() => visualViewport.scale), 1)
+    async function swipe(dx, dy, fingers = 1, cancel = false) {
+      return page.locator('.island').nth(1).evaluate((target, { dx, dy, fingers, cancel }) => {
+        const start = { identifier: 1, clientX: 400, clientY: 350 }
+        const end = { identifier: 1, clientX: 400 + dx, clientY: 350 + dy }
+        function dispatch(type, touches, changedTouches) {
+          const event = new Event(type, { bubbles: true, cancelable: true })
+          Object.assign(event, { touches, changedTouches })
+          return target.dispatchEvent(event)
+        }
+        dispatch('touchstart', Array(fingers).fill(start), [start])
+        if (cancel) dispatch('touchcancel', [], [start])
+        return dispatch('touchend', [], [end])
+      }, { dx, dy, fingers, cancel })
+    }
+    await swipe(120, 0)
+    await swipe(-120, 160)
+    await swipe(-24, 0)
+    await swipe(-120, 0, 2)
+    await swipe(-120, 0, 1, true)
+    assert.ok(await page.isVisible('#extras'))
+    assert.equal(await swipe(-120, 15), false)
+    assert.ok(await page.isHidden('#extras'))
+    await swipe(-120, 0)
+    assert.ok(await page.isHidden('#extras'))
+    assert.equal(await swipe(120, 10), false)
+    assert.ok(await page.isVisible('#extras'))
+    assert.ok(await page.isHidden('#game'))
     await page.tap('#sound')
     await page.tap('#settings')
     await page.selectOption('#length', '3')

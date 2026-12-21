@@ -179,6 +179,27 @@ more.onclick = () => {
   secondMap = !secondMap
   home()
 }
+
+/** @type {Touch | null} */
+let mapTouch = null
+document.addEventListener('touchstart', event => {
+  const onMap = event.target instanceof Node && map.contains(event.target)
+  mapTouch = onMap && event.touches.length === 1 ? event.touches[0] : null
+}, { passive: true })
+map.addEventListener('touchcancel', () => { mapTouch = null })
+map.addEventListener('touchend', event => {
+  const start = mapTouch
+  mapTouch = null
+  if (!start || event.touches.length || map.hidden || options?.open) return
+  const end = event.changedTouches[0]
+  if (end.identifier !== start.identifier) return
+  const dx = end.clientX - start.clientX
+  const dy = end.clientY - start.clientY
+  if (Math.abs(dx) < 48 || Math.abs(dx) < 1.5 * Math.abs(dy)) return
+  event.preventDefault()
+  if (secondMap === (dx > 0)) more.click()
+}, { passive: false })
+
 back.onclick = home
 element('ear').onclick = chooseListening
 element('animals').onclick = () => start(5)
