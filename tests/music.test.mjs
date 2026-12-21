@@ -164,6 +164,13 @@ test('As rondas misturam animais, instrumentos e objetos sem repetir opções', 
       assert.equal(new Set(choices).size, Math.min(4, level + 2))
       const instruments = choices.filter(i => i < 12 || (i >= 28 && i <= 31) || i >= 40)
       assert.ok(instruments.length >= (level === 3 ? 2 : 1))
+      if (level === 0) {
+        for (const index of [0, 1]) {
+          const pair = question(5, level, 0, index, group)
+          assert.equal(pair.answer, sources[(group + index) % sources.length])
+          assert.equal(pair.choices.filter(i => i < 12 || (i >= 28 && i <= 31) || i >= 40).length, 1)
+        }
+      }
       if (level === 3) advanced.add(choices[0])
     }
   }

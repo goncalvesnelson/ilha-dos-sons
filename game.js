@@ -33,7 +33,7 @@ const prompts = [
   'Ouve as notas e toca nas teclas pela mesma ordem.',
   'O segundo som é mais forte ou mais fraco?',
   'Ouve o canto. É uma voz ou são várias?',
-  'Ouve quatro batidas. Quando o tambor ficar verde, toca ao mesmo tempo.'
+  'Ouve quatro batidas. Quando vires o verde, começa na batida seguinte.'
 ]
 const levels = ['Fácil', 'Médio', 'Difícil', 'Avançado']
 const levelValues = levels.map((_, i) => String(i))
@@ -1356,12 +1356,13 @@ function followPulse() {
           lastBeat = beat
           pad.classList.toggle('guide', guide)
           if (beat === -1) status('Prepara-te…')
-          if (beat === 0) {
-            pad.classList.add('active')
-            status('Toca ao mesmo tempo!')
-          }
+          if (beat === 0) status('Toca ao mesmo tempo!')
           const index = beat < 0 ? beat + 4 : beat
           lights.forEach((light, i) => light.classList.toggle('lit', guide && i === index))
+        }
+        if ((time >= -300 || ready) && !pad.classList.contains('active')) {
+          pad.classList.add('active')
+          if (beat < 0) lights.forEach(light => light.classList.remove('lit'))
         }
         pad.classList.toggle('playingBeat', guide && phase < .22)
         if (guide) pad.style.setProperty('--ring', String(1 + .21 * (1 - phase)))

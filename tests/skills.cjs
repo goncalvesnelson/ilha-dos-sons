@@ -322,6 +322,29 @@ async function check(engine) {
     await page.tap('dialog button.gold')
     await page.tap('#more')
     await page.tap('#more')
+    await page.evaluate(() => { window.notes = [] })
+    await page.tap('#beat')
+    await page.waitForSelector('#lights .lit')
+    const lead = await page.evaluate(() => new Promise(resolve => {
+      const pad = document.getElementById('pad')
+      const observer = new MutationObserver(() => {
+        if (!pad.classList.contains('active')) return
+        observer.disconnect()
+        const first = window.notes[4].when
+        const gap = first - window.notes[3].when
+        resolve(1000 * (first - window.audio.currentTime))
+        setTimeout(() => pad.click(), 300)
+        for (let i = 1; i < 8; i++) {
+          setTimeout(() => pad.click(), 1000 * (first + i * gap - window.audio.currentTime))
+        }
+      })
+      observer.observe(pad, { attributes: true, attributeFilter: ['class'] })
+    }))
+    assert.ok(lead > 200 && lead <= 301, 'Antecedência do sinal verde em ms: ' + lead)
+    await page.waitForSelector('.won')
+    assert.equal(await page.locator('#lights .hit').count(), 8)
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.15.3')), '1')
+    await page.tap('#back')
     await page.tap('#voices')
     await page.waitForSelector('#answer39:enabled')
     await page.evaluate(() => { window.chorus = window.lastSound })

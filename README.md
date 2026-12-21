@@ -38,7 +38,7 @@ O jogo começa no nível médio. A roda dentada permite escolher a dificuldade g
 
 O jogo **Instrumentos** escolhe um grupo em cada ronda. Se faltar uma gravação, usa a outra. Se faltarem ambas, procura um grupo sem esse instrumento. As oito opções são o piano, a flauta, o violino, o tambor, o trompete, a harpa, o xilofone e o triângulo. Cada instrumento tem duas gravações. Depois das primeiras perguntas, o jogo usa outro exemplo do mesmo instrumento.
 
-Em **Que som é este?**, a criança identifica 32 sons. O jogo escolhe um som diferente em cada pergunta da ronda, se houver gravações suficientes disponíveis. Cada conjunto inclui pelo menos um instrumento e, no máximo, um animal.
+Em **Que som é este?**, a criança identifica 32 sons. O jogo escolhe um som diferente em cada pergunta da ronda, se houver gravações suficientes disponíveis. Cada conjunto inclui pelo menos um instrumento e, no máximo, um animal. No Fácil, escolhe entre um instrumento e um som do dia a dia ou de um animal. Só aparecem dois instrumentos se não houver outros sons disponíveis.
 
 - Vinte instrumentos. Aos oito de **Instrumentos** juntam-se tuba, clarinete, pratos, guizos, trombone, trompa, violoncelo, fagote, tímpano, gongo, bongó e órgão.
 - Oito sons do dia a dia. Campainha de bicicleta, água da torneira, buzina de carro, batidas à porta, relógio, apito de comboio, tesoura e aspirador.
@@ -87,7 +87,7 @@ Em **Forte ou fraco**, o piano toca a mesma nota duas vezes. A intensidade inter
 
 Em **Vozes**, ouve um excerto cantado sem instrumentos. Escolhe uma pessoa ou um grupo. Podes ouvir o canto mesmo com a narração desligada.
 
-Em **Pulsação**, ouve quatro batidas de tambor. Quando o tambor ficar verde, acompanha as oito batidas seguintes. Toca uma vez por batida. A velocidade mantém-se durante a pergunta e muda na pergunta seguinte. O anel aproxima-se do tambor até à próxima batida. Cada visto verde marca um acerto. Com as pistas desligadas, o anel só acompanha a demonstração a partir do nível médio.
+Em **Pulsação**, ouve quatro batidas de tambor. O tambor fica verde um pouco antes de começares. Entra na batida seguinte e acompanha as oito batidas. Toca uma vez por batida. A velocidade mantém-se durante a pergunta e muda na pergunta seguinte. O anel aproxima-se do tambor até à próxima batida. Cada visto verde marca um acerto. Com as pistas desligadas, o anel só acompanha a demonstração a partir do nível médio.
 
 Podem bater palmas juntos, mas só os toques no ecrã contam. O jogo não usa o microfone. Os níveis fácil e médio dão mais margem para tocar um pouco antes ou depois da batida. Os níveis difícil e avançado usam a mesma margem de tempo. O avançado exige que a criança acerte todas as batidas. O intervalo médio entre batidas deve ficar dentro de uma margem de 16% do intervalo pedido. O jogo desconta batidas saltadas ao calcular a média. Também verifica se os toques seguem regularmente outro andamento. Se houver atraso com auscultadores sem fios, experimenta o altifalante do dispositivo.
 

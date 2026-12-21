@@ -123,6 +123,11 @@ export function pairFor(mode, level, count, different) {
   return [first, second]
 }
 
+/** @param {number} id */
+function isInstrument(id) {
+  return id < 12 || (id >= 28 && id <= 31) || id >= 40
+}
+
 /** @param {number} game @param {number} level @param {number} round @param {number} index */
 export function question(game, level, round, index, group = 0, durationOnly = false, availableSounds = level === 3 ? advancedSources : sources) {
   const size = Math.min(4, level + 2)
@@ -174,7 +179,13 @@ export function question(game, level, round, index, group = 0, durationOnly = fa
   if (game === 2 || game === 5) {
     const pool = game === 2 ? [4, 7, 5, 6, 8, 10, 9, 11] : availableSounds
     const choices = Array.from({ length: size }, (_, i) => pool[(group + i) % pool.length])
-    return { choices, beats: [], answer: choices[index], base: game === 2 ? round % 2 : 0 }
+    const answer = choices[index]
+    if (game === 5 && level === 0) {
+      const instrument = isInstrument(answer)
+      const others = pool.filter(id => isInstrument(id) !== instrument)
+      if (others.length) choices[1 - index] = others[Math.floor(Math.random() * others.length)]
+    }
+    return { choices, beats: [], answer, base: game === 2 ? round % 2 : 0 }
   }
   const choices = game === 0 ? [0, 1] : [2, 3]
   const anchor = 1 + (game === 0 ? (group + round + index) % pitchPairs[level].length : round % tunes.length)
@@ -295,7 +306,7 @@ export async function prepare(game, level, durationOnly) {
     for (let i = 0; i < pool.length; i++) {
       const { choices } = question(game, level, 0, 0, i, false, pool)
       const animals = choices.filter(id => id >= 12 && id <= 15)
-      const instruments = choices.filter(id => id < 12 || (id >= 28 && id <= 31) || id >= 40)
+      const instruments = choices.filter(isInstrument)
       if (animals.length <= 1 && instruments.length >= (level === 3 ? 2 : 1)) groups.push(i)
     }
   }

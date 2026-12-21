@@ -1,4 +1,4 @@
-const cacheName = 'ilha-dos-sons-v23'
+const cacheName = 'ilha-dos-sons-v24'
 const files = [
   './', './index.html', './style.css', './game.js', './music.js',
   './assets/escuta.webp', './assets/ritmos.webp',
