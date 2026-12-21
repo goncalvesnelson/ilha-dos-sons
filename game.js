@@ -47,6 +47,7 @@ let hints = read('hints', '1', ['0', '1']) === '1'
 let length = Number(read('length', '5', ['3', '5', '7']))
 let secondMap = false
 let durationOnly = false
+let singleMelody = false
 /** @type {string[][]} */
 let timbres = []
 /** @type {string[]} */
@@ -121,7 +122,7 @@ function home() {
     const button = document.createElement('button')
     button.className = 'island animal' + slot + (secondMap ? ' adventure' : '')
     button.innerHTML = `<span class="land"></span><span class="tag">${label}</span>`
-    button.onclick = () => start(i)
+    button.onclick = i === 1 ? chooseTempo : () => start(i)
     element('islands').append(button)
   })
 }
@@ -289,11 +290,12 @@ function openGame() {
   back.hidden = false
 }
 
-async function start(i = 0, duration = false) {
+async function start(i = 0, alternate = false) {
   openGame()
   game = i
-  durationOnly = duration
-  const adjustment = adjustments[duration ? durationIndex : i]
+  durationOnly = i === 4 && alternate
+  singleMelody = i === 1 && alternate
+  const adjustment = adjustments[durationOnly ? durationIndex : i]
   level = Number(adjustment === 'auto' || i === games.length ? generalLevel : adjustment)
   round = 0
   let size = 2
@@ -313,7 +315,7 @@ async function start(i = 0, duration = false) {
   stage.innerHTML = '<h2>A preparar os sons…</h2>'
   const current = generation
   try {
-    const available = await prepare(i, level, duration)
+    const available = await prepare(i, level, durationOnly)
     if (current !== generation) return
     const instruments = available.timbres
     timbres = order(instruments.length, length).map(index => instruments[index])
@@ -326,12 +328,25 @@ async function start(i = 0, duration = false) {
   } catch {
     if (current !== generation) return
     stage.innerHTML = `<h2>Não consegui abrir os sons.</h2><button class="pill" id="retry">${icon('repeat')} Tentar de novo</button>`
-    element('retry').onclick = () => start(i, duration)
+    element('retry').onclick = () => start(i, alternate)
     return
   }
   if (i === games.length) band()
   else if (i === 10) conduct()
   else nextQuestion()
+}
+
+function chooseTempo() {
+  openGame()
+  stage.innerHTML = `
+    <h2>Lento ou rápido</h2>
+    <p>Quantas melodias queres ouvir?</p>
+    <div class="choices" id="listening">
+      <button class="choice" id="single"><span class="tunes">${icon('note')}</span>Uma melodia</button>
+      <button class="choice" id="compare"><span class="tunes">${icon('note')}${icon('note')}</span>Duas melodias</button>
+    </div>`
+  element('single').onclick = () => start(1, true)
+  element('compare').onclick = () => start(1)
 }
 
 function chooseListening() {
@@ -348,6 +363,7 @@ function chooseListening() {
 }
 
 function instruction() {
+  if (singleMelody) return 'A melodia é lenta ou rápida?'
   if (durationOnly) return 'O segundo som é mais curto ou mais longo?'
   return prompts[game]
 }
@@ -368,6 +384,7 @@ function nextQuestion() {
     return dictation(dictations[level][sequence[round]])
   }
   task = question(game, level, round, sequence[round], group, durationOnly, availableSounds)
+  if (singleMelody) task.base = 0
   const choices = task.choices.map(i => `<button class="choice" id="answer${i}">${picture(i)}${names[i]}</button>`).join('')
   const beats = [0, ...task.beats].map((gap, i) => `<i style="margin-left:${i ? gap / 400 : 0}em"></i>`).join('')
   const pad = `<button id="pad" aria-label="Tambor">${picture(7)}</button><div class="beats">${beats}</div>`
@@ -462,7 +479,7 @@ function play(explain = false) {
       later(game === 9 ? delay * 2 : delay * 2 - 420, invite)
     } else {
       status('Ouve…')
-      const playSound = game === 0 || game === 1 ? comparison : example
+      const playSound = game === 0 || (game === 1 && !singleMelody) ? comparison : example
       later(playSound(task.answer, task.base, level), invite)
     }
   }
@@ -757,7 +774,7 @@ function complete() {
     dictation(task.train[1])
   }
   element('mapAgain').onclick = home
-  element('again').onclick = () => start(game, durationOnly)
+  element('again').onclick = () => start(game, durationOnly || singleMelody)
 }
 
 function enableHelp() {

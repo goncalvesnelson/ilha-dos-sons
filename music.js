@@ -282,9 +282,9 @@ export function drum(i = 0) {
   sample(drums[i % 2], audio.currentTime, .43, .76)
 }
 
-/** @param {number} start @param {number} bpm */
-function melody(start, bpm) {
-  const gap = 30 / bpm
+/** @param {number} start @param {number} notesPerMinute */
+function melody(start, notesPerMinute) {
+  const gap = 60 / notesPerMinute
   const notes = [2, 3, 4, 3]
   notes.forEach((note, i) => sample(piano[note], start + gap * i, .47, .83))
   return gap * 3 + .47
@@ -303,7 +303,7 @@ export function comparison(index, base, level) {
   }
   const factor = [2, 1.5, 1.35][level]
   const ratio = index === 2 ? 1 / factor : factor
-  const first = base > 0 ? base : -base / ratio
+  const first = 2 * (base > 0 ? base : -base / ratio)
   const delay = melody(now, first) + .43
   return (delay + melody(now + delay, first * ratio) + .05) * 1000
 }
@@ -312,7 +312,11 @@ export function comparison(index, base, level) {
 export function example(index, base, level, sound = 'flauta') {
   const now = audio.currentTime + .025
   if (index < 2) return sample(index === 0 ? 'piano-C3' : 'piano-C6', now, 1.05) * 1000 + 60
-  if (index < 4) return melody(now, index === 2 ? 72 : 144) * 1000 + 60
+  if (index < 4) {
+    const slow = base ? 144 : [60, 72, 84][level]
+    const fast = base ? 288 : [168, 144, 126][level]
+    return melody(now, index === 2 ? slow : fast) * 1000 + 60
+  }
   if (index === 26 || index === 27) return sample(sound, now, index === 26 ? shortLengths[level] : longLength) * 1000 + 60
   if (index >= 18 && index < 22) {
     const paths = [[0, 1, 2], [2, 1, 0], [0, 2, 0], [2, 0, 2]]

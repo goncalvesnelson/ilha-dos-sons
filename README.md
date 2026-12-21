@@ -15,7 +15,8 @@ O jogo começa no nível médio. A roda dentada permite escolher a dificuldade g
 | Jogo | Fácil | Médio | Difícil |
 | --- | --- | --- | --- |
 | Grave ou agudo | 17 ou 19 semitons | 12 semitons | 5 ou 7 semitons |
-| Lento ou rápido | Relação de 2 entre velocidades | 1,5 | 1,35 |
+| Lento ou rápido · Uma melodia | 60 ou 168 notas por minuto | 72 ou 144 | 84 ou 126 |
+| Lento ou rápido · Duas melodias | Relação de 2 entre velocidades | 1,5 | 1,35 |
 | Instrumentos | 2 instrumentos | 3 instrumentos | 4 instrumentos |
 | Ritmo | 2 ou 3 batidas | 3 a 5 batidas | 4 ou 5 batidas |
 | Ouvido musical | 1 a 2 notas | 2 a 3 notas | 3 a 4 notas |
@@ -36,7 +37,10 @@ Em **Que som é este?**, a criança identifica 24 sons. As opções mudam em cad
 
 Em **Grave ou agudo**, cada animal apresenta uma só nota de piano. Na pergunta, o piano toca duas notas. O elefante corresponde a uma segunda nota mais grave. O pássaro corresponde a uma segunda nota mais aguda.
 
-Em **Lento ou rápido**, cada animal apresenta a mesma melodia uma vez, devagar ou depressa. Na pergunta, ouve duas versões e compara a velocidade da segunda com a da primeira.
+Em **Lento ou rápido**, escolhe uma das duas atividades. Ambas usam o nível de **Lento ou rápido**.
+
+- **Uma melodia** — Ouve quatro notas de piano. Escolhe a tartaruga se o andamento for lento ou o coelho se for rápido. O piano toca sempre as mesmas notas. Só muda o tempo entre elas.
+- **Duas melodias** — Ouve duas versões da mesma melodia. Decide se a segunda é mais lenta ou mais rápida do que a primeira.
 
 Em **Ritmo**, a criança escolhe quando começa. Pode tocar um pouco mais depressa ou mais devagar se mantiver as proporções entre as batidas. Se parar a meio durante dois segundos, o jogo volta a tocar o ritmo. Experimentem também bater palmas juntos.
 

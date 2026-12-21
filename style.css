@@ -277,6 +277,8 @@ dialog button { margin-top: .65rem }
 .choices:has(.contour), #listening { align-items: stretch; min-height: auto }
 #listening .choice { gap: 1em; text-wrap: balance }
 #listening .pair, .durations { height: 12vmin }
+.tunes { display: flex; gap: 1.4vmin; font-size: 9vmin; color: #8852d4; filter: drop-shadow(0 .55vmin #592c9e) }
+.tunes svg + svg { color: #ff9143 }
 .durations { width: 100%; display: grid; align-content: space-evenly; justify-items: center }
 .duration { height: 2.3vmin; width: 90%; border-radius: 2em; background: #1676b7; box-shadow: inset 0 -.5vmin #104d86 }
 .duration.short { width: 36% }
