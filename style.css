@@ -232,7 +232,7 @@ dialog {
 dialog::backdrop { background: #04366782 }
 dialog p { font-size: .86rem; font-weight: 450; margin: .3rem 0 .7rem }
 label { display: flex; align-items: center; justify-content: space-between; gap: .3rem; padding: .18rem 0 }
-select, input { appearance: none; background: #dbf4ff; border-radius: .6rem; padding: .35rem; min-height: 44px; min-width: 6rem }
+select, input { appearance: none; background: #dbf4ff; border-radius: .6rem; padding: .35rem; min-height: 44px; min-width: 7rem }
 select { background: #dbf4ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M1 1L7 7L13 1' stroke='%23103f70' stroke-width='2' fill='none'/%3E%3C/svg%3E") right .5em center no-repeat; padding-right: 1.6em }
 input { appearance: auto; accent-color: var(--ocean); min-width: 44px }
 #prefs { margin-bottom: .6rem; outline: none }
@@ -281,6 +281,7 @@ dialog button { margin-top: .65rem }
   font-size: 1.38rem;
 }
 .choice .picture { width: 89% }
+.picture.orchestra { background-image: url(assets/orquestra.webp); background-size: 400% 200% }
 .picture.sounds { background-image: url(assets/sons.webp); background-size: 400% 200% }
 #answer32 .picture, #answer33 .picture { clip-path: inset(0 1.6% 0 0) }
 .picture.object { background-image: url(assets/objetos.webp); background-size: 200% 200% }
@@ -385,6 +386,7 @@ dialog button { margin-top: .65rem }
 .contour { width: 100%; height: auto }
 #scoreLine { display: flex; gap: 1.6vmin }
 #scoreLine .slot { justify-content: center; width: min(20vw,16vmin); height: min(20vw,16vmin); background-color: var(--cream); font-size: 4vmin }
+#paper:has(:nth-child(6)) { gap: 1vmin; padding-inline: 1.5vmin }
 #scoreLine .picture { height: 100%; width: auto }
 #musicians { margin: 1.5vmin auto; min-height: 0 }
 #musicians .choice { width: min(20vw,24vmin); padding: .5em; font-size: max(15px,2.6vmin) }
@@ -441,6 +443,12 @@ dialog button { margin-top: .65rem }
 #keys .key:nth-child(2) { background: #168bc2; height: 26vmin; box-shadow: 0 1vmin #17628c }
 #keys .key:nth-child(3) { background: #079765; height: 30vmin; box-shadow: 0 1vmin #046d49 }
 #keys .key:nth-child(4) { background: #e75667; height: 34vmin; box-shadow: 0 1vmin #ba2954 }
+#keys:has(:nth-child(5)) .key { width: min(17vw,17vh) }
+#keys .key:nth-child(5) { background: #aa57b6; height: 38vmin; box-shadow: 0 1vmin #783782 }
+@media (max-height: 350px) and (orientation: landscape) {
+  #game:has(#keys) { min-height: 0; gap: 1vmin }
+  #keys { margin-block: 0 }
+}
 #keys .key.lit { background: var(--sun); color: var(--ink); transform: translateY(1vmin); box-shadow: 0 0 3vmin white }
 #pulse { gap: 5vmin; margin-block: 3vmin 1vmin }
 #pulse #pad {

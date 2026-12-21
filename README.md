@@ -18,35 +18,37 @@ No fim da ronda, toca em **Jogar outra vez** para repetir o jogo. **Mapa** volta
 
 O jogo começa no nível médio. A roda dentada permite escolher a dificuldade geral, afinar o nível de cada jogo, ativar dicas e escolher 3, 5 ou 7 perguntas. O altifalante liga ou desliga as instruções faladas. Os exemplos musicais continuam audíveis.
 
-| Jogo | Fácil | Médio | Difícil |
-| --- | --- | --- | --- |
-| Grave ou agudo | 17 ou 19 semitons | 12 semitons | 5 ou 7 semitons |
-| Lento ou rápido | Relação de 2 entre velocidades | 1,5 | 1,35 |
-| Instrumentos | 2 instrumentos | 3 instrumentos | 4 instrumentos |
-| Ritmo | 2 ou 3 batidas | 3 a 5 batidas | 4 ou 5 batidas |
-| Ouvido musical e Desafio musical | 2 notas | 3 ou 4 notas | 4 ou 5 notas |
-| Que som é este? | 2 fontes sonoras | 3 fontes sonoras | 4 fontes sonoras |
-| Desenha o ritmo | 2 ou 3 pulsações | 3 ou 4 pulsações, com ou sem pausa | 5 pulsações, com ou sem pausa |
-| Comboio dos ritmos | 2 ou 3 pulsações | 3 ou 4 pulsações | 5 pulsações |
-| Caminho da melodia | «Sobe» ou «Desce» | Acrescenta «Sobe e desce» | Acrescenta «Desce e sobe» |
-| Quem desapareceu? | 2 músicos | 3 músicos | 4 músicos |
-| O maestro | 2 lugares | 3 lugares | 4 lugares |
-| Memória musical | 2 notas | 3 notas | 4 notas |
-| Forte ou fraco | Contraste grande | Contraste médio | Contraste menor |
-| Vozes | Uma voz ou quatro | Uma voz ou três | Uma voz ou duas |
-| Pulsação | 5 de 8 batidas | 6 de 8 batidas | 7 de 8 batidas |
+| Jogo | Fácil | Médio | Difícil | Avançado |
+| --- | --- | --- | --- | --- |
+| Grave ou agudo | 17 ou 19 semitons | 12 semitons | 5 ou 7 semitons | 3 ou 4 semitons |
+| Lento ou rápido | Relação de 2 entre velocidades | 1,5 | 1,35 | 1,2 |
+| Instrumentos | 2 instrumentos | 3 instrumentos | 4 instrumentos | 4 instrumentos, até 1 segundo |
+| Ritmo | 2 ou 3 batidas | 3 a 5 batidas | 4 ou 5 batidas | 6 batidas |
+| Ouvido musical e Desafio musical | 2 notas | 3 ou 4 notas | 4 ou 5 notas | 5 ou 6 notas |
+| Que som é este? | 2 fontes sonoras | 3 fontes sonoras | 4 fontes sonoras | 4 fontes sonoras, até 1 segundo |
+| Desenha o ritmo | 2 ou 3 pulsações | 3 ou 4 pulsações, com ou sem pausa | 5 pulsações, com ou sem pausa | 6 pulsações, com ou sem pausa |
+| Comboio dos ritmos | 2 ou 3 pulsações | 3 ou 4 pulsações | 5 pulsações | 6 pulsações |
+| Caminho da melodia | «Sobe» ou «Desce» | Acrescenta «Sobe e desce» | Acrescenta «Desce e sobe» | 4 caminhos com intervalos menores |
+| Quem desapareceu? | 2 músicos | 3 músicos | 4 músicos | 4 músicos num trecho mais curto |
+| O maestro | 2 lugares | 3 lugares | 4 lugares | 5 lugares |
+| Memória musical | 2 notas | 3 notas | 4 notas | 5 notas |
+| Forte ou fraco | Contraste grande | Contraste médio | Contraste menor | Contraste mais subtil |
+| Vozes | Uma voz ou quatro | Uma voz ou três | Uma voz ou duas | Uma voz ou duas durante 1,8 segundos |
+| Pulsação | 5 de 8 batidas | 6 de 8 batidas | 7 de 8 batidas | 8 de 8 batidas |
 
 O jogo **Instrumentos** escolhe um grupo em cada ronda. As oito opções são o piano, a flauta, o violino, o tambor, o trompete, a harpa, o xilofone e o triângulo. Cada instrumento tem duas gravações. Depois das primeiras perguntas, o jogo usa outro exemplo do mesmo instrumento.
 
-Em **Que som é este?**, a criança identifica 24 sons. As opções mudam em cada pergunta. Cada conjunto inclui pelo menos um instrumento e, no máximo, um animal.
+Em **Que som é este?**, a criança identifica 32 sons. O jogo escolhe um som diferente em cada pergunta da ronda, se houver gravações suficientes disponíveis. Cada conjunto inclui pelo menos um instrumento e, no máximo, um animal.
 
-- Os oito instrumentos do jogo **Instrumentos** e mais quatro. Tuba, clarinete, pratos e guizos.
+- Vinte instrumentos. Aos oito de **Instrumentos** juntam-se tuba, clarinete, pratos, guizos, trombone, trompa, violoncelo, fagote, tímpano, gongo, bongó e órgão.
 - Oito sons do dia a dia. Campainha de bicicleta, água da torneira, buzina de carro, batidas à porta, relógio, apito de comboio, tesoura e aspirador.
 - Quatro animais. Gato, cão, ovelha e vaca.
 
-Em **Grave ou agudo**, cada animal apresenta uma só nota de piano. Na pergunta, o piano toca duas notas. O elefante corresponde a uma segunda nota mais grave. O pássaro corresponde a uma segunda nota mais aguda.
+No nível avançado de **Que som é este?**, aparecem pelo menos dois instrumentos por pergunta. Ouve até um segundo de som. Podes encontrar quatro instrumentos de sopro na mesma pergunta, como o trompete, o trombone, a trompa e a tuba.
 
-Em **Lento ou rápido**, ouve duas versões da mesma melodia. Escolhe a tartaruga se a segunda for mais lenta ou o coelho se for mais rápida.
+Em **Grave ou agudo**, cada animal apresenta uma só nota. Na pergunta, ouvem-se duas notas de piano. No nível avançado, a flauta permite comparar notas mais próximas. O elefante corresponde a uma segunda nota mais grave. O pássaro corresponde a uma segunda nota mais aguda.
+
+Em **Lento ou rápido**, ouve duas versões da mesma melodia. Escolhe a tartaruga se a segunda for mais lenta ou o coelho se for mais rápida. O jogo escolhe uma das sete melodias para cada pergunta, sem repetir nenhuma na ronda.
 
 Em **Ritmo**, a criança escolhe quando começa. Pode tocar um pouco mais depressa ou mais devagar se mantiver as proporções entre as batidas. Se parar a meio durante dois segundos, o jogo volta a tocar o ritmo. Experimentem também bater palmas juntos.
 
@@ -61,15 +63,15 @@ Em **Ouvido musical**, escolhe uma das quatro opções. Ouve dois exemplos e ind
 - **Altura e duração** permite mudar uma das propriedades ou ambas na mesma nota.
 - **Treino misto** alterna entre as três competências. Cada pergunta usa o nível da respetiva competência no início da ronda.
 
-A posição da nota que muda varia. À medida que o nível sobe, as notas ficam mais próximas e as durações mais parecidas. Após dois erros na mesma pergunta, o jogo repete os exemplos com as dicas visuais. A posição do traço indica a altura e o comprimento indica a duração. O amarelo acompanha o som. O laranja indica a diferença.
+A posição da nota que muda varia. À medida que o nível sobe, as sequências ficam mais longas e as durações mais parecidas. No avançado, o jogo usa três alturas em vez de duas. Após dois erros na mesma pergunta, o jogo repete os exemplos com as dicas visuais. A posição do traço indica a altura e o comprimento indica a duração. O amarelo acompanha o som. O laranja indica a diferença.
 
-O atalho **Curto ou longo?** mantém o exercício de dois sons. O mesmo instrumento toca a mesma nota duas vezes. Decide se o segundo som dura menos ou mais tempo. O som mais longo dura mais 85% no nível fácil, 65% no médio e 40% no difícil.
+O atalho **Curto ou longo?** mantém o exercício de dois sons. O mesmo instrumento toca a mesma nota duas vezes. Decide se o segundo som dura menos ou mais tempo. As durações variam de pergunta para pergunta. O som mais longo dura mais 85% no nível fácil, 65% no médio, 40% no difícil e 25% no avançado.
 
 No **Comboio dos ritmos**, ouve duas sequências na mesma nota. Decide se são iguais. A partir do nível médio, ambos os exemplos têm o mesmo número de sons. No fim, toca em **Traços** para escrever o segundo ritmo da última pergunta.
 
 Em **Ouvido musical**, **Desenha o ritmo** e **Comboio dos ritmos**, o nível fácil usa a flauta. A partir do médio, a flauta e o trompete variam entre perguntas. Os exemplos, a pergunta, as repetições e a resposta da criança usam o mesmo instrumento. Se faltar uma gravação do trompete, a flauta permite continuar.
 
-Em **Caminho da melodia**, segue as três notas do piano da esquerda para a direita. Escolhe a linha que acompanha as notas.
+Em **Caminho da melodia**, segue as três notas da esquerda para a direita. O jogo usa o piano nos primeiros três níveis e a flauta no avançado. Escolhe a linha que acompanha as notas.
 
 Em **Quem desapareceu?**, ouve a banda duas vezes. A segunda vez, um músico fica em silêncio. Escolhe o instrumento que falta.
 
@@ -79,15 +81,15 @@ No segundo mapa, o coala apresenta o **Desafio musical**. A ronda usa a dificuld
 
 A criança pode repetir o som. O botão **?** repete a instrução e a pergunta. O desafio aceita a primeira resposta sem dar pistas. No fim, mostra os acertos por competência. Toca num visto verde ou numa seta laranja para ouvir e ver os exemplos. Os resultados desaparecem ao sair ou iniciar outro desafio.
 
-Em **Memória musical**, ouve o piano e toca as notas pela mesma ordem. As teclas sobem do grave para o agudo. Com **Dicas visuais** ativas, cada tecla acende quando a nota toca. Desliga as dicas para treinar só pelo ouvido. O botão **?** mostra sempre a sequência. Se o som parar, toca em **Ouvir outra vez** para repetir a mesma sequência sem penalização.
+Em **Memória musical**, ouve o piano e toca as notas pela mesma ordem. As teclas sobem do grave para o agudo. A partir do nível médio, cada pergunta da ronda apresenta uma sequência diferente. Com **Dicas visuais** ativas, cada tecla acende quando a nota toca. Desliga as dicas para treinar só pelo ouvido. O botão **?** mostra sempre a sequência. Se o som parar, toca em **Ouvir outra vez** para repetir a mesma sequência sem penalização.
 
 Em **Forte ou fraco**, o piano toca a mesma nota duas vezes. Compara a intensidade do segundo som com a do primeiro.
 
 Em **Vozes**, ouve um excerto cantado sem instrumentos. Escolhe uma pessoa ou um grupo. Podes ouvir o canto mesmo com a narração desligada.
 
-Em **Pulsação**, ouve quatro batidas de tambor. Quando o tambor ficar verde, acompanha as oito batidas seguintes. Toca uma vez por batida. O anel aproxima-se do tambor até à próxima batida. Cada visto verde marca um acerto. Com as pistas desligadas, o anel só acompanha a demonstração nos níveis médio e difícil.
+Em **Pulsação**, ouve quatro batidas de tambor. Quando o tambor ficar verde, acompanha as oito batidas seguintes. Toca uma vez por batida. A velocidade mantém-se durante a pergunta e muda na pergunta seguinte. O anel aproxima-se do tambor até à próxima batida. Cada visto verde marca um acerto. Com as pistas desligadas, o anel só acompanha a demonstração a partir do nível médio.
 
-Podem bater palmas juntos, mas só os toques no ecrã contam. O jogo não usa o microfone. Os níveis fácil e médio dão mais margem para tocar um pouco antes ou depois da batida. O nível difícil exige mais precisão. Se houver atraso com auscultadores sem fios, experimenta o altifalante do dispositivo.
+Podem bater palmas juntos, mas só os toques no ecrã contam. O jogo não usa o microfone. Os níveis fácil e médio dão mais margem para tocar um pouco antes ou depois da batida. Os níveis difícil e avançado usam a mesma margem de tempo. O avançado exige que a criança acerte todas as batidas. Se houver atraso com auscultadores sem fios, experimenta o altifalante do dispositivo.
 
 ## Progressão
 
@@ -101,7 +103,7 @@ Em **Ouvido musical**, cada competência tem o seu próprio histórico e nível.
 - **A praticar** indica menos de oito acertos à primeira em dez respostas.
 - **Consolidado** indica pelo menos oito acertos à primeira em dez respostas.
 
-A progressão automática começa ativa. Quando a criança atinge oito acertos em dez, o nível sobe na ronda seguinte, até ao difícil. O jogo não baixa o nível automaticamente. Em **Afinar por jogo**, escolher um nível fixa esse jogo. Escolher **Geral** permite a progressão a partir da dificuldade geral. Podes desligar a progressão e voltar a ligá-la sem perder o histórico.
+A progressão automática começa ativa. Quando a criança atinge oito acertos em dez, o nível sobe na ronda seguinte, até ao avançado. O jogo não baixa o nível automaticamente. Em **Afinar por jogo**, escolher um nível fixa esse jogo. Escolher **Geral** permite a progressão a partir da dificuldade geral. Podes desligar a progressão e voltar a ligá-la sem perder o histórico.
 
 O progresso fica neste navegador, sem nomes nem gravações. Todas as crianças que usam o mesmo perfil partilham o histórico. **Apagar progresso** remove os resultados, as subidas de nível e a memória do sorteio. Mantém as outras definições. **Limpar cache** mantém o progresso.
 

@@ -11,9 +11,11 @@ async function play(engine) {
     await page.addInitScript(() => {
       Math.random = () => 0
       window.notes = []
+      const buffers = new Map()
       const start = AudioBufferSourceNode.prototype.start
       AudioBufferSourceNode.prototype.start = function (...args) {
-        window.notes.push({ when: args[0], rate: this.playbackRate.value })
+        if (!buffers.has(this.buffer)) buffers.set(this.buffer, buffers.size)
+        window.notes.push({ when: args[0], rate: this.playbackRate.value, tone: buffers.get(this.buffer) })
         return start.call(this, ...args)
       }
     })
@@ -93,7 +95,7 @@ async function play(engine) {
     assert.equal(await page.inputValue('#length'), '3')
     await page.tap('dialog button.gold')
     const islands = page.locator('.island')
-    const expected = [[1, 0, 0], [3, 2, 2], [7, 5, 4], [], [17, 16, 16], [5, 6, 12]]
+    const expected = [[1, 0, 0], [3, 2, 2], [7, 5, 6], [], [17, 16, 16], [5, 6, 12]]
     for (const [game, answers] of expected.entries()) {
       await page.evaluate(() => { window.notes = [] })
       if (game === 3) await page.tap('#more')
@@ -124,18 +126,25 @@ async function play(engine) {
         await page.waitForSelector('#answer' + first + ':enabled')
         if (game === 0) assert.ok(await page.isDisabled('#demo'))
         assert.equal(await page.evaluate(() => window.notes.length), game === 0 ? 2 : 8)
+        const original = await page.evaluate(() => window.notes.map(note => note.tone))
+        if (game === 1) assert.deepEqual(original.slice(0, 4), original.slice(4))
         await page.evaluate(() => { window.notes = [] })
         await page.tap('#demo')
         await page.waitForSelector('#answer' + first + ':enabled')
         const notes = await page.evaluate(() => window.notes)
         assert.equal(notes.length, game === 0 ? 4 : 16)
+        assert.deepEqual(notes.slice(-original.length).map(note => note.tone), original)
         if (game === 0) assert.equal(Math.round((notes[3].when - notes[2].when) * 1000), 1240)
-        else assert.ok(notes[1].when - notes[0].when > notes[5].when - notes[4].when)
+        else {
+          assert.deepEqual(notes.slice(0, 8).map(note => note.tone), original)
+          assert.ok(notes[1].when - notes[0].when > notes[5].when - notes[4].when)
+        }
         assert.ok(notes.every(note => note.rate === 1))
         await page.tap('#answer' + first + ':enabled')
         assert.equal(await page.textContent('#status'), game === 0 ? 'Tenta outra vez.' : 'Ouve uma melodia lenta.')
         await page.waitForSelector('#answer' + first + ':enabled')
         assert.equal(await page.evaluate(() => window.notes.length), game === 0 ? 6 : 28)
+        if (game === 1) assert.deepEqual(await page.evaluate(() => window.notes.slice(16, 20).map(note => note.tone)), original.slice(0, 4))
         assert.equal(await page.locator('.won').count(), 0)
       }
       if (game === 2) {
@@ -153,7 +162,17 @@ async function play(engine) {
           await page.waitForSelector('#pad:disabled, #again')
         }
       } else {
-        for (const answer of answers) await page.tap('#answer' + answer + ':enabled')
+        const tunes = new Set()
+        for (const answer of answers) {
+          if (game === 1) {
+            await page.waitForSelector('#answer' + answer + ':enabled')
+            const tune = await page.evaluate(() => window.notes.slice(-8).map(note => note.tone))
+            assert.deepEqual(tune.slice(0, 4), tune.slice(4))
+            tunes.add(tune.join())
+          }
+          await page.tap('#answer' + answer + ':enabled')
+        }
+        if (game === 1) assert.equal(tunes.size, answers.length)
       }
       await page.waitForSelector('#mapAgain')
       assert.equal(await page.textContent('#game h2'), 'Muito bem!')
@@ -186,10 +205,31 @@ async function play(engine) {
       if (game === 3) await page.tap('#previous')
       console.log(engine.name(), 'OK', game + 1)
     }
+    await page.tap('#settings')
+    await page.selectOption('#length', '7')
+    await page.tap('dialog button.gold')
+    await page.evaluate(() => { Math.random = () => .63 })
+    await page.tap('#animals')
+    const sounds = new Set()
+    for (const id of [15, 9, 35, 14, 31, 44, 34]) {
+      await page.waitForSelector('#answer' + id + ':enabled')
+      sounds.add(await page.evaluate(() => window.notes.at(-1).tone))
+      await page.tap('#answer' + id + ':enabled')
+      assert.equal(await page.textContent('#status'), 'Muito bem!')
+    }
+    assert.equal(sounds.size, 7)
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.5.1')), '0111111111')
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.earned.5')), '2')
+    await page.tap('#mapAgain')
+    await page.evaluate(() => { Math.random = () => 0 })
+    await page.tap('#settings')
+    await page.selectOption('#length', '3')
+    await page.tap('dialog button.gold')
     await page.tap('#more')
     await page.tap('#write')
     await page.waitForSelector('#long:enabled')
     assert.equal(await page.locator('.slot').count(), 3)
+    const firstTone = await page.evaluate(() => window.notes.at(-1).tone)
     assert.ok(await page.isDisabled('#checkRhythm'))
     await page.tap('#long')
     await page.tap('#long')
@@ -218,6 +258,8 @@ async function play(engine) {
     const withRest = await page.evaluate(() => window.notes.map(note => note.when))
     assert.deepEqual(withRest.map(t => Math.round((t - withRest[0]) * 1000)), [0, 410, 1640])
     await page.tap('#checkRhythm')
+    await page.waitForSelector('#long:enabled')
+    assert.notEqual(await page.evaluate(() => window.notes.at(-1).tone), firstTone)
     for (const stroke of ['long', 'long', 'short']) await page.tap('#' + stroke + ':enabled')
     await page.tap('#checkRhythm')
     await page.tap('#again')
@@ -291,7 +333,7 @@ async function play(engine) {
     await page.tap('#back')
     await page.tap('#animals')
     await page.waitForSelector('#game .choice:enabled')
-    assert.equal(await page.locator('.choice').count(), 3)
+    assert.equal(await page.locator('.choice').count(), 4)
     await page.tap('#back')
     await page.evaluate(() => { Math.random = () => 0 })
     await page.tap('#ear')

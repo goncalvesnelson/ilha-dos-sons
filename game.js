@@ -35,7 +35,8 @@ const prompts = [
   'Ouve o canto. É uma voz ou são várias?',
   'Ouve quatro batidas. Quando o tambor ficar verde, toca ao mesmo tempo.'
 ]
-const levelValues = ['0', '1', '2']
+const levels = ['Fácil', 'Médio', 'Difícil', 'Avançado']
+const levelValues = levels.map((_, i) => String(i))
 let generalLevel = read('level', '', levelValues)
 const durationIndex = 11
 const challenge = 16
@@ -58,7 +59,6 @@ for (let i = durationIndex; i < skills.length; i++) {
   adjustments.push(read('level' + i, i === durationIndex || earSkills.includes(i) ? adjustments[4] : 'auto', [...levelValues, 'auto']))
 }
 let automatic = read('auto', '1', ['0', '1']) === '1'
-const levels = ['Fácil', 'Médio', 'Difícil']
 let skill = 0
 /** @type {number[][]} */
 const recent = skills.map((_, i) => i === challenge ? [] :
@@ -90,6 +90,12 @@ let timbres = []
 let notes
 /** @type {number[]} */
 let sourceGroups = []
+/** @type {number[]} */
+let variations = []
+/** @type {number[][]} */
+let patterns = []
+/** @type {Set<string>} */
+const heard = new Set()
 /** @type {number[]} */
 let availableSounds = []
 let game = 0
@@ -140,7 +146,7 @@ function record(correct = false) {
   const last = (results(skill, level) + Number(correct)).slice(-10)
   save('progress.' + skill + '.' + level, last)
   if (!automatic || adjustments[skill] !== 'auto') return
-  if (level < 2 && last.length === 10 && last.replaceAll('0', '').length >= 8) save('earned.' + skill, String(level + 1))
+  if (level < levels.length - 1 && last.length === 10 && last.replaceAll('0', '').length >= 8) save('earned.' + skill, String(level + 1))
 }
 
 function showResults() {
@@ -180,6 +186,7 @@ function icon(id = '') {
 }
 
 function picture(i = 0) {
+  if (i >= 40) return `<span class="picture orchestra" style="--x:${i % 4 * 100 / 3}%;--y:${i >= 44 ? 100 : 0}%"></span>`
   if (i === 36 || i === 37) return `<span class="volume ${i === 36 ? 'soft' : ''}">${icon('voice')}</span>`
   if (i === 38 || i === 39) return `<span class="singers">${'<i></i>'.repeat(i === 38 ? 1 : 3)}</span>`
   if (i >= 28) return `<span class="picture sounds" style="--x:${i % 4 * 100 / 3}%;--y:${i >= 32 ? 100 : 0}%"></span>`
@@ -426,11 +433,21 @@ async function start(i = 0, selected = i) {
   else if (selected === 4) level = Math.max(...earLevels)
   else level = difficultyFor(selected)
   round = 0
+  heard.clear()
   let size = 2
-  if ([2, 5, 8, 9].includes(i)) size = level + 2
+  if ([2, 5, 8, 9].includes(i)) size = Math.min(4, level + 2)
   if (i === 3) size = rhythms[level].length
   if (i === 6) size = dictations[level].length
-  if (i === 3 || i === 6) sequence = order(size, Math.max(size, length)).slice(0, length)
+  if (i === 12) {
+    patterns = [[]]
+    for (let key = level + 1; key >= 0; key--) {
+      patterns = patterns.flatMap(keys => Array.from({ length: keys.length + 1 },
+        (_, pos) => [...keys.slice(0, pos), key, ...keys.slice(pos)]))
+    }
+    if (level) patterns = patterns.flatMap(keys => [keys, [...keys.slice(0, -1), keys[0]]])
+    sequence = order(patterns.length, length)
+  } else if (i === 15) sequence = order(7, length)
+  else if (i === 3 || i === 6) sequence = order(size, length)
   else if (i === challenge) sequence = binaryOrder(8, recent[challenge])
   else if (size === 2) sequence = binaryOrder(length, recent[exercise])
   else sequence = order(size, length)
@@ -438,6 +455,7 @@ async function start(i = 0, selected = i) {
     const starter = Math.random() < .5 ? 2 : 3
     sequence = [starter, ...sequence.filter(index => index !== starter)].slice(0, length)
   }
+  if (i === 1 || durationOnly) variations = order(7, length)
   let groups = 4
   if (i === 2) groups = 8
   if (i === 6) groups = rests[level].length
@@ -449,13 +467,18 @@ async function start(i = 0, selected = i) {
     const available = await prepare(i === challenge ? 4 : i, level, durationOnly)
     if (current !== generation) return
     const instruments = available.timbres
-    timbres = order(instruments.length, sequence.length).map((index, n) =>
-      instruments[selected === 4 && !earLevels[n % 3] ? 0 : index])
+    const sounds = order(instruments.length, sequence.length)
+    if (i === 6) {
+      // As perguntas com e sem pausa variam de instrumento de forma independente.
+      const pauses = order(instruments.length, Math.floor(length / 2))
+      timbres = sequence.map((_, n) => instruments[(n % 2 ? pauses : sounds)[Math.floor(n / 2)]])
+    } else {
+      timbres = sounds.map((index, n) => instruments[selected === 4 && !earLevels[n % 3] ? 0 : index])
+    }
     if (i === 5) {
       availableSounds = available.pool
       const starts = available.groups
-      const orderOfGroups = order(starts.length, Math.max(starts.length, length))
-      sourceGroups = orderOfGroups.map(index => starts[index])
+      sourceGroups = order(starts.length, starts.length).map(index => starts[index])
     }
   } catch {
     if (current !== generation) return
@@ -509,15 +532,35 @@ function nextQuestion() {
   notes = timbres[round]
   if (game === 12) return memory()
   if (game === 15) return followPulse()
-  if (game === 5) group = sourceGroups[round]
   if (game === 6) {
     const pauses = rests[level]
     if (pauses.length && round % 2) return dictation(pauses[(group + Math.floor(round / 2)) % pauses.length])
     return dictation(dictations[level][sequence[round]])
   }
-  task = game === challenge || game === 4
-    ? question(4, level, mode, sequence[round], group, durationOnly)
-    : question(game, level, round, sequence[round], group, false, availableSounds)
+  const index = sequence[round]
+  if (game === 5) {
+    const next = sourceGroups.findIndex(start => !heard.has(String(availableSounds[(start + index) % availableSounds.length])))
+    group = sourceGroups.splice(Math.max(0, next), 1)[0]
+    sourceGroups.push(group)
+  }
+  if (durationOnly) {
+    task = question(4, level, variations[round], index, group, true)
+  } else if (game === challenge || game === 4) {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      task = question(4, level, mode, index)
+      const phrase = JSON.stringify(task.pair)
+      if (!heard.has(phrase)) {
+        heard.add(phrase)
+        break
+      }
+    }
+  } else {
+    let variant = round
+    if (game === 1) variant = variations[round]
+    if ([0, 2, 8, 13, 14].includes(game)) variant = sequence.slice(0, round).filter(value => value === index).length
+    task = question(game, level, variant, index, group, false, availableSounds)
+    if (game === 5) heard.add(String(task.answer))
+  }
   if (task.choices.length === 2) {
     recent[exercise] = [...recent[exercise].slice(-1), sequence[round]]
     if (game !== challenge) save('recent.' + exercise, recent[exercise].join(''))
@@ -638,7 +681,7 @@ function play(explain = false) {
         })
         return
       }
-      const delay = task.train ? compareRhythms(task.train, notes[1]) : listenToBand(task.choices, task.answer)
+      const delay = task.train ? compareRhythms(task.train, notes[1]) : listenToBand(task.choices, task.answer, level)
       later(delay, () => status(durationOnly ? 'Segundo som…' : 'Segundo exemplo…'))
       later(game === 9 ? delay * 2 : delay * 2 - 420, invite)
     } else {
@@ -1017,7 +1060,7 @@ function explainPair(pair, sounds, done) {
   const high = Math.max(...pitches)
   element('status').insertAdjacentHTML('afterend', `<div id="comparison" aria-hidden="true">${pair.map((row, n) =>
     `<div><b>${n + 1}</b>${row.map(([pitch, length], i) => {
-      const top = low === high ? 50 : pitch === high ? 26 : 74
+      const top = low === high ? 50 : 74 - 48 * (pitch - low) / (high - low)
       return `<span class="${i === change ? 'changed' : ''}"><i style="top:${top}%;width:${length * 110}%"></i></span>`
     }).join('')}</div>`).join('')}</div>`)
   const marks = element('comparison').querySelectorAll('span')
@@ -1106,10 +1149,8 @@ function enableHelp() {
 }
 
 function memory() {
-  const size = level + 2
-  const keys = order(size, size)
-  if (level && Math.random() < .5) keys[size - 1] = keys[0]
-  const labels = ['Sol grave', 'Dó central', 'Sol agudo', 'Dó agudo']
+  const keys = patterns[sequence[round]]
+  const labels = ['Sol grave', 'Dó central', 'Sol agudo', 'Dó agudo', 'Sol mais agudo']
   let cursor = 0
   stage.innerHTML = `
     <div class="progress">${progress()}</div>
@@ -1182,7 +1223,12 @@ function memory() {
 }
 
 function followPulse() {
-  const gap = [[850, 800], [750, 650], [600, 520]][level][sequence[round]]
+  const gaps = [
+    [850, 800, 840, 810, 830, 820, 825],
+    [750, 650, 730, 670, 710, 690, 700],
+    [600, 520, 585, 535, 570, 550, 560]
+  ]
+  const gap = gaps[Math.min(level, 2)][sequence[round]]
   stage.innerHTML = `
     <div class="progress">${progress()}</div>
     <h2>${games[game]}</h2>

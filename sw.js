@@ -1,4 +1,4 @@
-const cacheName = 'ilha-dos-sons-v19'
+const cacheName = 'ilha-dos-sons-v22'
 const files = [
   './', './index.html', './style.css', './game.js', './music.js',
   './assets/escuta.webp', './assets/ritmos.webp',
@@ -6,7 +6,7 @@ const files = [
   './assets/OFL.txt', './assets/papagaio.png',
   './assets/figuras.webp', './assets/flauta-la.mp3', './assets/flauta-mi.mp3',
   './assets/flauta.mp3', './assets/fredoka.ttf',
-  './assets/sons.webp', './assets/objetos.webp', './assets/aventuras.webp', './assets/ilhas.webp',
+  './assets/sons.webp', './assets/orquestra.webp', './assets/objetos.webp', './assets/aventuras.webp', './assets/ilhas.webp',
   './assets/mar.webp', './assets/piano-C3.mp3',
   './assets/piano-C5.mp3', './assets/piano-C6.mp3', './assets/piano-G3.mp3',
   './assets/piano-G4.mp3', './assets/piano-G5.mp3', './assets/piano.mp3',
@@ -19,7 +19,8 @@ const files = [
 const optional = [
   'harpa', 'harpa-la', 'trompete-fa', 'trompete-la', 'triangulo2', 'xilofone-sol',
   'aspirador', 'bicicleta', 'carro', 'clarinete', 'comboio', 'guizos', 'porta', 'pratos',
-  'relogio', 'tesoura', 'torneira', 'tuba', 'cao', 'gato', 'ovelha', 'vaca'
+  'relogio', 'tesoura', 'torneira', 'tuba', 'cao', 'gato', 'ovelha', 'vaca',
+  'trombone', 'trompa', 'violoncelo', 'fagote', 'timpano', 'gongo', 'bongo', 'orgao'
 ].map(name => new Request('./assets/' + name + '.mp3', { cache: 'reload' }))
 const requests = files.map(file => new Request(file, { cache: 'reload' }))
 

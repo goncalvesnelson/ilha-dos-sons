@@ -36,10 +36,18 @@ Cortámos os excertos, ajustámos o volume e suavizámos os finais. Cada excerto
 
 ## Instrumentos
 
-As gravações pertencem à coleção [Versilian Studios Chamber Orchestra Community Edition](https://github.com/sgossner/VSCO-2-CE). A coleção usa [CC0](https://github.com/sgossner/VSCO-2-CE/blob/master/LICENSE).
+As gravações pertencem à coleção [Versilian Studios Chamber Orchestra Community Edition](https://github.com/sgossner/VSCO-2-CE). Para o bongó, alternámos duas gravações dos tambores agudo e grave. A coleção usa [CC0](https://github.com/sgossner/VSCO-2-CE/blob/master/LICENSE).
 
 | Ficheiro | Original |
 | --- | --- |
+| trombone.mp3 | [tenortbn_sus_D2_v2_1.wav](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tenor%20Trombone/sus/tenortbn_sus_D2_v2_1.wav) |
+| trompa.mp3 | [MOHorn_sus_A2_v2_1.wav](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/F%20Horn/sus/MOHorn_sus_A2_v2_1.wav) |
+| violoncelo.mp3 | [susvib_G1_v3_1.wav](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_G1_v3_1.wav) |
+| fagote.mp3 | [PSBassoon_C2_v2_1.wav](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Bassoon/sus/PSBassoon_C2_v2_1.wav) |
+| timpano.mp3 | [Timpani2_Hit_v3_rr1_Sum.wav](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/Timpani/Timpani2_Hit_v3_rr1_Sum.wav) |
+| gongo.mp3 | [gongHit_mf.wav](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Percussion/gongHit_mf.wav) |
+| bongo.mp3 | [HighBongo1.wav](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/VSCO%201%20Percussion/drums/other/Bongos/HighBongo1.wav) e [LowBongo1.wav](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/VSCO%201%20Percussion/drums/other/Bongos/LowBongo1.wav) |
+| orgao.mp3 | [Rode_Man3Open_28.wav](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Organ/Loud/Rode_Man3Open_28.wav) |
 | trompete-la.mp3 | [Sum_SHTrumpet_sus_A4_v3_rr1.wav](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Trumpet/sus/Sum_SHTrumpet_sus_A4_v3_rr1.wav) |
 | tuba.mp3 | [Tuba3_sus_F2_v2_rr1_Mid.wav](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/Tuba/sus/Tuba3_sus_F2_v2_rr1_Mid.wav) |
 | clarinete.mp3 | [DCClar_susLong_D3_v2_rr1_sum.wav](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/susLong/DCClar_susLong_D3_v2_rr1_sum.wav) |

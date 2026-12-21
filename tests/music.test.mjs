@@ -3,11 +3,17 @@ import assert from 'node:assert/strict'
 import { binaryOrder, inTime, question, matches, order, pairFor, rhythms, dictations, rests, sources } from '../music.js'
 
 test('As rondas variam as respostas e respeitam o nível escolhido', () => {
-  for (const level of [0, 1, 2]) {
+  for (const level of [0, 1, 2, 3]) {
     for (const game of [0, 1, 2, 4, 5, 13, 14]) {
-      const size = game === 2 || game === 5 ? level + 2 : 2
+      const size = game === 2 || game === 5 ? Math.min(4, level + 2) : 2
       for (const length of [3, 5, 7]) {
-        const questions = order(size, length).map((answer, i) => question(game, level, i, answer))
+        const sequence = order(size, length)
+        for (let i = 0; i < length; i += size) {
+          const block = sequence.slice(i, i + size)
+          assert.equal(new Set(block).size, block.length)
+          if (i) assert.notEqual(block[0], sequence[i - 1])
+        }
+        const questions = sequence.map((answer, i) => question(game, level, i, answer))
         assert.equal(new Set(questions.map(q => q.answer)).size, Math.min(length, size))
         assert.ok(questions.every(q => q.choices.length === size && q.choices.includes(q.answer)))
       }
@@ -16,7 +22,7 @@ test('As rondas variam as respostas e respeitam o nível escolhido', () => {
 })
 
 test('Ouvido musical distingue altura, duração e sequências mistas', () => {
-  for (const level of [0, 1, 2]) {
+  for (const level of [0, 1, 2, 3]) {
     for (const mode of [0, 1, 2]) {
       for (const index of [0, 1]) {
         const { pair: [a, b], answer } = question(4, level, mode, index)
@@ -38,8 +44,33 @@ test('A diferença pode ocorrer na última nota de uma sequência de cinco notas
   assert.notEqual(a[4][1], b[4][1])
 })
 
+test('A nota intermédia pode subir ou descer no nível avançado', t => {
+  const random = t.mock.method(Math, 'random')
+  for (const direction of [0, .99]) {
+    const draws = [.5, 0, direction]
+    random.mock.mockImplementation(() => draws.shift())
+    const [[first], [second]] = pairFor(0, 3, 1, true)
+    assert.equal(first[0], 1)
+    assert.equal(second[0], direction ? 2 : 0)
+  }
+})
+
+test('O nível avançado permite uma diferença na sexta nota', t => {
+  t.mock.method(Math, 'random', () => .99)
+  for (const mode of [0, 1, 2]) {
+    const { pair: [a, b] } = question(4, 3, mode, 1)
+    assert.equal(a.length, 6)
+    assert.deepEqual(a.slice(0, 5), b.slice(0, 5))
+    assert.notDeepEqual(a[5], b[5])
+    for (const [pitch, duration] of [...a, ...b]) {
+      assert.ok([0, 1, 2].includes(pitch))
+      assert.ok(duration > 0 && duration < .81)
+    }
+  }
+})
+
 test('Ritmo aceita mudanças uniformes de andamento e distingue a posição de uma pausa', () => {
-  for (const level of [0, 1, 2]) {
+  for (const level of [0, 1, 2, 3]) {
     const { beats } = question(3, level, 0, 0)
     assert.ok([level + 1, level + 2].includes(beats.length))
     const taps = [3150]
@@ -59,7 +90,7 @@ test('Ritmo aceita mudanças uniformes de andamento e distingue a posição de u
 })
 
 test('A ajuda de duração mantém a altura da nota', () => {
-  for (const level of [0, 1, 2]) {
+  for (const level of [0, 1, 2, 3]) {
     const [[first], [second]] = pairFor(1, level, 1, true)
     assert.equal(first[0], second[0])
     assert.notEqual(first[1], second[1])
@@ -69,7 +100,7 @@ test('A ajuda de duração mantém a altura da nota', () => {
 test('A mesma duração pode ser curta ou longa e o contraste diminui com o nível', t => {
   const random = t.mock.method(Math, 'random')
   let previous = Infinity
-  for (const level of [0, 1, 2]) {
+  for (const level of [0, 1, 2, 3]) {
     const pairs = []
     for (const value of [0, .99]) {
       random.mock.mockImplementation(() => value)
@@ -85,8 +116,15 @@ test('A mesma duração pode ser curta ou longa e o contraste diminui com o nív
     const [[middle, short], [long, other]] = pairs
     assert.equal(middle, other)
     assert.ok(Math.abs(long / middle - middle / short) < .001)
-    assert.ok(Math.abs(long / middle - [1.85, 1.65, 1.4][level]) < .001)
+    assert.ok(Math.abs(long / middle - [1.85, 1.65, 1.4, 1.25][level]) < .001)
     assert.ok(long / middle < previous)
+    const durations = new Set()
+    for (const variant of order(7, 7)) {
+      const { pair: [[first], [second]] } = question(4, level, variant, 0, 0, true)
+      assert.ok(Math.abs(first[1] / second[1] - long / middle) < .001)
+      durations.add(first[1])
+    }
+    assert.equal(durations.size, 7)
     previous = long / middle
   }
 })
@@ -99,33 +137,40 @@ test('As rondas misturam animais, instrumentos e objetos sem repetir opções', 
       assert.equal(new Set(choices).size, 4)
       sounds.add(answer)
     }
-    assert.equal(sounds.size, game === 2 ? 8 : 24)
+    assert.equal(sounds.size, count)
   }
+  assert.equal(sources.length, 32)
+  const advanced = new Set()
   for (let group = 0; group < sources.length; group++) {
-    for (const level of [0, 1, 2]) {
+    for (const level of [0, 1, 2, 3]) {
       const { choices } = question(5, level, 0, 0, group)
       const animals = choices.filter(i => i >= 12 && i <= 15)
       assert.ok(animals.length <= 1)
-      assert.ok(choices.some(i => i < 12 || i >= 28 && i <= 31))
+      assert.equal(new Set(choices).size, Math.min(4, level + 2))
+      const instruments = choices.filter(i => i < 12 || (i >= 28 && i <= 31) || i >= 40)
+      assert.ok(instruments.length >= (level === 3 ? 2 : 1))
+      if (level === 3) advanced.add(choices[0])
     }
   }
+  assert.deepEqual(advanced, new Set(sources))
+  assert.deepEqual(question(5, 3, 0, 0, 1).choices, [8, 40, 41, 28])
 })
 
 test('O ditado introduz uma pulsação de silêncio entre sons a partir do médio', () => {
   assert.deepEqual(rests[0], [])
-  for (const level of [1, 2]) {
+  for (const level of [1, 2, 3]) {
     assert.ok(rests[level].length >= 3)
     assert.equal(new Set(rests[level].map(p => p.join())).size, rests[level].length)
     for (const pattern of rests[level]) {
       assert.equal(pattern.filter(n => n === 0).length, 1)
       assert.ok(pattern[0] && pattern.at(-1))
-      assert.ok(level === 1 ? [3, 4].includes(pattern.length) : pattern.length === 5)
+      assert.ok(level === 1 ? [3, 4].includes(pattern.length) : pattern.length === level + 3)
     }
   }
 })
 
-test('O tambor e o ditado variam as figuras e misturam durações no médio e no difícil', () => {
-  for (const level of [0, 1, 2]) {
+test('O tambor e o ditado variam as figuras e misturam durações a partir do médio', () => {
+  for (const level of [0, 1, 2, 3]) {
     const drum = rhythms[level].map((_, i) => question(3, level, 0, i).beats)
     const dictation = dictations[level]
     for (const patterns of [drum, dictation]) {
@@ -141,7 +186,7 @@ test('O tambor e o ditado variam as figuras e misturam durações no médio e no
 })
 
 test('O comboio muda a posição dos sons sem mudar a sua quantidade a partir do médio', () => {
-  for (const level of [0, 1, 2]) {
+  for (const level of [0, 1, 2, 3]) {
     for (let i = 0; i < dictations[level].length; i++) {
       for (const answer of [0, 1]) {
         const { train: [a, b] } = question(7, level, i, answer)
@@ -155,10 +200,11 @@ test('O comboio muda a posição dos sons sem mudar a sua quantidade a partir do
 
 test('A melodia e a banda apresentam duas, três ou quatro opções distintas', () => {
   for (const game of [8, 9]) {
-    for (const level of [0, 1, 2]) {
-      for (let i = 0; i < level + 2; i++) {
+    for (const level of [0, 1, 2, 3]) {
+      const size = Math.min(4, level + 2)
+      for (let i = 0; i < size; i++) {
         const { choices, answer } = question(game, level, i, i, 3)
-        assert.equal(new Set(choices).size, level + 2)
+        assert.equal(new Set(choices).size, size)
         assert.equal(choices[i], answer)
         assert.ok(choices.every(n => game === 8 ? n >= 18 && n <= 21 : n >= 4 && n <= 7))
       }
@@ -190,7 +236,7 @@ test('Nenhuma ronda binária tem três respostas seguidas, mesmo ao mudar de ron
 })
 
 test('A pulsação exige sincronização e rejeita uma sequência de toques rápidos', () => {
-  for (const level of [0, 1, 2]) {
+  for (const level of [0, 1, 2, 3]) {
     const taps = Array.from({ length: 8 }, (_, i) => i * 650 + 65)
     assert.ok(inTime(taps, 650, level))
     assert.ok(inTime(taps.slice(0, 5 + level), 650, level))
