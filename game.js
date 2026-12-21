@@ -1,4 +1,4 @@
-import { binaryOrder, inTime, playPulse, audioTime, playKeys, games, names, rests, bandParts, pairFor, order, question, matches, prepare, resetAudio, audioRemaining, audioInterrupted, comparison, example, comparePair, compareRhythms, listenToBand, playBeats, drum, chime, playStep, rhythms, dictations, playStrokes, pulse } from './music.js'
+import { binaryOrder, inTime, pulseBeat, playPulse, audioTime, playKeys, games, names, rests, bandParts, pairFor, order, question, matches, prepare, resetAudio, audioRemaining, audioInterrupted, comparison, example, comparePair, compareRhythms, listenToBand, playBeats, drum, chime, playStep, rhythms, dictations, playStrokes, pulse } from './music.js'
 
 /** @param {string} id */
 function element(id) {
@@ -33,7 +33,7 @@ const prompts = [
   'Ouve as notas e toca nas teclas pela mesma ordem.',
   'O segundo som é mais forte ou mais fraco?',
   'Ouve o canto. É uma voz ou são várias?',
-  'Ouve a música. Quando a luz ficar verde, toca no tambor a acompanhar.'
+  'Ouve quatro batidas. Quando o tambor ficar verde, toca ao mesmo tempo.'
 ]
 const levelValues = ['0', '1', '2']
 let generalLevel = read('level', '', levelValues)
@@ -527,7 +527,15 @@ function nextQuestion() {
     }
     pad.onclick = event => { if (!event.detail) tap(event.timeStamp) }
   } else {
-    task.choices.forEach(i => { element('answer' + i).onclick = () => answer(i) })
+    task.choices.forEach(i => {
+      const button = element('answer' + i)
+      let pressed = -1
+      button.onpointerdown = () => { pressed = ready ? generation : -1 }
+      button.onclick = event => {
+        if (event.detail && answerDuringSound.includes(game) && pressed !== generation) return
+        answer(i)
+      }
+    })
     element('demo').onclick = () => demonstrate(true)
   }
   play(round === 0)
@@ -620,7 +628,7 @@ function play(explain = false) {
           return later(20, waitForSound)
         }
         const wait = onset - audioTime()
-        if (wait > 0) return later(wait + 5, waitForSound)
+        if (wait >= 0) return later(wait + 5, waitForSound)
         invite()
       }
       waitForSound()
@@ -860,7 +868,7 @@ function answer(i = 0) {
   const correct = i === task.answer
   const button = element('answer' + i)
   if (answerDuringSound.includes(game)) {
-    if (audioInterrupted()) return requestReplay()
+    if (element('listen').hasAttribute('disabled') && audioInterrupted()) return requestReplay()
     button.insertAdjacentHTML('beforeend', `<span aria-hidden="true" class="feedback">${icon(correct ? 'check' : 'repeat')}</span>`)
   }
   if (correct) button.classList.add('lit')
@@ -1025,9 +1033,9 @@ function followPulse() {
     <div class="progress">${progress()}</div>
     <h2>${games[game]}</h2>
     <p id="status" role="status">${instruction()}</p>
-    <div class="choices count0">
+    <div class="choices count0" id="pulse">
       <button id="pad" aria-label="Tambor">${picture(7)}</button>
-      <div class="beats" id="lights"><i></i><i></i><i></i><i></i></div>
+      <div id="lights" aria-hidden="true">${('<i>' + icon('check') + '</i>').repeat(8)}</div>
     </div>
     <div class="actions">
       <button id="listen" class="pill gold">${icon('repeat')} Ouvir outra vez</button>
@@ -1038,52 +1046,73 @@ function followPulse() {
   let start = 0
   function listen(explain = false) {
     resetTurn()
-    pad.classList.remove('active')
-    status(instruction())
+    pad.classList.remove('active', 'finished', 'playingBeat', 'guide')
+    lights.forEach(light => light.classList.remove('hit'))
+    status('Ouve quatro batidas…')
     function begin() {
-      status('Ouve a pulsação…')
       start = playPulse(gap) + 4 * gap
-      for (let i = 0; i < 12; i++) {
-        const light = lights[i % 4]
-        later(100 + i * gap, () => {
-          if (audioInterrupted()) return requestReplay()
-          if (i < 4 || hints || level === 0) light.classList.add('lit')
-        })
-        later(330 + i * gap, () => light.classList.remove('lit'))
-      }
-      later(100 + 3.55 * gap, () => {
-        if (audioInterrupted()) return requestReplay()
-        ready = true
-        pad.removeAttribute('disabled')
-        pad.classList.add('active')
-        status('Acompanha a música!')
-      })
-      later(100 + 12 * gap, () => {
-        if (audioInterrupted()) return requestReplay()
-        pad.classList.remove('active')
-        if (inTime(taps, gap, level)) return grade(true)
-        if (taps.length) {
-          record(false)
-          misses++
+      const current = generation
+      let lastBeat = -5
+      function draw() {
+        if (generation !== current) return
+        if (audioInterrupted()) {
+          pad.classList.remove('playingBeat', 'guide')
+          return requestReplay()
         }
-        ready = false
-        pad.toggleAttribute('disabled', true)
-        element('listen').classList.remove('playing')
-        element('listen').classList.add('hint')
-        element('listen').removeAttribute('disabled')
-        element('demo').removeAttribute('disabled')
-        status('Toca em Ouvir outra vez e segue a pulsação.')
-      })
+        const time = audioTime() - start
+        if (time >= 7.6 * gap) return finish()
+        const beat = Math.floor(time / gap)
+        const phase = time / gap - beat
+        if (!ready && pulseBeat(time, gap, level) >= 0) {
+          ready = true
+          pad.removeAttribute('disabled')
+        }
+        const guide = beat < 0 || hints || level === 0
+        if (beat !== lastBeat) {
+          lastBeat = beat
+          pad.classList.toggle('guide', guide)
+          if (beat === -1) status('Prepara-te…')
+          if (beat === 0) {
+            pad.classList.add('active')
+            status('Toca ao mesmo tempo!')
+          }
+          const index = beat < 0 ? beat + 4 : beat
+          lights.forEach((light, i) => light.classList.toggle('lit', guide && i === index))
+        }
+        pad.classList.toggle('playingBeat', guide && phase < .22)
+        if (guide) pad.style.setProperty('--ring', String(1 + .21 * (1 - phase)))
+        requestAnimationFrame(draw)
+      }
+      later(100, draw)
     }
     if (explain) speak(instruction(), begin)
     else begin()
   }
+  function finish() {
+    pad.classList.remove('active', 'playingBeat', 'guide')
+    pad.classList.add('finished')
+    lights.forEach(light => light.classList.remove('lit'))
+    if (inTime(taps, gap, level)) return grade(true)
+    if (taps.length) {
+      record(false)
+      misses++
+    }
+    ready = false
+    pad.toggleAttribute('disabled', true)
+    element('listen').classList.remove('playing')
+    element('listen').classList.add('hint')
+    element('listen').removeAttribute('disabled')
+    element('demo').removeAttribute('disabled')
+    status(taps.length > 8 ? 'Toca uma vez por batida.' : 'Ouve e tenta outra vez!')
+  }
   function strike() {
-    if (!ready) return
+    if (!ready || audioInterrupted()) return
     const time = audioTime() - start
     if (time - taps[taps.length - 1] < 110) return
     taps.push(time)
-    drum(taps.length)
+    const beat = pulseBeat(time, gap, level)
+    if (beat >= 0) lights[beat].classList.add('hit')
+    drum(1)
     pad.classList.add('lit')
     later(140, () => pad.classList.remove('lit'))
   }

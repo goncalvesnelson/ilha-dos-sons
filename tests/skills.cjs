@@ -56,6 +56,15 @@ async function check(engine) {
     await page.tap('#back')
     await page.tap('#dynamics')
     await page.waitForSelector('#answer37:disabled')
+    if (engine === chromium) {
+      const session = await page.context().newCDPSession(page)
+      const box = await page.locator('#answer37').boundingBox()
+      const touchPoints = [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }]
+      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints })
+      await page.waitForSelector('#answer37:enabled')
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      assert.equal(await page.locator('.feedback').count(), 0)
+    }
     await page.waitForSelector('#answer37:enabled')
     assert.ok(await page.evaluate(() => {
       const elapsed = window.audio.currentTime - window.notes.at(-1).when
@@ -68,9 +77,16 @@ async function check(engine) {
     await page.tap('#answer36:enabled')
     await page.tap('#mapAgain')
     assert.equal(await page.evaluate(() => localStorage.getItem('ilha.earned.13')), null)
+    await page.evaluate(() => {
+      window.starts = []
+      new MutationObserver(() => {
+        if (document.querySelector('#answer38:enabled')) window.starts.push(window.audio.currentTime - window.notes.at(-1).when)
+      }).observe(document.getElementById('game'), { attributes: true, subtree: true })
+    })
     await page.tap('#voices')
     await page.waitForSelector('#answer39:enabled')
     const last = await page.evaluate(() => window.notes.at(-1))
+    assert.ok(await page.evaluate(() => window.starts[0] >= 0))
     assert.ok(last.duration > 3 && last.duration < 3.3)
     assert.ok(await page.isDisabled('#demo'))
     assert.ok(await page.evaluate(() => window.audio.currentTime < window.notes.at(-1).when + 1))
@@ -101,12 +117,22 @@ async function check(engine) {
     })
     await page.waitForSelector('#answer38:enabled', { timeout: 1500 })
     await page.waitForSelector('#demo:enabled')
+    await page.evaluate(async () => {
+      await window.audio.suspend()
+      await new Promise(resolve => setTimeout(resolve, 100))
+      await window.audio.resume()
+    })
     await page.tap('#answer38:enabled')
+    assert.equal(await page.textContent('#status'), 'Muito bem!')
     await page.tap('#answer38:enabled')
     await page.tap('#mapAgain')
     assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.14.1')), '011')
     await page.evaluate(() => { window.notes = [] })
     await page.tap('#beat')
+    await page.waitForSelector('#lights .lit')
+    assert.equal(await page.locator('#lights i:visible').count(), 4)
+    assert.equal(await page.evaluate(() => window.notes.length), 12)
+    assert.ok(await page.evaluate(() => window.notes.every(note => note.duration < 1)))
     await page.waitForSelector('#pad.active:enabled')
     await page.evaluate(() => window.audio.suspend())
     await page.waitForSelector('#listen.hint:enabled')
@@ -119,13 +145,16 @@ async function check(engine) {
     await page.tap('#listen')
     await page.waitForSelector('#pad:enabled')
     await page.evaluate(() => {
-      const first = window.notes[8].when
+      const first = window.notes[4].when
       for (let i = 0; i < 8; i++) {
-        const delay = 1000 * (first - window.audio.currentTime) + i * 650
+        const delay = 1000 * (first - window.audio.currentTime) + i * 650 + 245
         setTimeout(() => document.getElementById('pad').click(), delay)
       }
     })
+    await page.waitForSelector('#lights .hit')
+    assert.equal(await page.locator('#lights i:visible').count(), 8)
     await page.waitForSelector('.won')
+    assert.equal(await page.locator('#lights .hit').count(), 8)
     assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.15.1')), '1')
     await page.tap('#back')
     await page.tap('#settings')

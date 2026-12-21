@@ -205,7 +205,7 @@ export async function prepare(game, level, durationOnly) {
     piano, piano.slice(2, 5), instruments, drums, durationOnly ? ['flauta'] : flute, sources.map(recording), ['flauta'],
     ['flauta'], piano, band, bandParts, [], piano, piano,
     [1, 4 - level].flatMap(count => [0, 1, 2, 3].map(i => 'canto-' + count + '-' + i)),
-    [...piano, ...drums], band
+    drums, band
   ]
   /** @param {string} name */
   async function load(name) {
@@ -343,7 +343,7 @@ export function example(index, base, level, sound = 'flauta') {
   if (index === 36 || index === 37) return sample(piano[base + 1], now, 1, index === 36 ? .2 : 1) * 1000 + 60
   if (index === 38 || index === 39) {
     const count = index === 38 ? 1 : 4 - level
-    return sample('canto-' + count + '-' + base, now) * 1000 + 60
+    return sample('canto-' + count + '-' + base, audio.currentTime) * 1000 + 60
   }
   if (index < 2) return sample(index === 0 ? 'piano-C3' : 'piano-C6', now, 1.05) * 1000 + 60
   if (index < 4) {
@@ -362,7 +362,7 @@ export function example(index, base, level, sound = 'flauta') {
   const normal = recording(index)
   const name = (base || !buffers.has(normal)) && buffers.has(alt) ? alt : normal
   const sustained = [5, 6, 8].includes(index)
-  return sample(name, now, sustained ? 1.7 : 0) * 1000 + 60
+  return sample(name, audio.currentTime, sustained ? 1.7 : 0) * 1000 + 60
 }
 
 /** @param {number[]} beats */
@@ -449,12 +449,9 @@ export function playKeys(keys) {
 /** @param {number} gap */
 export function playPulse(gap) {
   const start = audio.currentTime + .1
-  const tune = [2, 3, 4, 3, 2, 3, 4, 5, 4, 3, 2, 3]
-  tune.forEach((note, i) => {
-    const time = start + i * gap / 1000
-    sample(piano[note], time, gap / 1100, .8)
-    sample(drums[i % 2], time, .35, i % 4 ? .33 : .55)
-  })
+  for (let i = 0; i < 12; i++) {
+    sample(drums[0], start + i * gap / 1000, .35, i % 4 ? .66 : .88)
+  }
   return start * 1000
 }
 
@@ -462,13 +459,17 @@ export function audioTime() {
   return audio.currentTime * 1000
 }
 
+/** @param {number} time @param {number} gap @param {number} level */
+export function pulseBeat(time, gap, level) {
+  const beat = Math.round(time / gap)
+  const tolerance = gap * [.46, .425, .29][level]
+  if (beat < 0 || beat >= 8 || Math.abs(time - beat * gap) > tolerance) return -1
+  return beat
+}
+
 /** @param {number[]} taps @param {number} gap @param {number} level */
 export function inTime(taps, gap, level) {
-  const tolerance = gap * [.4, .35, .29][level]
-  const beats = new Set()
-  for (const tap of taps) {
-    const beat = Math.round(tap / gap)
-    if (beat >= 0 && beat < 8 && Math.abs(tap - beat * gap) <= tolerance) beats.add(beat)
-  }
-  return beats.size >= 5 + level && taps.length - beats.size <= 2
+  const beats = new Set(taps.map(time => pulseBeat(time, gap, level)))
+  beats.delete(-1)
+  return beats.size >= 5 + level && taps.length <= Math.max(8, beats.size + 2)
 }

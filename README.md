@@ -81,7 +81,9 @@ Em **Forte ou fraco**, o piano toca a mesma nota duas vezes. Compara a intensida
 
 Em **Vozes**, ouve um excerto cantado sem instrumentos. Escolhe uma pessoa ou um grupo. Podes ouvir o canto mesmo com a narração desligada.
 
-Em **Pulsação**, ouve quatro batidas e acompanha as oito seguintes. Toca no tambor quando ficar verde. Podem bater palmas juntos, mas só os toques no ecrã contam. O jogo não usa o microfone. O nível difícil exige mais precisão. Se houver atraso com auscultadores sem fios, experimenta o altifalante do dispositivo.
+Em **Pulsação**, ouve quatro batidas de tambor. Quando o tambor ficar verde, acompanha as oito batidas seguintes. Toca uma vez por batida. O anel aproxima-se do tambor até à próxima batida. Cada visto verde marca um acerto. Com as pistas desligadas, o anel só acompanha a demonstração nos níveis médio e difícil.
+
+Podem bater palmas juntos, mas só os toques no ecrã contam. O jogo não usa o microfone. Os níveis fácil e médio dão mais margem para tocar um pouco antes ou depois da batida. O nível difícil exige mais precisão. Se houver atraso com auscultadores sem fios, experimenta o altifalante do dispositivo.
 
 ## Progressão
 

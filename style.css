@@ -456,8 +456,76 @@ dialog button { margin-top: .65rem }
 #keys .key:nth-child(3) { background: #079765; height: 30vmin; box-shadow: 0 1vmin #046d49 }
 #keys .key:nth-child(4) { background: #e75667; height: 34vmin; box-shadow: 0 1vmin #ba2954 }
 #keys .key.lit { background: var(--sun); color: var(--ink); transform: translateY(1vmin); box-shadow: 0 0 3vmin white }
-#pad.active { border-radius: 50%; background: #73f5ab; box-shadow: 0 0 0 1vmin #00884e, 0 0 0 1.6vmin white }
-#pad.active + #lights { background: #00884e }
+#pulse { gap: 5vmin; margin-block: 3vmin 1vmin }
+#pulse #pad {
+  --rim: #1568ab;
+  --glow: #fff1a3;
+  position: relative;
+  width: 35vmin;
+  border-radius: 50%;
+  background: radial-gradient(white 30%, #b1e6ff);
+  box-shadow: 0 0 0 .9vmin var(--rim), 0 0 0 1.55vmin white, 0 2vmin 0 1.1vmin #075786;
+  transform: none;
+}
+#pulse #pad.active {
+  --rim: #008456;
+  --glow: #6cfba6;
+  background: radial-gradient(white 18%, #8df9c1);
+}
+#pulse #pad.playingBeat { background: var(--glow) }
+#pulse .picture { width: 88%; margin: 6%; pointer-events: none }
+#pulse #pad.lit .picture { transform: scale(.91) }
+#pad.guide::before {
+  content: '';
+  position: absolute;
+  inset: -1vmin;
+  border: .65vmin solid white;
+  border-radius: 50%;
+  transform: scale(var(--ring));
+  pointer-events: none;
+}
+#pad.guide.playingBeat::before { transform: scale(1.02); border-color: var(--glow) }
+#lights {
+  display: flex;
+  align-items: center;
+  gap: .3em;
+  font-size: 4.4vmin;
+  background: #094d81;
+  border: .1em solid white;
+  border-radius: 2em;
+  padding: .3em .48em;
+  box-shadow: 0 .13em #0d6696;
+}
+#lights i {
+  display: grid;
+  place-items: center;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: #3179ae;
+  border: .08em solid #b5e7ff;
+}
+#lights i:nth-child(5) { margin-left: .3em }
+#pad:not(.active, .finished) + #lights i:nth-child(n+5) { display: none }
+#lights i.lit { background: var(--sun); border-color: white; transform: scale(1.18) }
+#lights svg { visibility: hidden; width: .72em; height: .72em; color: white }
+#lights i.hit { background: #008453; border-color: white }
+#lights i.hit svg { visibility: visible }
+@media (orientation:portrait) {
+  #pulse { gap: 7vmin; margin-top: 5vmin }
+  #pulse #pad { width: min(59vw, 36vh) }
+  #lights { font-size: min(6vw, 4.5vh) }
+}
+@media (max-height:520px) and (orientation:landscape) {
+  #pulse { margin-block: 4vmin; gap: 7vmin }
+  #lights { display: grid; grid-template-columns: repeat(4, 1em); font-size: 6vmin }
+  #lights i:nth-child(5) { margin-left: 0 }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pad.guide::before { display: none }
+  #lights i.lit, #pulse #pad.lit .picture { transform: none }
+}
+
 @media (max-width: 720px) {
   .actions:has(#tune) { max-width: 96vw; flex-wrap: wrap }
   .actions:has(#tune) .pill { font-size: 3.8vw; padding-inline: .62em }

@@ -181,7 +181,12 @@ test('A pulsação exige sincronização e rejeita uma sequência de toques ráp
     assert.ok(inTime(taps, 650, level))
     assert.ok(inTime(taps.slice(0, 5 + level), 650, level))
     assert.ok(!inTime(taps.slice(0, 4 + level), 650, level))
-    assert.ok(!inTime(taps.map(t => t + 230), 650, level))
+    assert.ok(!inTime(taps.map(t => t + 250), 650, level))
+    assert.equal(inTime(taps.map(t => t + 200), 650, level), level < 2)
+    assert.equal(inTime(taps.map(t => t + 225), 650, level), level === 0)
+    const outside = taps.map((time, i) => i < 5 + level ? time : time + 250)
+    assert.ok(inTime(outside, 650, level))
+    assert.ok(!inTime(Array(8).fill(60), 650, level))
     assert.ok(!inTime(Array.from({ length: 32 }, (_, i) => i * 150), 650, level))
   }
 })
