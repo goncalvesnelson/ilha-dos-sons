@@ -2,6 +2,14 @@
 
 O jogo guarda as gravações no dispositivo. Cada MP3 contém um excerto de uma gravação real. Ajustámos os níveis e suavizámos os finais. As vozes de orientação usam a síntese de voz do navegador.
 
+## Vozes
+
+Os ficheiros `canto-N-I.mp3` usam excertos de *Locus iste*, de Anton Bruckner, interpretado pelo Coro Anton Bruckner de Barcelona. A letra é latina. N indica o número de vozes e I identifica a passagem musical, de 0 a 3.
+
+Fonte [Choral Singing Dataset](https://doi.org/10.5281/zenodo.1319597) de Helena Cuesta, Emilia Gómez, Agustín Martorell e Felipe Loáiciga (2018). Os excertos usam a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Usámos as pistas individuais `locus_Soprano_210.wav`, `locus_ContraAlt_101.wav`, `locus_tenor1-01-2.wav` e `locus_Bajos_1-02.wav`. Selecionámos excertos de 3,18 segundos, alinhámos e misturámos as vozes, filtrámos o som e ajustámos o volume e as transições.
+
 ## Animais
 
 | Ficheiro | Gravação e autor | Licença do excerto |

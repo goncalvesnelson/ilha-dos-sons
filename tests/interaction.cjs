@@ -88,7 +88,7 @@ async function check(engine) {
     })
     await page.route('**/piano-C6.mp3', route => route.abort())
     await page.evaluate(() => { window.hold = true })
-    await page.tap('.animal1')
+    await page.tap('#speed')
     await page.tap('#single')
     await page.waitForFunction(() => window.words.length === 1)
     await page.tap('#sound')
@@ -106,7 +106,8 @@ async function check(engine) {
     assert.deepEqual((await words()).slice(1), ['Lento', 'Rápido', 'A melodia é lenta ou rápida?'])
     await page.tap('#back')
     await page.unroute('**/piano-C6.mp3')
-    for (const selector of ['.animal0', '.animal2', '#ear', '#animals', '#concert']) {
+    for (const selector of ['#pitch', '#instruments', '#ear', '#animals', '#concert']) {
+      if (selector === '#concert') await page.tap('#more')
       await page.tap(selector)
       await page.waitForSelector('#game .choices, #game .players', {timeout: 4500})
       if (selector === '#ear') await toggleVoice()
@@ -147,6 +148,7 @@ async function check(engine) {
       }
       await page.tap('#back')
     }
+    await page.tap('#previous')
     await page.tap('#settings')
     await page.selectOption('#length', '3')
     await page.tap('#adjust summary')
@@ -187,7 +189,8 @@ async function check(engine) {
     assert.equal(await page.locator('.progress .won').count(), 1)
     assert.deepEqual(await words(), mixed)
     await page.tap('#back')
-    await page.tap('.animal3')
+    await page.tap('#more')
+    await page.tap('#rhythm')
     await page.waitForSelector('.beats .lit')
     const drum = await words()
     await page.evaluate(async () => {
@@ -274,18 +277,18 @@ async function check(engine) {
     await page.tap('#adjust summary')
     await page.selectOption('#level8', '2')
     await page.tap('dialog button.gold')
-    await page.tap('#more')
-    for (const selector of ['.animal0', '.animal1', '.animal2', '.animal3']) {
+    for (const selector of ['#train', '#path', '#maestro', '#missing']) {
+      if (selector === '#missing') await page.tap('#previous')
       await page.tap(selector)
       await page.waitForSelector('#game .choices', {timeout: 4500})
-      if (selector === '.animal0') {
+      if (selector === '#train') {
         const train = await words()
         for (const answer of [17, 16, 16]) await page.tap('#answer' + answer + ':enabled')
         await page.tap('#trace')
         await page.waitForSelector('#short:enabled')
         assert.deepEqual(await words(), train)
       }
-      if (selector === '.animal1') {
+      if (selector === '#path') {
         await page.waitForSelector('#answer21:enabled')
         await page.tap('#demo')
         await page.waitForSelector('#answer21:enabled')
@@ -303,7 +306,7 @@ async function check(engine) {
         await page.waitForSelector('#answer18:enabled')
         assert.equal(await page.evaluate(() => window.tones.length), 3)
       }
-      if (selector === '.animal3') {
+      if (selector === '#maestro') {
         await toggleVoice()
         const maestro = await words()
         for (const i of [1, 2]) await page.tap('#musicians button:nth-child(' + i + ')')
@@ -362,11 +365,13 @@ async function check(engine) {
         }
       } })
     })
+    await page.tap('#more')
     await page.tap('#concert')
     await page.waitForSelector('.players button')
     assert.equal(await page.evaluate(() => window.requestedSession), 'playback')
     assert.equal(await page.locator('.players [aria-pressed=true]').count(), 4)
     await page.tap('#back')
+    await page.tap('#previous')
     await page.tap('#ear')
     await page.evaluate(() => { window.tones = [] })
     await page.tap('#mixed')

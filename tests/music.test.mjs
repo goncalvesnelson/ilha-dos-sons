@@ -1,10 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { question, matches, order, pairFor, rhythms, dictations, rests, sources } from '../music.js'
+import { binaryOrder, inTime, question, matches, order, pairFor, rhythms, dictations, rests, sources } from '../music.js'
 
 test('As rondas variam as respostas e respeitam o nível escolhido', () => {
   for (const level of [0, 1, 2]) {
-    for (const game of [0, 1, 2, 4, 5]) {
+    for (const game of [0, 1, 2, 4, 5, 13, 14]) {
       const size = game === 2 || game === 5 ? level + 2 : 2
       for (const length of [3, 5, 7]) {
         const questions = order(size, length).map((answer, i) => question(game, level, i, answer))
@@ -154,5 +154,34 @@ test('A melodia e a banda apresentam duas, três ou quatro opções distintas', 
         assert.ok(choices.every(n => game === 8 ? n >= 18 && n <= 21 : n >= 4 && n <= 7))
       }
     }
+  }
+})
+
+test('Nenhuma ronda binária tem três respostas seguidas, mesmo ao mudar de ronda', t => {
+  const random = t.mock.method(Math, 'random')
+  for (const previous of [[], [0], [1], [0, 0], [1, 0], [0, 1], [1, 1]]) {
+    for (const size of [3, 5, 7]) {
+      const patterns = new Set()
+      for (let n = 0; n < 128; n++) {
+        random.mock.mockImplementation(() => n / 128)
+        const values = binaryOrder(size, previous)
+        assert.equal(values.length, size)
+        assert.equal(Math.abs(size - 2 * values.filter(Boolean).length), 1)
+        assert.doesNotMatch(previous.concat(values).join(''), /000|111/)
+        patterns.add(values.join(''))
+      }
+      assert.ok(patterns.size > 1)
+    }
+  }
+})
+
+test('A pulsação exige sincronização e rejeita uma sequência de toques rápidos', () => {
+  for (const level of [0, 1, 2]) {
+    const taps = Array.from({ length: 8 }, (_, i) => i * 650 + 65)
+    assert.ok(inTime(taps, 650, level))
+    assert.ok(inTime(taps.slice(0, 5 + level), 650, level))
+    assert.ok(!inTime(taps.slice(0, 4 + level), 650, level))
+    assert.ok(!inTime(taps.map(t => t + 230), 650, level))
+    assert.ok(!inTime(Array.from({ length: 32 }, (_, i) => i * 150), 650, level))
   }
 })

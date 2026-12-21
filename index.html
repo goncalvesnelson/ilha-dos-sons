@@ -29,7 +29,7 @@
       <path fill-rule="evenodd" d="M13 1h6l1 4 3 1 4-1 3 5-3 3v6l3 3-3 5-4-1-3 1-1 4h-6l-1-4-3-1-4 1-3-5 3-3v-6l-3-3 3-5 4 1 3-1Zm3 9a6 6 0 1 0 .01 0"/>
     </symbol>
     <symbol id="home" viewBox="0 0 32 32"><path d="M2 14 14 3q2-2 4 0l12 11q2 3-2 3h-1v10q0 2-2 2h-6v-8h-6v8H7q-2 0-2-2V17H4q-4 0-2-3"/></symbol>
-    <symbol id="phones" viewBox="0 0 32 32"><path d="M2 22v-6a14 14 0 0 1 28 0v6h-4v-6a10 10 0 0 0-20 0v6Z"/><rect x="1" y="15" width="10" height="14" rx="4"/><rect x="21" y="15" width="10" height="14" rx="4"/></symbol>
+    <symbol id="arrow" viewBox="0 0 32 32"><path d="M4 16h24M17 5l11 11-11 11" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="pencil" viewBox="0 0 32 32">
       <g transform="rotate(42 16 16)" stroke="#123b67" stroke-width="2" stroke-linejoin="round">
         <path fill="#ffc545" d="M11 7h10v16l-5 8-5-8z"/>
@@ -61,25 +61,13 @@
         <span>Ilha</span> <small>dos</small> <span>Sons</span>
         <svg class="right-note"><use href="#note"/></svg>
       </h1>
-      <button class="pill" id="more" aria-label="Ir para o segundo mapa">
-        <svg aria-hidden="true" viewBox="0 0 92 32">
-          <circle cx="9" cy="16" r="8"/>
-          <circle cx="31" cy="16" r="6" fill="none" stroke="currentColor" stroke-width="3"/>
-          <path d="M53 16h34M75 4l12 12-12 12" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </button>
+      <nav aria-label="Mapas">
+        <button id="previous" class="round" aria-label="Mapa anterior"><svg><use href="#arrow"/></svg></button>
+        <span id="dots" role="img"></span>
+        <button id="more" class="round" aria-label="Mapa seguinte"><svg><use href="#arrow"/></svg></button>
+      </nav>
     </div>
-    <div id="islands">
-      <svg class="path" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M135 330 C265 460 215 150 377 165 S520 462 625 330 S720 130 865 165"/>
-      </svg>
-    </div>
-    <div class="foot" id="extras">
-      <button id="ear" class="pill"><svg><use href="#phones"/></svg>Ouvido musical</button>
-      <button id="animals" class="pill"><span class="picture object"></span>Que som é este?</button>
-      <button id="write" class="pill"><svg><use href="#pencil"/></svg>Desenha o ritmo</button>
-      <button id="concert" class="pill gold"><svg><use href="#note"/></svg>A minha banda</button>
-    </div>
+    <div id="islands"></div>
   </main>
   <main id="game" hidden></main>
   <dialog id="options" aria-labelledby="prefs">
@@ -96,10 +84,18 @@
         <select id="length"><option>3</option><option>5</option><option>7</option></select>
       </label>
       <label>Dicas visuais<input type="checkbox" id="hints"></label>
+      <label>Subir de nível automaticamente<input type="checkbox" id="auto"></label>
       <details id="adjust">
         <summary>Afinar por jogo</summary>
         <p>Escolhe «Geral» para acompanhar a dificuldade geral.</p>
         <div id="levels"></div>
+      </details>
+      <details id="history">
+        <summary>Progresso · Para os pais</summary>
+        <p>Acertos à primeira nas últimas dez perguntas de cada nível. Com oito ou mais em dez, a próxima ronda pode subir de nível.</p>
+        <p>Só os jogos em «Geral» sobem automaticamente. O maestro e a banda são de exploração livre.</p>
+        <div id="results"></div>
+        <button type="button" class="pill" id="erase">Apagar progresso</button>
       </details>
       <div class="actions">
         <button class="pill gold">Guardar</button>

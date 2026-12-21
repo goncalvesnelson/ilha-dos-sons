@@ -2,11 +2,15 @@
 
 [Jogar no navegador](https://goncalvesnelson.github.io/ilha-dos-sons/)
 
-Jogo de iniciação musical para crianças dos 5 aos 6 anos. Abre o mapa e toca num animal. Desliza um dedo para a esquerda para ver o segundo mapa e para a direita para voltar. Também podes usar a seta por baixo do título. O ponto preenchido indica o mapa atual. A seta circular no canto superior direito atualiza o jogo.
+Jogo de iniciação musical para crianças dos 5 aos 6 anos. Abre o mapa e toca num animal. Desliza um dedo para a esquerda para avançar e para a direita para voltar. Também podes usar as setas junto ao título. O ponto preenchido indica o mapa atual. A seta circular no canto superior direito atualiza o jogo.
 
 Os jogos começam pela pergunta. Durante uma pergunta, a seta circular repete o exemplo. Toca em **?** para ouvir os exemplos e depois a mesma pergunta.
 
-No fim da ronda, toca em **Jogar outra vez** para repetir o jogo com o mesmo nível. **Mapa** volta ao mapa de onde saíste. **A minha banda** está no primeiro mapa.
+No fim da ronda, toca em **Jogar outra vez** para repetir o jogo. **Mapa** volta ao mapa de onde saíste. Há três mapas.
+
+1. Escuta, com o elefante, a tartaruga, o papagaio, o coelho, o gato e a raposa.
+2. Ritmo e criação, com o macaco, o esquilo, o leão, o pássaro, o panda e o coala.
+3. Memória musical, intensidade, vozes e pulsação, com a coruja, o crocodilo, os patinhos e a lontra.
 
 ## Para famílias e educadores
 
@@ -26,6 +30,10 @@ O jogo começa no nível médio. A roda dentada permite escolher a dificuldade g
 | Caminho da melodia | «Sobe» ou «Desce» | Acrescenta «Sobe e desce» | Acrescenta «Desce e sobe» |
 | Quem desapareceu? | 2 músicos | 3 músicos | 4 músicos |
 | O maestro | 2 lugares | 3 lugares | 4 lugares |
+| Memória musical | 2 notas com pistas | 3 notas com pista inicial | 4 notas sem pistas iniciais |
+| Forte ou fraco | Contraste grande | Contraste médio | Contraste menor |
+| Vozes | Uma voz ou quatro | Uma voz ou três | Uma voz ou duas |
+| Pulsação | 5 de 8 batidas | 6 de 8 batidas | 7 de 8 batidas |
 
 O jogo **Instrumentos** escolhe um grupo em cada ronda. As oito opções são o piano, a flauta, o violino, o tambor, o trompete, a harpa, o xilofone e o triângulo. Cada instrumento tem duas gravações. Depois das primeiras perguntas, o jogo usa outro exemplo do mesmo instrumento.
 
@@ -63,9 +71,31 @@ Em **Quem desapareceu?**, ouve a banda duas vezes. A segunda vez, um músico fic
 
 Em **O maestro**, toca nos instrumentos para escolher a ordem dos músicos. Toca num lugar para trocar o instrumento. Podes repetir o mesmo instrumento. Ouve a composição e escolhe **Terminar**. Este jogo não tem respostas certas ou erradas.
 
-Em **A minha banda**, escolham quem toca e experimentem os três andamentos. A banda começa com os quatro músicos em **Moderado**. Toquem no botão para passar a **Rápido** e depois a **Lento**. Experimentem tirar um instrumento e descobrir que som desapareceu.
+Em **A minha banda**, escolham quem toca e experimentem três melodias e três andamentos. Toquem em **Melodia** para começar outra música. A banda começa com os quatro músicos em **Moderado**. Toquem no botão para passar a **Rápido** e depois a **Lento**. Experimentem tirar um instrumento e descobrir que som desapareceu.
 
-Os pontos no topo mostram o progresso na ronda. Em **Afinar por jogo**, a opção **Geral** acompanha a dificuldade geral. Um nível escolhido para um jogo mantém-se quando alteras a dificuldade geral. Ajustem a dificuldade à criança. Estes valores são escolhas de desenho e ainda precisam de testes com crianças.
+Em **Memória musical**, ouve o piano e toca as notas pela mesma ordem. As teclas sobem do grave para o agudo. Toca em **?** para ver a sequência.
+
+Em **Forte ou fraco**, o piano toca a mesma nota duas vezes. Compara a intensidade do segundo som com a do primeiro.
+
+Em **Vozes**, ouve um excerto cantado sem instrumentos. Escolhe uma pessoa ou um grupo. O botão do altifalante controla as instruções. Podes ouvir o canto mesmo com a narração desligada.
+
+Em **Pulsação**, ouve quatro batidas e acompanha as oito seguintes. Toca no tambor quando ficar verde. Podem bater palmas juntos, mas só os toques no ecrã contam. O jogo não usa o microfone. O nível difícil exige mais precisão. Se houver atraso com auscultadores sem fios, experimenta o altifalante do dispositivo.
+
+## Progressão
+
+Os pontos no topo mostram o progresso na ronda. Nas perguntas com duas opções, as quantidades diferem por uma. O jogo evita três respostas seguidas na mesma posição, mesmo entre rondas do mesmo exercício.
+
+Em **Definições → Progresso**, os pais podem consultar os acertos à primeira nas últimas dez perguntas por exercício e nível. Uma correção não conta como outra resposta. O maestro, a banda e os traços opcionais do comboio ficam fora do registo.
+
+- **A explorar** indica que ainda há menos de dez respostas nesse nível.
+- **A praticar** indica menos de oito acertos à primeira em dez respostas.
+- **Consolidado** indica pelo menos oito acertos à primeira em dez respostas.
+
+A progressão automática começa ativa. Quando a criança atinge oito acertos em dez, o nível sobe na ronda seguinte, até ao difícil. O jogo não baixa o nível automaticamente. Em **Afinar por jogo**, escolher um nível fixa esse jogo. Escolher **Geral** permite a progressão a partir da dificuldade geral. Podes desligar a progressão e voltar a ligá-la sem perder o histórico.
+
+O progresso fica neste navegador, sem nomes nem gravações. Todas as crianças que usam o mesmo perfil partilham o histórico. **Apagar progresso** remove os resultados, as subidas de nível e a memória do sorteio. Mantém as outras definições. **Limpar cache** mantém o progresso.
+
+Estes limites orientam a prática em casa. Ainda precisam de testes com crianças.
 
 ## Referências pedagógicas
 
@@ -109,6 +139,7 @@ node --check sw.js
 tsc --noEmit --allowJs --checkJs --strict --target es2022 --module esnext game.js music.js
 NODE_PATH="$(npm root -g)" node tests/play.cjs
 NODE_PATH="$(npm root -g)" node tests/interaction.cjs
+NODE_PATH="$(npm root -g)" node tests/skills.cjs
 NODE_PATH="$(npm root -g)" node tests/offline.cjs
 ```
 

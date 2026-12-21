@@ -1,6 +1,8 @@
-const cacheName = 'ilha-dos-sons-v13'
+const cacheName = 'ilha-dos-sons-v14'
 const files = [
   './', './index.html', './style.css', './game.js', './music.js',
+  './assets/escuta.webp', './assets/ritmos.webp',
+  ...[1, 2, 3, 4].flatMap(count => [0, 1, 2, 3].map(i => './assets/canto-' + count + '-' + i + '.mp3')),
   './assets/OFL.txt', './assets/papagaio.png',
   './assets/figuras.webp', './assets/flauta-la.mp3', './assets/flauta-mi.mp3',
   './assets/flauta.mp3', './assets/fredoka.ttf',

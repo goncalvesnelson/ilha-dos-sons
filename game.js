@@ -1,4 +1,4 @@
-import { games, names, rests, bandParts, pairFor, order, question, matches, prepare, resetAudio, audioRemaining, audioInterrupted, comparison, example, comparePair, compareRhythms, listenToBand, playBeats, drum, chime, playStep, rhythms, dictations, playStrokes, pulse } from './music.js'
+import { binaryOrder, inTime, playPulse, audioTime, playKeys, games, names, rests, bandParts, pairFor, order, question, matches, prepare, resetAudio, audioRemaining, audioInterrupted, comparison, example, comparePair, compareRhythms, listenToBand, playBeats, drum, chime, playStep, rhythms, dictations, playStrokes, pulse } from './music.js'
 
 /** @param {string} id */
 function element(id) {
@@ -14,6 +14,7 @@ const refresh = element('refresh')
 const sound = element('sound')
 const settings = element('settings')
 const back = element('back')
+const previous = element('previous')
 const more = element('more')
 const replayPrompt = 'O som parou. Toca em Ouvir para tentar outra vez.'
 const prompts = [
@@ -27,11 +28,17 @@ const prompts = [
   'Os dois ritmos são iguais ou diferentes?',
   'Qual é o caminho das notas?',
   'Que instrumento desapareceu?',
-  'Escolhe os músicos pela ordem em que vão tocar.'
+  'Escolhe os músicos pela ordem em que vão tocar.',
+  'O segundo som é mais curto ou mais longo?',
+  'Ouve as notas e toca nas teclas pela mesma ordem.',
+  'O segundo som é mais forte ou mais fraco?',
+  'Ouve o canto. É uma voz ou são várias?',
+  'Ouve a música. Quando a luz ficar verde, toca no tambor a acompanhar.'
 ]
 const levelValues = ['0', '1', '2']
 let generalLevel = read('level', '', levelValues)
-const adjustments = games.map((_, i) => read('level' + i, 'auto', [...levelValues, 'auto']))
+const durationIndex = 11
+const adjustments = games.slice(0, durationIndex).map((_, i) => read('level' + i, 'auto', [...levelValues, 'auto']))
 if (!generalLevel) {
   // Antes do nível geral, Guardar gravava um nível para todos os jogos.
   generalLevel = adjustments.every(value => value === adjustments[0]) && adjustments[0] !== 'auto' ? adjustments[0] : '1'
@@ -39,13 +46,32 @@ if (!generalLevel) {
     if (value === generalLevel) adjustments[i] = 'auto'
   })
 }
-const durationIndex = adjustments.length
-adjustments.push(read('level' + durationIndex, adjustments[4], [...levelValues, 'auto']))
+for (let i = durationIndex; i < games.length; i++) {
+  adjustments.push(read('level' + i, i === durationIndex ? adjustments[4] : 'auto', [...levelValues, 'auto']))
+}
+let automatic = read('auto', '1', ['0', '1']) === '1'
+const levels = ['Fácil', 'Médio', 'Difícil']
+const skills = [...games, 'Uma melodia']
+skills[1] = 'Duas melodias'
+skills[4] = 'Iguais ou diferentes?'
+let skill = 0
+/** @type {number[][]} */
+const recent = skills.map((_, i) =>
+  read('recent.' + i, '', ['0', '1', '00', '01', '10', '11']).split('').map(Number))
+
 let level = 1
 let voice = read('voice', '1', ['0', '1']) === '1'
 let hints = read('hints', '1', ['0', '1']) === '1'
 let length = Number(read('length', '5', ['3', '5', '7']))
-let secondMap = false
+const maps = [[0, 1, 2, 4, 5, 9], [3, 6, 7, 8, 10, 16], [12, 13, 14, 15]]
+const islands = ['pitch', 'speed', 'instruments', 'rhythm', 'ear', 'animals', 'write', 'train', 'path', 'missing', 'maestro', '', 'memory', 'dynamics', 'voices', 'beat', 'concert']
+const artwork = [
+  'animal0', 'animal1', 'animal2', 'animal3',
+  'escuta animal0', 'escuta animal1', 'ritmos animal0',
+  'adventure animal0', 'adventure animal1', 'adventure animal2', 'adventure animal3', '',
+  'ritmos animal1', 'escuta animal2', 'escuta animal3', 'ritmos animal2', 'ritmos animal3'
+]
+let page = 0
 let durationOnly = false
 let singleMelody = false
 /** @type {string[][]} */
@@ -84,11 +110,66 @@ function save(key = '', value = '') {
   try { localStorage.setItem('ilha.' + key, value) } catch {}
 }
 
+function results(i = 0, difficulty = 0) {
+  try {
+    const value = localStorage.getItem('ilha.progress.' + i + '.' + difficulty)
+    if (value && /^[01]{1,10}$/.test(value)) return value
+  } catch {}
+  return ''
+}
+
+function difficultyFor(i = 0) {
+  const adjustment = adjustments[i === games.length ? 1 : i]
+  if (adjustment !== 'auto') return Number(adjustment)
+  if (!automatic) return Number(generalLevel)
+  return Math.max(Number(generalLevel), Number(read('earned.' + i, '0', levelValues)))
+}
+
+function record(correct = false) {
+  if (misses) return
+  const last = (results(skill, level) + Number(correct)).slice(-10)
+  save('progress.' + skill + '.' + level, last)
+  if (!automatic || adjustments[game === 4 && durationOnly ? durationIndex : game] !== 'auto') return
+  if (level < 2 && last.length === 10 && last.replaceAll('0', '').length >= 8) save('earned.' + skill, String(level + 1))
+}
+
+function showResults() {
+  const rows = skills.map((name, i) => {
+    const scores = levels.map((label, n) => {
+      const last = results(i, n)
+      if (!last) return ''
+      const hits = last.replaceAll('0', '').length
+      const feedback = last.length < 10 ? 'A explorar' : hits >= 8 ? 'Consolidado' : 'A praticar'
+      return `<div>${label} · ${hits}/${last.length} · ${feedback}</div>`
+    }).join('')
+    return scores ? `<section><b>${name}</b>${scores}<small>Próxima ronda · ${levels[difficultyFor(i)]}</small></section>` : ''
+  }).join('')
+  element('results').innerHTML = rows || '<p>Ainda não há respostas neste dispositivo.</p>'
+  element('erase').hidden = !rows
+}
+
+element('erase').onclick = () => {
+  if (!confirm('Apagar os resultados e os níveis conquistados neste dispositivo? As definições ficam guardadas.')) return
+  try {
+    skills.forEach((_, i) => {
+      levels.forEach((_, n) => localStorage.removeItem('ilha.progress.' + i + '.' + n))
+      localStorage.removeItem('ilha.earned.' + i)
+      localStorage.removeItem('ilha.recent.' + i)
+      recent[i] = []
+    })
+    showResults()
+  } catch {
+    element('results').textContent = 'Não foi possível apagar o progresso.'
+  }
+}
+
 function icon(id = '') {
   return `<svg aria-hidden="true"><use href="#${id}"/></svg>`
 }
 
 function picture(i = 0) {
+  if (i === 36 || i === 37) return `<span class="volume ${i === 36 ? 'soft' : ''}">${icon('voice')}</span>`
+  if (i === 38 || i === 39) return `<span class="singers">${'<i></i>'.repeat(i === 38 ? 1 : 3)}</span>`
   if (i >= 28) return `<span class="picture sounds" style="--x:${i % 4 * 100 / 3}%;--y:${i >= 32 ? 100 : 0}%"></span>`
   if (i >= 26) return `<span aria-hidden="true" class="duration ${i === 26 ? 'short' : ''}"></span>`
   if (i >= 22) return `<span class="picture object" style="--x:${i % 2 * 100}%;--y:${i >= 24 ? 100 : 0}%"></span>`
@@ -112,19 +193,22 @@ function home() {
   stage.replaceChildren()
   back.hidden = true
   refresh.hidden = settings.hidden = false
-  element('islands').querySelectorAll('button').forEach(button => button.remove())
-  element('extras').hidden = secondMap
-  more.classList.toggle('previous', secondMap)
-  more.setAttribute('aria-label', secondMap ? 'Voltar ao primeiro mapa' : 'Ir para o segundo mapa')
-  const first = secondMap ? 7 : 0
-  games.slice(first, first + 4).forEach((label, slot) => {
-    const i = first + slot
+  previous.toggleAttribute('disabled', page === 0)
+  more.toggleAttribute('disabled', page === maps.length - 1)
+  const dots = element('dots')
+  dots.innerHTML = maps.map((_, i) => `<i class="${i === page ? 'here' : ''}"></i>`).join('')
+  dots.setAttribute('aria-label', 'Mapa ' + (page + 1) + ' de ' + maps.length)
+  const grid = element('islands')
+  grid.replaceChildren()
+  grid.classList.toggle('four', maps[page].length === 4)
+  for (const i of maps[page]) {
     const button = document.createElement('button')
-    button.className = 'island animal' + slot + (secondMap ? ' adventure' : '')
-    button.innerHTML = `<span class="land"></span><span class="tag">${label}</span>`
-    button.onclick = i === 1 ? chooseTempo : () => start(i)
-    element('islands').append(button)
-  })
+    button.id = islands[i]
+    button.className = 'island ' + artwork[i]
+    button.innerHTML = `<span class="land"></span><span class="tag">${games[i] ?? 'A minha banda'}</span>`
+    button.onclick = i === 1 ? chooseTempo : i === 4 ? chooseListening : () => start(i)
+    grid.append(button)
+  }
 }
 
 document.addEventListener('gesturestart', event => event.preventDefault(), { passive: false })
@@ -175,8 +259,12 @@ clearCache.onclick = () => {
   worker.postMessage('clearCache', [channel.port2])
 }
 
+previous.onclick = () => {
+  page--
+  home()
+}
 more.onclick = () => {
-  secondMap = !secondMap
+  page++
   home()
 }
 
@@ -197,27 +285,28 @@ map.addEventListener('touchend', event => {
   const dy = end.clientY - start.clientY
   if (Math.abs(dx) < 48 || Math.abs(dx) < 1.5 * Math.abs(dy)) return
   event.preventDefault()
-  if (secondMap === (dx > 0)) more.click()
+  if (dx > 0) previous.click()
+  else more.click()
 }, { passive: false })
 
 back.onclick = home
-element('ear').onclick = chooseListening
-element('animals').onclick = () => start(5)
-element('write').onclick = () => start(6)
-element('concert').onclick = () => start(games.length)
 settings.onclick = () => {
   cacheStatus.hidden = true
   const general = element('level')
   if (general instanceof HTMLSelectElement) general.value = generalLevel
   element('adjust').removeAttribute('open')
-  const labels = [...games, 'Curto ou longo?']
+  element('history').removeAttribute('open')
+  const auto = element('auto')
+  if (auto instanceof HTMLInputElement) auto.checked = automatic
+  showResults()
+  const labels = [...games]
   labels[4] = 'Iguais ou diferentes?'
-  const order = games.map((_, i) => i)
-  order.splice(5, 0, durationIndex)
+  const order = maps.flat().filter(i => i !== games.length)
+  order.splice(order.indexOf(4) + 1, 0, durationIndex)
   element('levels').innerHTML = order.map(i =>
     `<label>${labels[i]}<select id="level${i}">
       <option value="auto">Geral</option>
-      ${['Fácil', 'Médio', 'Difícil'].map((name, j) =>
+      ${levels.map((name, j) =>
         `<option value="${j}" ${adjustments[i] === String(j) ? 'selected' : ''}>${name}</option>`).join('')}</select></label>`
   ).join('')
   const rounds = element('length')
@@ -232,6 +321,9 @@ if (options) options.onsubmit = () => {
     generalLevel = general.value
     save('level', generalLevel)
   }
+  const auto = element('auto')
+  if (auto instanceof HTMLInputElement) automatic = auto.checked
+  save('auto', automatic ? '1' : '0')
   adjustments.forEach((_, i) => {
     const select = element('level' + i)
     if (select instanceof HTMLSelectElement) {
@@ -316,14 +408,16 @@ async function start(i = 0, alternate = false) {
   game = i
   durationOnly = i === 4 && alternate
   singleMelody = i === 1 && alternate
-  const adjustment = adjustments[durationOnly ? durationIndex : i]
-  level = Number(adjustment === 'auto' || i === games.length ? generalLevel : adjustment)
+  skill = durationOnly ? durationIndex : singleMelody ? games.length : i
+  level = i === games.length ? Number(generalLevel) : difficultyFor(skill)
   round = 0
   let size = 2
   if ([2, 5, 8, 9].includes(i)) size = level + 2
   if (i === 3) size = rhythms[level].length
   if (i === 6) size = dictations[level].length
-  sequence = i === 3 || i === 6 ? order(size, Math.max(size, length)).slice(0, length) : order(size, length)
+  if (i === 3 || i === 6) sequence = order(size, Math.max(size, length)).slice(0, length)
+  else if (size === 2 && i !== games.length) sequence = binaryOrder(length, recent[skill])
+  else sequence = order(size, length)
   if (i === 3 && level === 1) {
     const starter = Math.random() < .5 ? 2 : 3
     sequence = [starter, ...sequence.filter(index => index !== starter)].slice(0, length)
@@ -385,7 +479,7 @@ function chooseListening() {
 
 function instruction() {
   if (singleMelody) return 'A melodia é lenta ou rápida?'
-  if (durationOnly) return 'O segundo som é mais curto ou mais longo?'
+  if (durationOnly) return prompts[durationIndex]
   return prompts[game]
 }
 
@@ -398,6 +492,8 @@ function nextQuestion() {
   if (round === length) return complete()
   misses = 0
   notes = timbres[round]
+  if (game === 12) return memory()
+  if (game === 15) return followPulse()
   if (game === 5) group = sourceGroups[round]
   if (game === 6) {
     const pauses = rests[level]
@@ -405,6 +501,10 @@ function nextQuestion() {
     return dictation(dictations[level][sequence[round]])
   }
   task = question(game, level, round, sequence[round], group, durationOnly, availableSounds)
+  if (task.choices.length === 2) {
+    recent[skill] = [...recent[skill].slice(-1), sequence[round]]
+    save('recent.' + skill, recent[skill].join(''))
+  }
   if (singleMelody) task.base = 0
   const choices = task.choices.map(i => `<button class="choice" id="answer${i}">${picture(i)}${names[i]}</button>`).join('')
   const beats = [0, ...task.beats].map((gap, i) => `<i style="margin-left:${i ? gap / 400 : 0}em"></i>`).join('')
@@ -459,11 +559,17 @@ function demonstrate(explain = false) {
       else if (game === 7) ms = compareRhythms([[1, 2], i === 17 ? [2, 1] : [1, 2]], notes[1]) * 2 - 400
       else ms = example(i, game === 2 || game === 9 ? 0 : task.base, level, notes[1])
       if (game === 0) button.classList.add(i === 0 ? 'fall' : 'rise')
-      later(ms + 120, () => {
+      function advance() {
+        if (audioInterrupted()) {
+          button.classList.remove('rise', 'fall')
+          return requestReplay('demo')
+        }
+        const remaining = audioRemaining()
+        if (remaining > 0) return later(remaining + 25, advance)
         button.classList.remove('lit', 'rise', 'fall')
-        if (audioInterrupted()) return requestReplay('demo')
         show(n + 1)
-      })
+      }
+      later(ms + 120, advance)
     }
     if (explain) speak(names[i], playExample)
     else playExample()
@@ -500,7 +606,7 @@ function play(explain = false) {
       later(game === 9 ? delay * 2 : delay * 2 - 420, invite)
     } else {
       status('Ouve…')
-      const playSound = game === 0 || (game === 1 && !singleMelody) ? comparison : example
+      const playSound = game === 0 || game === 13 || (game === 1 && !singleMelody) ? comparison : example
       later(playSound(task.answer, task.base, level), invite)
     }
   }
@@ -510,7 +616,7 @@ function play(explain = false) {
 
 function requestReplay(id = 'listen') {
   cancel()
-  stage.querySelectorAll('.lit').forEach(node => node.classList.remove('lit'))
+  stage.querySelectorAll('.lit, #pad.active').forEach(node => node.classList.remove('lit', 'active'))
   stage.querySelectorAll('button').forEach(button => { button.disabled = button.id !== id })
   element('listen').classList.remove('playing')
   const button = element(id)
@@ -674,6 +780,7 @@ function dictation(pattern) {
       later(1050, complete)
     })
     listen(written, 'checkRhythm', () => {
+      if (game === 6) record(false)
       misses++
       if (hints) cursor = difference
       if (hints) slots[difference].classList.add('selected')
@@ -727,6 +834,7 @@ function answer(i = 0) {
 function grade(correct = false, picked = 7) {
   cancel()
   stage.querySelectorAll('button').forEach(node => { node.disabled = true })
+  record(correct)
   if (correct) {
     round++
     status('Muito bem!')
@@ -761,8 +869,9 @@ function grade(correct = false, picked = 7) {
   if ([5, 9, 14, 15, 22, 23, 25, 28, 34].includes(picked)) article = 'a '
   if (picked === 30 || picked === 31) article = 'os '
   let feedback = 'Escolheste ' + article + names[picked].toLowerCase() + '. Ouve a diferença.'
-  if (game === 0) feedback = 'Ouve um som ' + names[picked].toLowerCase() + '.'
+  if (game === 0 || game === 13) feedback = 'Ouve um som ' + names[picked].toLowerCase() + '.'
   if (game === 1) feedback = picked === 2 ? 'Ouve uma melodia lenta.' : 'Ouve uma melodia rápida.'
+  if (game === 14) feedback = 'Ouve ' + names[picked].toLowerCase() + '.'
   if (game === 8) feedback = 'Ouve o caminho que escolheste.'
   function replayChoice() {
     resetTurn()
@@ -780,9 +889,7 @@ function grade(correct = false, picked = 7) {
 function complete() {
   stage.innerHTML = `
     <h2>Muito bem!</h2>
-    <div class="reward ${game < 4 ? 'animal' + game : game >= 7 ? 'adventure animal' + (game - 7) : ''}">
-      ${game < 4 || game >= 7 ? '<span class="land"></span>' : game === 5 ? picture(task.answer) : icon(game === 6 ? 'pencil' : 'phones')}
-    </div>
+    <div class="reward ${artwork[game]}"><span class="land"></span></div>
     <div class="actions">
       <button class="pill" id="mapAgain">${icon('home')} Mapa</button>
       ${game === 7 ? `<button class="pill" id="trace">${icon('pencil')} Traços</button>` : ''}
@@ -803,6 +910,155 @@ function enableHelp() {
   const wait = audioRemaining()
   button.toggleAttribute('disabled', !ready || wait > 0)
   if (ready && wait > 0) later(wait + 20, enableHelp)
+}
+
+function memory() {
+  const size = level + 2
+  const keys = order(size, size)
+  if (level && Math.random() < .5) keys[size - 1] = keys[0]
+  const labels = ['Sol grave', 'Dó central', 'Sol agudo', 'Dó agudo']
+  let cursor = 0
+  stage.innerHTML = `
+    <div class="progress">${progress()}</div>
+    <h2>${games[game]}</h2>
+    <p id="status" role="status">${instruction()}</p>
+    <div class="beats">${keys.map(() => '<i></i>').join('')}</div>
+    <div id="keys">${keys.map((_, i) =>
+      `<button aria-label="${labels[i]}" class="choice key">${icon('note')}</button>`).join('')}</div>
+    <div class="actions">
+      <button id="listen" class="pill gold">${icon('repeat')} Ouvir outra vez</button>
+      <button id="demo" class="round" aria-label="Mostrar as notas">?</button>
+    </div>`
+  const keyboard = element('keys').querySelectorAll('button')
+  const dots = stage.querySelectorAll('.beats i')
+  function listen(explain = false, show = false) {
+    resetTurn()
+    cursor = 0
+    status(instruction())
+    function begin() {
+      status('Ouve…')
+      playKeys(keys)
+      keys.forEach((key, i) => {
+        later(25 + i * 650, () => {
+          dots[i].classList.add('lit')
+          if (show || level === 0 || (hints && misses > 0) || i === 0 && level === 1) keyboard[key].classList.add('lit')
+        })
+        later(580 + i * 650, () => keyboard[key].classList.remove('lit'))
+      })
+      later(keys.length * 650, () => {
+        if (audioInterrupted()) return requestReplay()
+        dots.forEach(dot => dot.classList.remove('lit'))
+        element('listen').classList.remove('playing')
+        stage.querySelectorAll('button').forEach(button => { button.disabled = false })
+        ready = true
+        status('Agora toca as notas.')
+      })
+    }
+    if (explain) speak(instruction(), begin)
+    else begin()
+  }
+  keyboard.forEach((button, i) => {
+    button.onclick = () => {
+      if (!ready) return
+      if (audioInterrupted()) return requestReplay()
+      playKeys([i])
+      button.classList.add('lit')
+      later(320, () => button.classList.remove('lit'))
+      const correct = keys[cursor] === i
+      if (correct) dots[cursor++].classList.add('lit')
+      if (correct && cursor < keys.length) return
+      ready = false
+      stage.querySelectorAll('button').forEach(node => { node.disabled = true })
+      later(620, () => {
+        if (audioInterrupted()) return requestReplay()
+        if (correct) return grade(true)
+        record(false)
+        misses++
+        status('Ouve outra vez…')
+        later(450, listen)
+      })
+    }
+  })
+  element('listen').onclick = () => listen()
+  element('demo').onclick = () => listen(true, true)
+  listen(round === 0)
+}
+
+function followPulse() {
+  const gap = [[850, 800], [750, 650], [600, 520]][level][sequence[round]]
+  stage.innerHTML = `
+    <div class="progress">${progress()}</div>
+    <h2>${games[game]}</h2>
+    <p id="status" role="status">${instruction()}</p>
+    <div class="choices count0">
+      <button id="pad" aria-label="Tambor">${picture(7)}</button>
+      <div class="beats" id="lights"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="actions">
+      <button id="listen" class="pill gold">${icon('repeat')} Ouvir outra vez</button>
+      <button id="demo" class="round" aria-label="Ouvir a instrução">?</button>
+    </div>`
+  const pad = element('pad')
+  const lights = stage.querySelectorAll('#lights i')
+  let start = 0
+  function listen(explain = false) {
+    resetTurn()
+    pad.classList.remove('active')
+    status(instruction())
+    function begin() {
+      status('Ouve a pulsação…')
+      start = playPulse(gap) + 4 * gap
+      for (let i = 0; i < 12; i++) {
+        const light = lights[i % 4]
+        later(100 + i * gap, () => {
+          if (audioInterrupted()) return requestReplay()
+          if (i < 4 || hints || level === 0) light.classList.add('lit')
+        })
+        later(330 + i * gap, () => light.classList.remove('lit'))
+      }
+      later(100 + 3.55 * gap, () => {
+        if (audioInterrupted()) return requestReplay()
+        ready = true
+        pad.removeAttribute('disabled')
+        pad.classList.add('active')
+        status('Acompanha a música!')
+      })
+      later(100 + 12 * gap, () => {
+        if (audioInterrupted()) return requestReplay()
+        pad.classList.remove('active')
+        if (inTime(taps, gap, level)) return grade(true)
+        if (taps.length) {
+          record(false)
+          misses++
+        }
+        ready = false
+        pad.toggleAttribute('disabled', true)
+        element('listen').classList.remove('playing')
+        element('listen').classList.add('hint')
+        element('listen').removeAttribute('disabled')
+        element('demo').removeAttribute('disabled')
+        status('Toca em Ouvir outra vez e segue a pulsação.')
+      })
+    }
+    if (explain) speak(instruction(), begin)
+    else begin()
+  }
+  function strike() {
+    if (!ready) return
+    const time = audioTime() - start
+    if (time - taps[taps.length - 1] < 110) return
+    taps.push(time)
+    drum(taps.length)
+    pad.classList.add('lit')
+    later(140, () => pad.classList.remove('lit'))
+  }
+  pad.onpointerdown = event => {
+    if (event.isPrimary && event.button === 0) strike()
+  }
+  pad.onclick = event => { if (!event.detail) strike() }
+  element('listen').onclick = () => listen()
+  element('demo').onclick = () => listen(true)
+  listen(round === 0)
 }
 
 function conduct() {
@@ -893,6 +1149,7 @@ function band() {
   let playing = false
   const tempos = ['Lento', 'Moderado', 'Rápido']
   let speed = 1
+  let tune = 0
   stage.innerHTML = `
     <h2>A minha banda</h2>
     <p id="status" role="status">${prompt}</p>
@@ -902,6 +1159,7 @@ function band() {
       </button>`).join('')}
     </div>
     <div class="actions">
+      <button id="tune" class="pill">Melodia 1</button>
       <button id="tempo" class="pill">${tempos[speed]}</button>
       <button id="go" class="pill gold">${icon('play')} Tocar</button>
       <button class="round" id="demo" aria-label="Ouvir a instrução">?</button>
@@ -931,7 +1189,7 @@ function band() {
           stage.classList.remove('music')
           return
         }
-        const next = playStep(tracks, [72, 100, 140][speed], beat, start)
+        const next = playStep(tracks, [72, 100, 140][speed], beat, start, tune)
         start = next.time
         beat++
         later(next.wait, step)
@@ -953,6 +1211,14 @@ function band() {
       }
     })
   })
+  element('tune').onclick = () => {
+    tune = (tune + 1) % 3
+    element('tune').textContent = 'Melodia ' + (tune + 1)
+    if (playing) {
+      playing = false
+      perform()
+    }
+  }
   element('tempo').onclick = () => {
     speed = (speed + 1) % tempos.length
     element('tempo').textContent = tempos[speed]

@@ -28,7 +28,7 @@ async function play(engine) {
         await page.waitForTimeout(20)
       }
       await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-      assert.ok(await page.isVisible('#extras'))
+      assert.ok(await page.isVisible('#ear'))
       const island = await page.locator('.island').nth(2).boundingBox()
       for (const offset of [0, 60, 120, 180]) {
         await session.send('Input.dispatchTouchEvent', {
@@ -37,9 +37,9 @@ async function play(engine) {
         })
       }
       await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-      await page.waitForSelector('#more.previous', { timeout: 2000 })
+      await page.waitForSelector('#previous:enabled', { timeout: 2000 })
       assert.ok(await page.isHidden('#game'))
-      await page.tap('#more')
+      await page.tap('#previous')
       await session.detach()
     } else {
       assert.equal(await page.evaluate(() => document.dispatchEvent(new Event('gesturestart', { cancelable: true }))), false)
@@ -64,13 +64,19 @@ async function play(engine) {
     await swipe(-24, 0)
     await swipe(-120, 0, 2)
     await swipe(-120, 0, 1, true)
-    assert.ok(await page.isVisible('#extras'))
+    assert.ok(await page.isVisible('#ear'))
     assert.equal(await swipe(-120, 15), false)
-    assert.ok(await page.isHidden('#extras'))
+    assert.ok(await page.isHidden('#ear'))
+    assert.equal(await page.locator('.island').count(), 6)
     await swipe(-120, 0)
-    assert.ok(await page.isHidden('#extras'))
+    assert.equal(await page.locator('.island').count(), 4)
+    assert.ok(await page.isDisabled('#more'))
+    await swipe(-120, 0)
+    assert.ok(await page.isVisible('#memory'))
     assert.equal(await swipe(120, 10), false)
-    assert.ok(await page.isVisible('#extras'))
+    assert.ok(await page.isVisible('#concert'))
+    assert.equal(await swipe(120, 10), false)
+    assert.ok(await page.isVisible('#ear'))
     assert.ok(await page.isHidden('#game'))
     await page.tap('#sound')
     await page.tap('#settings')
@@ -90,10 +96,12 @@ async function play(engine) {
     const expected = [[1, 0, 0], [3, 2, 2], [7, 5, 4], [], [17, 16, 16], [5, 6, 12]]
     for (const [game, answers] of expected.entries()) {
       await page.evaluate(() => { window.notes = [] })
+      if (game === 3) await page.tap('#more')
       if (game === 4) {
         await page.tap('#ear')
         await page.tap('#mixed')
       } else if (game === 5) await page.tap('#animals')
+      else if (game === 3) await page.tap('#rhythm')
       else await islands.nth(game).tap()
       if (game === 1) await page.tap('#compare')
       if (game === 0 || game === 1) {
@@ -146,6 +154,7 @@ async function play(engine) {
         await page.tap('#mapAgain')
       }
       assert.ok(await page.isVisible('#map'))
+      if (game === 3) await page.tap('#previous')
       console.log(engine.name(), 'OK', game + 1)
     }
     await islands.nth(1).tap()
@@ -174,6 +183,7 @@ async function play(engine) {
     await page.waitForSelector('#answer3:enabled')
     assert.equal(await page.textContent('#status'), 'A melodia é lenta ou rápida?')
     await page.tap('#back')
+    await page.tap('#more')
     await page.tap('#write')
     await page.waitForSelector('#long:enabled')
     assert.equal(await page.locator('.slot').count(), 3)
@@ -224,6 +234,10 @@ async function play(engine) {
     const band = await page.evaluate(() => window.notes)
     assert.ok(band.length > 6 && band.every(note => note.rate === 1))
     await page.tap('#go')
+    for (const n of [2, 3, 1]) {
+      await page.tap('#tune')
+      assert.equal(await page.textContent('#tune'), 'Melodia ' + n)
+    }
     await page.tap('#back')
     await page.evaluate(async () => {
       const key = (await caches.keys()).find(name => name.startsWith('ilha-dos-sons-'))
@@ -249,10 +263,12 @@ async function play(engine) {
     await page.tap('#clearCache')
     assert.match(await page.textContent('#cacheStatus'), /internet/)
     await page.tap('dialog button.gold')
+    await page.tap('#more')
     await page.tap('#write')
     await page.waitForSelector('#long:enabled')
     await page.tap('#listen')
     await page.tap('#back')
+    await page.tap('#previous')
     await islands.nth(2).tap()
     await page.waitForSelector('#answer6:enabled')
     await page.tap('#back')
@@ -277,16 +293,21 @@ async function play(engine) {
     await page.waitForSelector('#answer26:enabled')
     assert.equal(await page.textContent('#game h2'), 'Curto ou longo?')
     await page.tap('#back')
-    assert.equal(await page.getAttribute('#more', 'aria-label'), 'Ir para o segundo mapa')
+    assert.ok(await page.isDisabled('#previous'))
     await page.tap('#more')
-    assert.equal(await page.getAttribute('#more', 'aria-label'), 'Voltar ao primeiro mapa')
-    assert.ok(await page.isHidden('#concert'))
+    assert.ok(await page.isEnabled('#previous'))
+    assert.ok(await page.isVisible('#concert'))
     for (const [i, answers] of [[17, 16, 16], [19, 20, 18], [5, 6, 4]].entries()) {
-      await islands.nth(i).tap()
+      if (i === 2) await page.tap('#previous')
+      await page.tap(['#train', '#path', '#missing'][i])
       for (const answer of answers) await page.tap('#answer' + answer + ':enabled')
       if (i === 0) {
         await page.tap('#trace')
-        for (const stroke of ['short', 'short', 'long']) await page.tap('#' + stroke + ':enabled')
+        for (const stroke of ['long', 'short', 'long']) await page.tap('#' + stroke + ':enabled')
+        await page.tap('#checkRhythm:enabled')
+        await page.waitForSelector('#short:enabled')
+        assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.7.1')), '111')
+        await page.tap('#short')
         await page.tap('#checkRhythm:enabled')
       }
       if (i === 1) {
@@ -301,10 +322,11 @@ async function play(engine) {
         await page.tap('#back')
       } else await page.tap('#mapAgain')
       assert.ok(await page.isVisible('#map'))
-      assert.equal(await islands.first().textContent(), 'Comboio dos ritmos')
+      assert.ok(await page.isVisible(i === 2 ? '#missing' : '#train'))
       console.log(engine.name(), 'OK', 8 + i)
     }
-    await islands.nth(3).tap()
+    await page.tap('#more')
+    await page.tap('#maestro')
     assert.ok(await page.isDisabled('#perform'))
     for (const i of [1, 2, 3]) await page.tap('#musicians button:nth-child(' + i + ')')
     await page.tap('#perform')
@@ -318,10 +340,10 @@ async function play(engine) {
     await page.tap('#mapAgain')
     assert.equal(await page.locator('#score, .star, .earned').count(), 0)
     assert.ok(await page.evaluate(() => !Object.keys(localStorage).some(key => key.startsWith('ilha.star'))))
-    await page.tap('#more')
     await page.waitForSelector('#write:visible')
     assert.ok(await page.isVisible('#concert'))
-    assert.equal(await page.getAttribute('#more', 'aria-label'), 'Ir para o segundo mapa')
+    await page.tap('#previous')
+    assert.ok(await page.isDisabled('#previous'))
     assert.deepEqual(errors, [])
     console.log(engine.name(), 'OK banda, fim das rondas e modo offline')
   } finally {

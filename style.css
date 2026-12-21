@@ -102,9 +102,9 @@ header > * { pointer-events: auto }
   text-align: center;
 }
 #map { position: relative; overflow: hidden }
-.heading { position: absolute; top: 4.5%; z-index: 1; pointer-events: none }
+.heading { position: absolute; top: 2%; z-index: 1; pointer-events: none }
 h1 {
-  font-size: min(8.7vw, 13.8vh);
+  font-size: min(7.7vw, 10vh);
   line-height: 1.12;
   letter-spacing: -.025em;
   color: white;
@@ -128,22 +128,30 @@ h1 svg {
 .right-note { color: #9c58f8; right: -1.65em; transform: rotate(19deg) }
 #islands {
   position: absolute;
-  top: 29%;
-  height: 57%;
-  width: min(97%, 177vh);
-  display: flex;
-  align-items: center;
+  inset: 25% 0 max(2%, env(safe-area-inset-bottom));
+  width: min(96%, 151vh);
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  place-items: center;
 }
-.path { position: absolute; width: 100%; height: 100%; inset: 0; fill: none; stroke: #fffc; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 6 13 }
+#islands.four { grid-template-columns: repeat(2, 1fr); width: min(82%, 100vh) }
 .island {
-  position: relative;
-  width: 25%;
+  width: min(29vw, 42vh);
   flex-direction: column;
   gap: 0;
-  top: 10%;
-  font-size: min(1.93vw, 3.4vh);
+  font-size: min(2.42vw, 3.05vh);
 }
-.island:nth-of-type(even) { top: -15% }
+.island .land { width: min(29vw, 40vh); pointer-events: none }
+.island:nth-child(3n+2) { translate: 0 -3vh }
+.four .island { translate: none }
+.island:nth-child(1) .tag { --light: #aa7af9; --dark: #7541d8; --shade: #502798 }
+.island:nth-child(2) .tag { --light: #54ce54; --dark: #169343; --shade: #137047 }
+.island:nth-child(3) .tag { --light: #ffab3d; --dark: #e85c10; --shade: #b4420a }
+.island:nth-child(4) .tag { --light: #2ec3eb; --dark: #1576c5; --shade: #125094 }
+.island:nth-child(5) .tag { --light: #ff7184; --dark: #e62b65; --shade: #b31b4e }
+.island:nth-child(6) .tag { --light: #26cdb4; --dark: #008680; --shade: #006262 }
 .land {
   width: 108%;
   aspect-ratio: 1.5;
@@ -156,7 +164,8 @@ h1 svg {
 }
 .tag {
   z-index: 1;
-  padding: .39em .9em .46em;
+  white-space: nowrap;
+  padding: .3em .72em .36em;
   border-radius: 2em;
   font-weight: 650;
   margin-top: -.25em;
@@ -166,46 +175,47 @@ h1 svg {
   text-shadow: 0 2px 2px #14205659;
   box-shadow: inset 0 3px #ffffff40, 0 .18em var(--shade), 0 .4em .5em #08457955;
 }
-.animal0 { --u: 0%; --v: 0%; --light: #aa7af9; --dark: #7541d8; --shade: #502798 }
-.animal1 { --u: 100%; --v: 0%; --light: #54ce54; --dark: #169343; --shade: #137047 }
-.animal2 { --u: 0%; --v: 100%; --light: #ffab3d; --dark: #e85c10; --shade: #b4420a }
-.animal3 { --u: 100%; --v: 100%; --light: #ff7184; --dark: #e62b65; --shade: #b31b4e }
-.foot {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: absolute;
-  bottom: max(6%, env(safe-area-inset-bottom));
-  white-space: nowrap;
-  font-size: min(2.03vw, 3.35vh);
-  gap: 1.15vw;
+.animal0 { --u: 0%; --v: 0% }
+.animal1 { --u: 100%; --v: 0% }
+.animal2 { --u: 0%; --v: 100% }
+.animal3 { --u: 100%; --v: 100% }
+.adventure .land { background-image: url(assets/aventuras.webp) }
+.escuta .land { background-image: url(assets/escuta.webp) }
+.ritmos .land { background-image: url(assets/ritmos.webp) }
+nav, #dots { display: flex; align-items: center; justify-content: center; gap: .6em }
+nav { pointer-events: auto; margin: 1.2vh auto 0; width: fit-content }
+nav button:disabled { visibility: hidden }
+#previous svg { transform: rotate(180deg) }
+#dots { padding: .55em .75em; border-radius: 2em; background: #ffffffeb; box-shadow: 0 3px #147cb33d }
+#dots i { width: .72em; height: .72em; border-radius: 50%; border: .14em solid var(--ink) }
+#dots .here { background: var(--ink) }
+@media (max-aspect-ratio: 1/1) {
+  #islands { width: 96%; top: 21%; grid-template-columns: repeat(2,1fr); grid-template-rows: repeat(3,1fr) }
+  #islands.four { width: 96%; grid-template-rows: repeat(2,1fr) }
+  .island, .island:nth-child(3n+2) { width: min(45vw, 32vh); font-size: min(4vw, 2.4vh); translate: none }
+  .island .land { width: min(45vw, 29vh) }
+  .four .land { width: min(45vw, 38vh) }
+  .heading { top: 5% }
+  h1 { font-size: 8vw }
 }
-.foot .pill { position: relative; font-size: .92em; padding-inline: .75em; min-height: max(46px, 2.65em) }
-#write svg { font-size: 1.3em }
-#animals .picture { width: 1.65em }
-#animals { padding-left: .5em }
-#game .reward > .picture { width: 75%; margin: auto }
-#concert svg { transform: rotate(-10deg) }
-@media (max-aspect-ratio: 11/10) {
-  #islands { top: 22%; height: 59%; width: 95%; flex-wrap: wrap; justify-content: space-around }
-  .island, .island:nth-of-type(even) { top: 0; width: min(44vw, 32vh); margin: 0 1%; font-size: min(3.35vw, 2.65vh) }
-  .path { display: none }
-  h1 { font-size: min(10vw, 8.6vh) }
-  .heading { top: 7% }
-  .foot { bottom: 3% }
+@media (max-width: 720px) and (orientation: portrait) {
+  .heading { top: max(8%, 62px); display: flex; align-items: center; gap: 5vw }
+  h1 { font-size: 8vw }
+  h1 svg { display: none }
+  nav { margin: 0; gap: .22em }
+  #dots { padding: .5em; gap: .28em }
+  #dots i { width: .55em; height: .55em }
+  #islands { top: max(19%, 114px) }
 }
-@media (max-width: 650px) and (orientation: portrait) {
-  .heading { top: max(9%, 72px) }
-  h1 { font-size: 11.6vw }
-  #islands { top: 26%; height: 52% }
-  .island, .island:nth-of-type(even) { width: 47%; font-size: 3.7vw }
-  #animals { order: -1 }
-}
-@media (max-height: 520px) and (orientation: landscape) {
-  #islands { top: 26% }
+@media (max-height: 580px) and (orientation: landscape) {
   :root { --size: 44px; --edge: 9px }
-  .heading { top: 3% }
-  .foot { bottom: 3% }
+  .heading { display: flex; align-items: center; left: 10%; gap: 8vw; top: 3% }
+  nav { margin: 0 }
+  h1 { font-size: 9vh }
+  #islands { top: 18%; width: min(95%, 167vh) }
+  .island { width: 47vh; font-size: 3.8vh }
+  .island .land { width: 43vh }
+  .island:nth-child(3n+2) { translate: none }
   .tools { gap: 6px }
 }
 dialog {
@@ -373,35 +383,19 @@ dialog button { margin-top: .65rem }
 #pens .choice:not(.lit):active { background: #ffe788 }
 #controls button:disabled { filter: saturate(.35); opacity: .76 }
 @media (max-aspect-ratio: 11/10) {
-  .foot { display: grid; grid-template-columns: 1fr 1fr; gap: 1.35vh 2vw; font-size: min(3.1vw, 2.4vh); bottom: 3% }
   #pens .choice { width: 39vw }
   #controls { gap: 1.5vw }
   #controls .pill { font-size: 3.2vw; padding-inline: .68em }
 }
 @media (max-width: 650px) and (orientation: portrait) {
-  .foot { width: 96%; font-size: 3.7vw }
-  .foot .pill { padding-inline: .42em }
   #controls .pill { min-height: 48px; font-size: 3.65vw }
 }
 @media (max-height: 510px) and (orientation: landscape) {
   #pens .choice { width: min(37vw, 44vmin); padding: .35em; gap: .45em }
   #paper { margin-block: .4vmin }
-  .foot .pill { min-height: 44px }
   #controls button { min-height: 44px }
 }
 
-#more {
-  pointer-events: auto;
-  margin-top: 1.6vh;
-  font-size: clamp(16px,2.7vmin,30px);
-  padding: .28em .9em;
-  min-height: max(44px, 5.9vmin);
-  color: #14517e;
-}
-#more svg { width: 4.6em; height: 1.6em }
-#more.previous svg { transform: scaleX(-1) }
-.adventure .land { background-image: url(assets/aventuras.webp) }
-.adventure .tag { font-size: .91em; white-space: nowrap; padding-inline: .62em }
 .contour { width: 100%; height: auto }
 #scoreLine { display: flex; gap: 1.6vmin }
 #scoreLine .slot { justify-content: center; width: min(20vw,16vmin); height: min(20vw,16vmin); background-color: var(--cream); font-size: 4vmin }
@@ -414,10 +408,8 @@ dialog button { margin-top: .65rem }
 @media (max-aspect-ratio:11/10) {
   #musicians .choice { width: min(37vw,22vh) }
   #musicians .picture { width: 54% }
-  #more { margin-top: 1vh }
 }
 @media (max-height:520px) and (orientation:landscape) {
-  #more { margin-top: .5vh; font-size: 14px; padding-block: 0 }
   #musicians .choice { width: 31vh; padding: .2em; gap: .1em; font-size: 13px }
   #musicians .picture { width: 50% }
   #scoreLine .slot { height: 14vh; width: 16vh }
@@ -430,3 +422,27 @@ dialog button { margin-top: .65rem }
   #game h2 { max-width: 93vw }
 }
 #finish:disabled, #perform:disabled { filter: grayscale(.85); opacity: .7 }
+#history p { font-size: .88rem; line-height: 1.35; margin: .4em auto }
+#results { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: .45em; text-align: left }
+#results section { font-size: .89rem; padding: .6em .8em; background: #e2f6ff; border-radius: .8em; line-height: 1.45 }
+#results small { font-size: .88em; color: var(--ocean) }
+#erase { font-size: .94rem; margin-bottom: .6rem }
+.volume, .singers { display: flex; align-items: center; justify-content: center; height: 19vmin; color: #8056dd }
+.volume svg { width: 18vmin; height: 18vmin }
+.volume.soft svg { width: 9vmin; height: 9vmin }
+.singers i { width: 6vmin; height: 6vmin; background: currentColor; border-radius: 50%; margin: -5vmin .3vmin 0; position: relative }
+.singers i::after { content: ''; position: absolute; inset: 110% -6% -92%; background: currentColor; border-radius: 100% 100% 20% 20% }
+.singers i + i { color: #1687bc }
+.singers i:last-child:not(:first-child) { color: #e85c10 }
+#keys { display: flex; align-items: flex-end; gap: 2vw; margin-block: 2vmin }
+#keys .key { width: min(20vw,20vh); height: 22vmin; color: white; font-size: 7vmin; padding: 0; background: #8054d6; box-shadow: 0 1vmin #4c3292 }
+#keys .key:nth-child(2) { background: #168bc2; height: 26vmin; box-shadow: 0 1vmin #17628c }
+#keys .key:nth-child(3) { background: #079765; height: 30vmin; box-shadow: 0 1vmin #046d49 }
+#keys .key:nth-child(4) { background: #e75667; height: 34vmin; box-shadow: 0 1vmin #ba2954 }
+#keys .key.lit { background: var(--sun); color: var(--ink); transform: translateY(1vmin); box-shadow: 0 0 3vmin white }
+#pad.active { border-radius: 50%; background: #73f5ab; box-shadow: 0 0 0 1vmin #00884e, 0 0 0 1.6vmin white }
+#pad.active + #lights { background: #00884e }
+@media (max-width: 720px) {
+  .actions:has(#tune) { max-width: 96vw; flex-wrap: wrap }
+  .actions:has(#tune) .pill { font-size: 3.8vw; padding-inline: .62em }
+}
