@@ -12,11 +12,15 @@ async function check(engine) {
       Math.random = () => 0
       Object.defineProperty(AbortSignal, 'timeout', { value: undefined })
       window.words = []
+      window.overlaps = []
+      window.soundEnd = 0
       Object.defineProperty(window, 'speechSynthesis', { value: {
         cancel() {},
         getVoices() { return [] },
         async speak(utterance) {
           window.words.push(utterance.text)
+          if (window.audio && window.audio.currentTime < window.soundEnd) window.overlaps.push(utterance.text)
+          if (window.hold) return
           if (window.audio && utterance.text.startsWith('Ouve as notas.')) {
             await window.audio.suspend()
             await new Promise(resolve => setTimeout(resolve, 150))
@@ -40,22 +44,24 @@ async function check(engine) {
       const stop = AudioBufferSourceNode.prototype.stop
       AudioBufferSourceNode.prototype.stop = function (time) {
         window.lengths.push(time - this.when)
+        window.soundEnd = Math.max(window.soundEnd, Math.min(time, this.when + this.buffer.duration))
         return stop.call(this, time)
       }
       window.disconnected = []
       const disconnect = GainNode.prototype.disconnect
       GainNode.prototype.disconnect = function () {
+        window.soundEnd = 0
         window.disconnected.push(this.context.currentTime)
         return disconnect.call(this)
       }
     })
-    async function repeatInstruction() {
+    async function toggleVoice() {
       const count = await page.evaluate(() => window.words.length)
       await page.tap('#sound')
       await page.tap('#sound')
-      assert.equal(await page.evaluate(() => window.words.length), count + 1)
-      assert.equal(await page.evaluate(() => window.words.at(-1)), await page.textContent('#status'))
+      assert.equal(await page.evaluate(() => window.words.length), count)
     }
+    const words = () => page.evaluate(() => window.words)
     async function interruptAndReplay(control, playing) {
       await page.tap(control + ':enabled')
       await page.waitForSelector(playing)
@@ -67,7 +73,7 @@ async function check(engine) {
       await page.waitForSelector(control + '.hint:enabled')
       assert.match(await page.textContent('#status'), /O som parou/)
       assert.equal(await page.locator('#game button:enabled').count(), 1)
-      await repeatInstruction()
+      await toggleVoice()
       await page.tap(control)
     }
     await page.goto(process.argv[2] || 'http://127.0.0.1:8189/')
@@ -81,36 +87,54 @@ async function check(engine) {
       }
     })
     await page.route('**/piano-C6.mp3', route => route.abort())
+    await page.evaluate(() => { window.hold = true })
     await page.tap('.animal1')
-    await page.waitForSelector('#answer2:enabled')
+    await page.waitForFunction(() => window.words.length === 1)
+    await page.tap('#sound')
+    await page.waitForSelector('#answer2:enabled', { timeout: 4200 })
+    await page.evaluate(() => { window.hold = false })
+    await page.tap('#sound')
+    assert.equal((await words()).length, 1)
     assert.equal(await page.evaluate(() => window.sessionAtStart), 'playback')
     await page.tap('#back')
     await page.unroute('**/piano-C6.mp3')
     for (const selector of ['.animal0', '.animal2', '#ear', '#animals', '#concert']) {
       await page.tap(selector)
       await page.waitForSelector('#game .choices, #game .players', {timeout: 4500})
-      if (selector === '#ear') {
-        await page.tap('#sound')
-        await page.tap('#sound')
-        assert.match(await page.evaluate(() => window.words.at(-1)), /Iguais ou diferentes.*curto ou longo/)
-      }
+      if (selector === '#ear') await toggleVoice()
       if (selector === '#concert') {
-        await repeatInstruction()
+        const intro = await words()
+        assert.equal(intro.at(-1), await page.textContent('#status'))
         assert.equal(await page.textContent('#tempo'), 'Moderado')
         for (const tempo of ['Rápido', 'Lento', 'Moderado']) {
           await page.tap('#tempo')
           assert.equal(await page.textContent('#tempo'), tempo)
-          assert.equal(await page.evaluate(() => window.words.at(-1)), tempo)
+          assert.deepEqual(await words(), intro)
         }
         await page.tap('#go')
-        await page.tap('#sound')
-        await page.tap('#sound')
-        assert.equal(await page.evaluate(() => window.words.at(-1)), 'Moderado')
+        assert.ok(await page.isDisabled('#demo'))
+        await toggleVoice()
         await page.tap('#go')
-        await repeatInstruction()
+        assert.deepEqual(await words(), intro)
+        await page.tap('#demo')
+        assert.deepEqual(await words(), [...intro, intro.at(-1)])
+        await page.tap('#tempo')
+        await page.tap('#go')
+        await page.evaluate(async () => {
+          await window.audio.suspend()
+          await new Promise(resolve => setTimeout(resolve, 150))
+          await window.audio.resume()
+        })
+        await page.waitForSelector('#demo:enabled', { timeout: 2000 })
+        assert.match(await page.textContent('#status'), /O som parou/)
+        assert.match(await page.textContent('#go'), /Tocar/)
+        await page.tap('#go')
+        await page.waitForSelector('#demo:enabled')
+        assert.ok(await page.evaluate(() => window.soundEnd <= window.audio.currentTime))
+        await page.tap('#demo')
         for (const player of await page.locator('.players button').all()) await player.tap()
         assert.ok(await page.isDisabled('#go'))
-        await repeatInstruction()
+        await toggleVoice()
         assert.equal(await page.textContent('#status'), 'Escolhe pelo menos um músico.')
       }
       await page.tap('#back')
@@ -146,9 +170,18 @@ async function check(engine) {
     await page.tap('#mixed')
     await page.waitForSelector('#listen:enabled')
     assert.ok(await page.isEnabled('#answer16'))
+    const mixed = await words()
+    assert.equal(mixed.at(-1), 'Ouve as notas. São iguais ou diferentes?')
+    await page.tap('#listen')
+    await page.tap('#answer16:enabled')
+    await page.tap('#answer17:enabled')
+    await page.waitForSelector('#answer16:enabled')
+    assert.equal(await page.locator('.progress .won').count(), 1)
+    assert.deepEqual(await words(), mixed)
     await page.tap('#back')
     await page.tap('.animal3')
     await page.waitForSelector('.beats .lit')
+    const drum = await words()
     await page.evaluate(async () => {
       window.disconnected = []
       await window.audio.suspend()
@@ -156,12 +189,17 @@ async function check(engine) {
     await page.waitForSelector('#listen:enabled')
     assert.ok(await page.isDisabled('#pad'))
     assert.match(await page.textContent('#status'), /O som parou/)
-    await repeatInstruction()
+    await toggleVoice()
     assert.ok(await page.evaluate(() => window.disconnected.length > 0))
     await page.tap('#listen')
     await page.waitForSelector('#pad:enabled')
     assert.equal(await page.evaluate(() => window.audio.state), 'running')
-    await repeatInstruction()
+    await toggleVoice()
+    assert.deepEqual(await words(), drum)
+    await page.tap('#demo')
+    await page.waitForSelector('#pad:enabled')
+    const help = [...drum, drum.at(-1)]
+    assert.deepEqual(await words(), help)
     for (let attempt = 0; attempt < 2; attempt++) {
       await page.evaluate(() => {
         for (const time of [0, 170, 340]) {
@@ -173,8 +211,9 @@ async function check(engine) {
       await page.waitForSelector('#pad:disabled')
       await page.waitForSelector('#pad:enabled')
     }
-    assert.ok(await page.evaluate(() => window.words.includes('Segue os pontos. Mantém o mesmo tempo entre as batidas.')))
+    assert.deepEqual(await words(), help)
     await page.tap('#pad:enabled')
+    assert.ok(await page.isDisabled('#demo'))
     assert.equal(await page.locator('.beats .lit').count(), 1)
     await page.waitForSelector('#pad:disabled', {timeout: 3000})
     await page.waitForSelector('#pad:enabled')
@@ -185,6 +224,9 @@ async function check(engine) {
     assert.equal(await page.evaluate(() => window.words.includes('Um som longo')), false)
     await interruptAndReplay('#demo', '#short.lit')
     await page.waitForSelector('#short:enabled')
+    const dictation = await words()
+    assert.ok(dictation.includes('Um som longo'))
+    assert.ok(dictation.includes('Pausa. Uma pulsação em silêncio.'))
     assert.equal(await page.textContent('#long'), 'Um longo')
     assert.equal(await page.getAttribute('.slot', 'aria-label'), 'Pulsação 1. Vazia')
     await page.tap('#silence')
@@ -210,7 +252,7 @@ async function check(engine) {
     await interruptAndReplay('#mine', '.slot.lit')
     await page.waitForSelector('#checkRhythm:enabled')
     assert.equal(await page.getAttribute('.slot', 'aria-label'), 'Pulsação 1. Dois sons curtos')
-    await repeatInstruction()
+    await toggleVoice()
     await interruptAndReplay('#checkRhythm', '.slot.lit')
     await page.waitForSelector('#checkRhythm:enabled')
     assert.ok(!await page.evaluate(() => window.words.includes('Na caixa marcada, ouve um som longo.')))
@@ -218,13 +260,7 @@ async function check(engine) {
     await page.waitForFunction(() => document.getElementById('status').textContent === 'Ouve o ritmo…')
     assert.ok(await page.locator('.slot').first().evaluate(slot => slot.classList.contains('selected')))
     await page.waitForSelector('#checkRhythm:enabled')
-    const words = await page.evaluate(() => window.words)
-    assert.ok(words.includes('Agora é a tua vez!'))
-    assert.ok(words.includes('Ouve o teu ritmo e confirma.'))
-    assert.ok(words.includes('Agora ouve o ritmo do jogo.'))
-    assert.ok(words.includes('Um som longo'))
-    assert.ok(words.includes('Pausa. Uma pulsação em silêncio.'))
-    assert.ok(words.includes('Na caixa marcada, ouve um som longo.'))
+    assert.deepEqual(await words(), dictation)
     await page.tap('#back')
     await page.tap('#settings')
     await page.tap('#adjust summary')
@@ -234,6 +270,13 @@ async function check(engine) {
     for (const selector of ['.animal0', '.animal1', '.animal2', '.animal3']) {
       await page.tap(selector)
       await page.waitForSelector('#game .choices', {timeout: 4500})
+      if (selector === '.animal0') {
+        const train = await words()
+        for (const answer of [17, 16, 16]) await page.tap('#answer' + answer + ':enabled')
+        await page.tap('#trace')
+        await page.waitForSelector('#short:enabled')
+        assert.deepEqual(await words(), train)
+      }
       if (selector === '.animal1') {
         await page.waitForSelector('#answer21:enabled')
         await page.tap('#demo')
@@ -241,33 +284,46 @@ async function check(engine) {
         const paths = ['Sobe', 'Desce', 'Sobe e desce', 'Desce e sobe']
         assert.deepEqual((await page.locator('.choice').allTextContents()).map(text => text.trim()), paths)
         assert.deepEqual(await page.evaluate(() => window.words.slice(-5, -1)), paths)
+        const melody = await words()
         await page.tap('#answer18')
         await page.evaluate(() => window.audio.suspend())
         await page.tap('#listen.hint:enabled')
         await page.waitForSelector('#answer18:enabled')
-        assert.deepEqual(await page.evaluate(() => window.words.slice(-2)), ['Ouve o caminho que escolheste.', 'Qual é o caminho das notas?'])
+        assert.deepEqual(await words(), melody)
         await page.evaluate(() => { window.tones = [] })
         await page.tap('#listen')
         await page.waitForSelector('#answer18:enabled')
         assert.equal(await page.evaluate(() => window.tones.length), 3)
       }
       if (selector === '.animal3') {
-        await repeatInstruction()
-        for (const i of [1, 2, 3]) await page.tap('#musicians button:nth-child(' + i + ')')
+        await toggleVoice()
+        const maestro = await words()
+        for (const i of [1, 2]) await page.tap('#musicians button:nth-child(' + i + ')')
+        await page.evaluate(() => window.audio.suspend())
+        await page.tap('#musicians button:nth-child(3)')
+        assert.ok(await page.isDisabled('#demo'))
+        await page.waitForSelector('#demo:enabled')
+        assert.ok(await page.evaluate(() => window.soundEnd <= window.audio.currentTime))
         assert.equal(await page.locator('#scoreLine .selected').count(), 0)
         await page.tap('#perform')
         await page.waitForSelector('#scoreLine button:last-child.lit')
         await page.evaluate(() => window.audio.suspend())
         await page.waitForSelector('#perform:enabled')
         assert.ok(await page.isDisabled('#finish'))
-        assert.match(await page.evaluate(() => window.words.at(-1)), /Toca em Ouvir/)
+        assert.match(await page.textContent('#status'), /Toca em Ouvir/)
         await page.tap('#perform')
         await page.waitForSelector('#finish:enabled')
-        assert.equal(await page.evaluate(() => window.words.at(-1)), await page.textContent('#status'))
-        await repeatInstruction()
+        assert.deepEqual(await words(), maestro)
+        await page.tap('#demo:enabled')
+        const afterHelp = [...maestro, await page.textContent('#status')]
+        assert.deepEqual(await words(), afterHelp)
+        await page.tap('#finish')
+        await page.waitForSelector('#again')
+        assert.deepEqual(await words(), afterHelp)
       }
       await page.tap('#back')
     }
+    assert.deepEqual(await page.evaluate(() => window.overlaps), [])
     await page.evaluate(() => {
       localStorage.removeItem('ilha.level')
       localStorage.removeItem('ilha.level11')
@@ -325,6 +381,7 @@ async function check(engine) {
     await page.waitForSelector('#answer26:enabled')
     const medium = await page.evaluate(() => Math.max(...window.lengths) / Math.min(...window.lengths))
     assert.ok(Math.abs(medium - 1.65) < .001)
+    assert.deepEqual(await page.evaluate(() => window.overlaps), [])
     assert.deepEqual(errors, [])
     console.log(engine.name(), 'OK sem recompensa, tambor e toques rápidos')
   } finally {

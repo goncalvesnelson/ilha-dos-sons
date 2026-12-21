@@ -81,6 +81,8 @@ Para procurar uma versão nova, toca na seta circular junto ao altifalante no ma
 
 Se ainda vires imagens antigas, escolhe **Definições → Limpar cache**. O jogo substitui os ficheiros locais e elimina os que já não usa. Depois, toca em **Guardar** para recarregar o jogo. Se a transferência falhar, conservas a cópia anterior.
 
+A voz dá a primeira instrução de cada ronda. Toca em **?** para ouvir a ajuda. As repetições e as pistas automáticas usam os sons do jogo sem narração. O botão do altifalante controla apenas a voz.
+
 As instruções usam a síntese de voz do navegador em português de Portugal. A disponibilidade da voz sem rede depende do dispositivo. O navegador pode remover os recursos guardados se precisar de espaço.
 
 O jogo guarda as preferências no navegador. Não pede microfone, nome ou conta. Não inclui publicidade nem ferramentas de análise. O [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) gere os registos de acesso do alojamento.

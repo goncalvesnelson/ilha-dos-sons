@@ -154,6 +154,7 @@ let audio
 /** @type {GainNode} */
 let output
 let interrupted = false
+let soundEnd = 0
 /** @type {Map<string, AudioBuffer>} */
 const buffers = new Map()
 
@@ -224,6 +225,7 @@ export async function prepare(game, level, durationOnly) {
 export function resetAudio() {
   if (!audio) return
   interrupted = false
+  soundEnd = 0
   output?.disconnect()
   output = audio.createGain()
   output.gain.value = .62
@@ -237,6 +239,10 @@ function interruptAudio() {
 
 export function audioInterrupted() {
   return interrupted || audio.state !== 'running'
+}
+
+export function audioRemaining() {
+  return Math.max(0, soundEnd - audio.currentTime) * 1000
 }
 
 function resumeAudio() {
@@ -260,6 +266,7 @@ function sample(name, start, duration = 0, volume = 1) {
   gain.gain.setValueAtTime(volume, start + length - Math.min(.25, length * .35))
   gain.gain.linearRampToValueAtTime(0, start + length)
   source.connect(gain).connect(output)
+  soundEnd = Math.max(soundEnd, start + Math.min(length, buffer.duration))
   source.start(start)
   source.stop(start + length)
   return length
