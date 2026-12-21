@@ -434,6 +434,22 @@ dialog button { margin-top: .65rem }
 .singers i::after { content: ''; position: absolute; inset: 110% -6% -92%; background: currentColor; border-radius: 100% 100% 20% 20% }
 .singers i + i { color: #1687bc }
 .singers i:last-child:not(:first-child) { color: #e85c10 }
+.choice:has(.feedback) { position: relative }
+.feedback {
+  position: absolute;
+  top: -.5em;
+  right: -.5em;
+  display: grid;
+  place-items: center;
+  width: 1.95em;
+  aspect-ratio: 1;
+  border: .12em solid white;
+  border-radius: 50%;
+  background: #c75116;
+  color: white;
+  box-shadow: 0 .12em .25em #103f7044;
+}
+.lit .feedback { background: #087c55 }
 #keys { display: flex; align-items: flex-end; gap: 2vw; margin-block: 2vmin }
 #keys .key { width: min(20vw,20vh); height: 22vmin; color: white; font-size: 7vmin; padding: 0; background: #8054d6; box-shadow: 0 1vmin #4c3292 }
 #keys .key:nth-child(2) { background: #168bc2; height: 26vmin; box-shadow: 0 1vmin #17628c }

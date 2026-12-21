@@ -77,7 +77,7 @@ Em **Memória musical**, ouve o piano e toca as notas pela mesma ordem. As tecla
 
 Em **Forte ou fraco**, o piano toca a mesma nota duas vezes. Compara a intensidade do segundo som com a do primeiro.
 
-Em **Vozes**, ouve um excerto cantado sem instrumentos. Escolhe uma pessoa ou um grupo. O botão do altifalante controla as instruções. Podes ouvir o canto mesmo com a narração desligada.
+Em **Vozes**, ouve um excerto cantado sem instrumentos. Podes escolher uma pessoa ou um grupo enquanto ouves o canto. Um visto verde indica um acerto. Uma seta laranja indica que podes tentar novamente. O jogo repete o mesmo excerto. Para comparar os exemplos, toca em **?** quando o canto terminar. Podes ouvir o canto mesmo com a narração desligada.
 
 Em **Pulsação**, ouve quatro batidas e acompanha as oito seguintes. Toca no tambor quando ficar verde. Podem bater palmas juntos, mas só os toques no ecrã contam. O jogo não usa o microfone. O nível difícil exige mais precisão. Se houver atraso com auscultadores sem fios, experimenta o altifalante do dispositivo.
 

@@ -539,6 +539,7 @@ function status(text = '') {
 function resetTurn() {
   cancel()
   taps = []
+  stage.querySelector('.feedback')?.remove()
   stage.querySelectorAll('.lit').forEach(node => node.classList.remove('lit'))
   element('listen').classList.add('playing')
   stage.querySelectorAll('button').forEach(node => { node.disabled = true })
@@ -608,6 +609,12 @@ function play(explain = false) {
       status('Ouve…')
       const playSound = game === 0 || game === 13 || (game === 1 && !singleMelody) ? comparison : example
       later(playSound(task.answer, task.base, level), invite)
+      if (game === 14) {
+        ready = true
+        status(instruction())
+        stage.querySelectorAll('.choices button').forEach(button => button.removeAttribute('disabled'))
+        if (hints && misses >= 2) element('answer' + task.answer).classList.add('hint')
+      }
     }
   }
   if (explain) speak(mixed ? prompt + ' São iguais ou diferentes?' : prompt, listen)
@@ -827,8 +834,14 @@ function dictation(pattern) {
 
 function answer(i = 0) {
   if (!ready) return
-  if (i === task.answer) element('answer' + i).classList.add('lit')
-  grade(i === task.answer, i)
+  const correct = i === task.answer
+  const button = element('answer' + i)
+  if (game === 14) {
+    if (audioInterrupted()) return requestReplay()
+    button.insertAdjacentHTML('beforeend', `<span aria-hidden="true" class="feedback">${icon(correct ? 'check' : 'repeat')}</span>`)
+  }
+  if (correct) button.classList.add('lit')
+  grade(correct, i)
 }
 
 function grade(correct = false, picked = 7) {
@@ -844,6 +857,11 @@ function grade(correct = false, picked = 7) {
     return
   }
   misses++
+  if (game === 14) {
+    status('Tenta outra vez.')
+    later(550, () => play())
+    return
+  }
   status(game === 3 ? 'Vamos mais devagar…' : 'Ouve outra vez…')
   if (misses === 2 && hints && game !== 3) {
     later(550, demonstrate)
@@ -871,7 +889,6 @@ function grade(correct = false, picked = 7) {
   let feedback = 'Escolheste ' + article + names[picked].toLowerCase() + '. Ouve a diferença.'
   if (game === 0 || game === 13) feedback = 'Ouve um som ' + names[picked].toLowerCase() + '.'
   if (game === 1) feedback = picked === 2 ? 'Ouve uma melodia lenta.' : 'Ouve uma melodia rápida.'
-  if (game === 14) feedback = 'Ouve ' + names[picked].toLowerCase() + '.'
   if (game === 8) feedback = 'Ouve o caminho que escolheste.'
   function replayChoice() {
     resetTurn()
