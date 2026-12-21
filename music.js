@@ -63,7 +63,7 @@ export function order(size, count) {
   return values.map(value => (value + offset) % size)
 }
 
-// As rondas têm no máximo sete perguntas. Sorteia entre todas as sequências equilibradas sem três respostas seguidas.
+// As rondas têm no máximo oito perguntas. Sorteia entre todas as sequências equilibradas sem três respostas seguidas.
 /** @param {number} count @param {number[]} recent */
 export function binaryOrder(count, recent) {
   const valid = []
@@ -71,6 +71,11 @@ export function binaryOrder(count, recent) {
     const values = Array.from({ length: count }, (_, i) => mask >> i & 1)
     if (Math.abs(count - 2 * values.filter(Boolean).length) > 1) continue
     const history = recent.concat(values).join('')
+    // No desafio, cada uma das três competências inclui exemplos iguais e diferentes.
+    if (count === 8 && [0, 1, 2].some(mode => {
+      const answers = values.filter((_, i) => i % 3 === mode)
+      return answers.every(answer => answer === answers[0])
+    })) continue
     if (!history.includes('000') && !history.includes('111')) valid.push(values)
   }
   return valid[Math.floor(Math.random() * valid.length)]
@@ -112,7 +117,7 @@ export function question(game, level, round, index, group = 0, durationOnly = fa
   }
   if (game === 4) {
     const mode = round % 3
-    const count = mode === 2 ? level + 2 : level + 1
+    const count = level + 2 + (level && Math.random() >= .5 ? 1 : 0)
     const pair = pairFor(mode, level, count, index === 1)
     return { choices: [16, 17], answer: 16 + index, beats: [], base: 0, pair }
   }
@@ -185,7 +190,7 @@ function recording(index) {
 
 /** @param {number} game @param {number} level @param {boolean} durationOnly */
 export async function prepare(game, level, durationOnly) {
-  if (!audio) {
+  if (!audio || audio.state === 'closed') {
     try {
       const session = 'audioSession' in navigator && navigator.audioSession
       if (session && typeof session === 'object' && 'type' in session) session.type = 'playback'
@@ -199,13 +204,36 @@ export async function prepare(game, level, durationOnly) {
     }
   }
   resetAudio()
-  await audio.resume()
+  // No Safari, resume() pode ficar pendente ou o relógio pode parar mesmo no estado running.
+  const context = audio
+  const channel = output
+  const before = context.currentTime
+  let timer = 0
+  const deadline = performance.now() + 2500
+  try {
+    await Promise.race([
+      context.resume(),
+      new Promise((_, reject) => { timer = window.setTimeout(reject, 2500) })
+    ])
+    while (context.currentTime <= before) {
+      if (output !== channel || performance.now() >= deadline) throw new Error('O relógio do áudio não avançou.')
+      await new Promise(resolve => setTimeout(resolve, 25))
+    }
+  } catch (error) {
+    if (channel === output) {
+      context.onstatechange = null
+      context.close().catch(() => {})
+    }
+    throw error
+  } finally {
+    clearTimeout(timer)
+  }
   const band = [...piano, ...flute, ...drums, 'violino', 'violino-sol']
   const sounds = [
     piano, piano.slice(2, 5), instruments, drums, durationOnly ? ['flauta'] : flute, sources.map(recording), ['flauta'],
     ['flauta'], piano, band, bandParts, [], piano, piano,
     [1, 4 - level].flatMap(count => [0, 1, 2, 3].map(i => 'canto-' + count + '-' + i)),
-    drums, band
+    drums
   ]
   /** @param {string} name */
   async function load(name) {
@@ -243,7 +271,7 @@ export async function prepare(game, level, durationOnly) {
 }
 
 export function resetAudio() {
-  if (!audio) return
+  if (!audio || audio.state === 'closed') return
   interrupted = false
   soundEnd = 0
   output?.disconnect()
@@ -346,11 +374,7 @@ export function example(index, base, level, sound = 'flauta') {
     return sample('canto-' + count + '-' + base, audio.currentTime) * 1000 + 60
   }
   if (index < 2) return sample(index === 0 ? 'piano-C3' : 'piano-C6', now, 1.05) * 1000 + 60
-  if (index < 4) {
-    const slow = base ? 144 : [60, 72, 84][level]
-    const fast = base ? 288 : [168, 144, 126][level]
-    return melody(now, index === 2 ? slow : fast) * 1000 + 60
-  }
+  if (index < 4) return melody(now, index === 2 ? 144 : 288) * 1000 + 60
   if (index === 26 || index === 27) return sample(sound, now, index === 26 ? shortLengths[level] : longLength) * 1000 + 60
   if (index >= 18 && index < 22) {
     const paths = [[0, 1, 2], [2, 1, 0], [0, 2, 0], [2, 0, 2]]
@@ -375,29 +399,11 @@ export function playBeats(beats) {
   })
 }
 
-const tunes = [
-  { keys: [2, 3, 4, 3, 5, 4, 3, 4, 3, 4, 5, 4, 3, 2, 1, 2], wind: [1, 2, 0, 1], hits: [0, 3, 4, 6] },
-  { keys: [4, 3, 2, 3, 4, 4, 5, 4, 3, 3, 4, 3, 2, 1, 2, 2], wind: [2, 1, 2, 1], hits: [0, 2, 4, 6, 7] },
-  { keys: [1, 2, 3, 2, 3, 4, 5, 3, 4, 5, 4, 2, 3, 2, 1, 2], wind: [1, 0, 1, 2], hits: [0, 2, 3, 5, 6] }
-]
-
-/** @param {boolean[]} tracks @param {number} bpm @param {number} beat @param {number} time */
-export function playStep(tracks, bpm, beat, time, tune = 0) {
-  const step = 30 / bpm
-  const start = Math.max(time, audio.currentTime + .025)
-  const melody = tunes[tune]
-  const i = beat % 8
-  if (tracks[0]) sample(piano[melody.keys[beat % 16]], start, step * 2, .5)
-  if (tracks[1] && i % 2 === 0) sample(flute[melody.wind[i / 2]], start, step * 2, .48)
-  if (tracks[2] && i % 4 === 0) sample(i === 0 ? 'violino-sol' : 'violino', start, step * 4, .44)
-  if (tracks[3] && melody.hits.includes(i)) sample(drums[i === 0 || i === 4 ? 0 : 1], start, .4, .32)
-  const next = start + step
-  return { time: next, wait: (next - audio.currentTime - .09) * 1000 }
-}
+export const noteGap = 810
 
 /** @param {number[][][]} pair @param {string[]} notes */
 export function comparePair(pair, notes) {
-  const gap = .81
+  const gap = noteGap / 1000
   const separation = pair[0].length * gap + .52
   const now = audio.currentTime + .03
   pair.forEach((sequence, n) => {
@@ -431,11 +437,19 @@ export function compareRhythms(train, sound = 'flauta') {
 
 /** @param {number[]} choices @param {number} missing */
 export function listenToBand(choices, missing) {
+  const keys = [2, 3, 4, 3, 5, 4, 3, 4]
+  const wind = [1, 2, 0, 1]
   const delay = 3000
   const start = audio.currentTime + .08
   for (const part of [0, 1]) {
     const tracks = bandParts.map((_, i) => choices.includes(i + 4) && !(part && missing === i + 4))
-    for (let beat = 0; beat < 8; beat++) playStep(tracks, 100, beat, start + part * 3 + beat * .3)
+    keys.forEach((key, i) => {
+      const time = start + part * 3 + i * .3
+      if (tracks[0]) sample(piano[key], time, .6, .5)
+      if (tracks[1] && i % 2 === 0) sample(flute[wind[i / 2]], time, .6, .48)
+      if (tracks[2] && i % 4 === 0) sample(i === 0 ? 'violino-sol' : 'violino', time, 1.2, .44)
+      if (tracks[3] && [0, 3, 4, 6].includes(i)) sample(drums[i % 4 === 0 ? 0 : 1], time, .4, .32)
+    })
   }
   return delay
 }
@@ -444,6 +458,7 @@ export function listenToBand(choices, missing) {
 export function playKeys(keys) {
   const start = audio.currentTime + .025
   keys.forEach((key, i) => sample(piano[key + 1], start + i * .65, .56))
+  return start * 1000
 }
 
 /** @param {number} gap */

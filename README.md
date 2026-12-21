@@ -4,14 +4,14 @@
 
 Jogo de iniciação musical para crianças dos 5 aos 6 anos. Abre o mapa e toca num animal. Desliza um dedo para a esquerda para avançar e para a direita para voltar. Também podes usar as setas junto ao título. O ponto preenchido indica o mapa atual. A seta circular no canto superior direito atualiza o jogo.
 
-Os jogos começam pela pergunta. Durante uma pergunta, a seta circular repete o exemplo. Toca em **?** para ouvir os exemplos e depois a mesma pergunta.
+Os jogos começam pela pergunta. Durante uma pergunta, a seta circular repete o exemplo. Toca em **?** para ouvir a ajuda e depois a mesma pergunta.
 
 Em **Instrumentos**, **Que som é este?** e **Vozes**, podes responder enquanto ouves a gravação. Em **Grave ou agudo** e **Forte ou fraco**, podes responder assim que começar o segundo som. Um visto verde indica um acerto. Uma seta laranja indica que podes tentar novamente. O jogo repete a pergunta após um erro. A ajuda e a repetição ficam disponíveis quando o som termina.
 
 No fim da ronda, toca em **Jogar outra vez** para repetir o jogo. **Mapa** volta ao mapa de onde saíste. Há três mapas.
 
 1. Escuta, com o elefante, a tartaruga, o papagaio, o coelho, o gato e a raposa.
-2. Ritmo e criação, com o macaco, o esquilo, o leão, o pássaro, o panda e o coala.
+2. Ritmo, criação e desafio, com o macaco, o esquilo, o leão, o pássaro, o panda e o coala.
 3. Memória musical, intensidade, vozes e pulsação, com a coruja, o crocodilo, os patinhos e a lontra.
 
 ## Para famílias e educadores
@@ -21,18 +21,17 @@ O jogo começa no nível médio. A roda dentada permite escolher a dificuldade g
 | Jogo | Fácil | Médio | Difícil |
 | --- | --- | --- | --- |
 | Grave ou agudo | 17 ou 19 semitons | 12 semitons | 5 ou 7 semitons |
-| Lento ou rápido · Uma melodia | 60 ou 168 notas por minuto | 72 ou 144 | 84 ou 126 |
-| Lento ou rápido · Duas melodias | Relação de 2 entre velocidades | 1,5 | 1,35 |
+| Lento ou rápido | Relação de 2 entre velocidades | 1,5 | 1,35 |
 | Instrumentos | 2 instrumentos | 3 instrumentos | 4 instrumentos |
 | Ritmo | 2 ou 3 batidas | 3 a 5 batidas | 4 ou 5 batidas |
-| Ouvido musical | 1 a 2 notas | 2 a 3 notas | 3 a 4 notas |
+| Ouvido musical e Desafio musical | 2 notas | 3 ou 4 notas | 4 ou 5 notas |
 | Que som é este? | 2 fontes sonoras | 3 fontes sonoras | 4 fontes sonoras |
 | Desenha o ritmo | 2 ou 3 pulsações | 3 ou 4 pulsações, com ou sem pausa | 5 pulsações, com ou sem pausa |
 | Comboio dos ritmos | 2 ou 3 pulsações | 3 ou 4 pulsações | 5 pulsações |
 | Caminho da melodia | «Sobe» ou «Desce» | Acrescenta «Sobe e desce» | Acrescenta «Desce e sobe» |
 | Quem desapareceu? | 2 músicos | 3 músicos | 4 músicos |
 | O maestro | 2 lugares | 3 lugares | 4 lugares |
-| Memória musical | 2 notas com pistas | 3 notas com pista inicial | 4 notas sem pistas iniciais |
+| Memória musical | 2 notas | 3 notas | 4 notas |
 | Forte ou fraco | Contraste grande | Contraste médio | Contraste menor |
 | Vozes | Uma voz ou quatro | Uma voz ou três | Uma voz ou duas |
 | Pulsação | 5 de 8 batidas | 6 de 8 batidas | 7 de 8 batidas |
@@ -47,10 +46,7 @@ Em **Que som é este?**, a criança identifica 24 sons. As opções mudam em cad
 
 Em **Grave ou agudo**, cada animal apresenta uma só nota de piano. Na pergunta, o piano toca duas notas. O elefante corresponde a uma segunda nota mais grave. O pássaro corresponde a uma segunda nota mais aguda.
 
-Em **Lento ou rápido**, escolhe uma das duas atividades. Ambas usam o nível de **Lento ou rápido**.
-
-- **Uma melodia** — Ouve quatro notas de piano. Escolhe a tartaruga se o andamento for lento ou o coelho se for rápido. O piano toca sempre as mesmas notas. Só muda o tempo entre elas.
-- **Duas melodias** — Ouve duas versões da mesma melodia. Decide se a segunda é mais lenta ou mais rápida do que a primeira.
+Em **Lento ou rápido**, ouve duas versões da mesma melodia. Escolhe a tartaruga se a segunda for mais lenta ou o coelho se for mais rápida.
 
 Em **Ritmo**, a criança escolhe quando começa. Pode tocar um pouco mais depressa ou mais devagar se mantiver as proporções entre as batidas. Se parar a meio durante dois segundos, o jogo volta a tocar o ritmo. Experimentem também bater palmas juntos.
 
@@ -58,10 +54,16 @@ Em **Desenha o ritmo**, ouve o ritmo. Cada caixa representa uma pulsação. Esco
 
 A partir do nível médio, o ditado alterna ritmos sem pausa e com uma pausa. Escolhe **Pausa** para marcar uma pulsação de silêncio. A caixa fica com o símbolo da pausa. Quando ouvires o ritmo, mantém a pulsação com o pé, mesmo durante o silêncio.
 
-Em **Ouvido musical**, escolham um dos dois exercícios. Podes ajustar cada exercício separadamente em **Definições → Afinar por jogo**.
+Em **Ouvido musical**, escolhe uma das quatro opções. Ouve dois exemplos e indica se são iguais ou diferentes.
 
-- **Curto ou longo?** O mesmo instrumento toca duas vezes a mesma nota. Decide se o segundo som dura menos ou mais tempo. O som mais longo dura mais 85% no nível fácil, 65% no médio e 40% no difícil.
-- **Iguais ou diferentes?** Comparem dois exemplos. Primeiro muda apenas a altura. Depois muda apenas a duração. A terceira pergunta junta as duas propriedades. Em qualquer pergunta os exemplos podem ser iguais.
+- **Altura** mantém a duração de todas as notas. Se houver uma diferença, uma nota fica mais aguda ou mais grave.
+- **Duração** mantém a altura. Uma nota pode ficar mais curta ou mais longa.
+- **Altura e duração** permite mudar uma das propriedades ou ambas na mesma nota.
+- **Treino misto** alterna entre as três competências. Cada pergunta usa o nível da respetiva competência no início da ronda.
+
+A posição da nota que muda varia. À medida que o nível sobe, as notas ficam mais próximas e as durações mais parecidas. Após dois erros na mesma pergunta, o jogo repete os exemplos com as dicas visuais. A posição do traço indica a altura e o comprimento indica a duração. O amarelo acompanha o som. O laranja indica a diferença.
+
+O atalho **Curto ou longo?** mantém o exercício de dois sons. O mesmo instrumento toca a mesma nota duas vezes. Decide se o segundo som dura menos ou mais tempo. O som mais longo dura mais 85% no nível fácil, 65% no médio e 40% no difícil.
 
 No **Comboio dos ritmos**, ouve duas sequências na mesma nota. Decide se são iguais. A partir do nível médio, ambos os exemplos têm o mesmo número de sons. No fim, toca em **Traços** para escrever o segundo ritmo da última pergunta.
 
@@ -73,9 +75,11 @@ Em **Quem desapareceu?**, ouve a banda duas vezes. A segunda vez, um músico fic
 
 Em **O maestro**, toca nos instrumentos para escolher a ordem dos músicos. Toca num lugar para trocar o instrumento. Podes repetir o mesmo instrumento. Ouve a composição e escolhe **Terminar**. Este jogo não tem respostas certas ou erradas.
 
-Em **A minha banda**, escolham quem toca e experimentem três melodias e três andamentos. Toquem em **Melodia** para começar outra música. A banda começa com os quatro músicos em **Moderado**. Toquem no botão para passar a **Rápido** e depois a **Lento**. Experimentem tirar um instrumento e descobrir que som desapareceu.
+No segundo mapa, o coala apresenta o **Desafio musical**. A ronda usa a dificuldade geral e tem sempre oito perguntas. Três avaliam a altura, três a duração e duas combinam ambas. Há quatro pares iguais e quatro diferentes.
 
-Em **Memória musical**, ouve o piano e toca as notas pela mesma ordem. As teclas sobem do grave para o agudo. Toca em **?** para ver a sequência.
+A criança pode repetir o som. O botão **?** repete a instrução e a pergunta. O desafio aceita a primeira resposta sem dar pistas. No fim, mostra os acertos por competência. Toca num visto verde ou numa seta laranja para ouvir e ver os exemplos. Os resultados desaparecem ao sair ou iniciar outro desafio.
+
+Em **Memória musical**, ouve o piano e toca as notas pela mesma ordem. As teclas sobem do grave para o agudo. Com **Dicas visuais** ativas, cada tecla acende quando a nota toca. Desliga as dicas para treinar só pelo ouvido. O botão **?** mostra sempre a sequência. Se o som parar, toca em **Ouvir outra vez** para repetir a mesma sequência sem penalização.
 
 Em **Forte ou fraco**, o piano toca a mesma nota duas vezes. Compara a intensidade do segundo som com a do primeiro.
 
@@ -87,9 +91,11 @@ Podem bater palmas juntos, mas só os toques no ecrã contam. O jogo não usa o 
 
 ## Progressão
 
-Os pontos no topo mostram o progresso na ronda. Nas perguntas com duas opções, as quantidades diferem por uma. O jogo evita três respostas seguidas na mesma posição, mesmo entre rondas do mesmo exercício.
+Os pontos no topo mostram o progresso na ronda. Nas perguntas com duas opções, as quantidades diferem no máximo por uma. O jogo evita três respostas seguidas na mesma posição, mesmo entre rondas do mesmo exercício.
 
-Em **Definições → Progresso**, os pais podem consultar os acertos à primeira nas últimas dez perguntas por exercício e nível. Uma correção não conta como outra resposta. O maestro, a banda e os traços opcionais do comboio ficam fora do registo.
+Em **Definições → Progresso**, os pais podem consultar os acertos à primeira nas últimas dez perguntas por exercício e nível. Uma correção não conta como outra resposta. O maestro, o desafio e os traços opcionais do comboio ficam fora do registo.
+
+Em **Ouvido musical**, cada competência tem o seu próprio histórico e nível. Os acertos do treino misto contam para a competência da pergunta. O atalho **Curto ou longo?** tem um ajuste próprio. Os resultados antigos de **Iguais ou diferentes?** ficam visíveis em separado. Os novos exercícios herdam o ajuste manual desse jogo.
 
 - **A explorar** indica que ainda há menos de dez respostas nesse nível.
 - **A praticar** indica menos de oito acertos à primeira em dez respostas.

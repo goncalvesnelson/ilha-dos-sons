@@ -257,7 +257,7 @@ dialog button { margin-top: .65rem }
   filter: drop-shadow(0 .075em #103d77);
 }
 #game p { font-size: 1.2rem; background: #fffffff0; padding: .45em .95em; border-radius: 1.2em; max-width: 95% }
-.progress, .beats, .choices, .players, .actions, .pair { display: flex; align-items: center; justify-content: center; gap: 2.5vmin }
+.progress, .beats, .choices, .actions, .pair { display: flex; align-items: center; justify-content: center; gap: 2.5vmin }
 .progress, .beats { gap: .55em }
 .progress i, .beats i {
   display: block;
@@ -269,7 +269,7 @@ dialog button { margin-top: .65rem }
   border-radius: 50%;
 }
 .progress .won, .beats .lit { background: var(--sun); transform: scale(1.3) }
-.choices, .players { min-height: 37vmin; margin: 2.5vmin 0 4vmin; gap: 3.5vmin }
+.choices { min-height: 37vmin; margin: 2.5vmin 0 4vmin; gap: 3.5vmin }
 .choice {
   flex-direction: column;
   width: min(31vw, 36vmin);
@@ -284,11 +284,7 @@ dialog button { margin-top: .65rem }
 .picture.sounds { background-image: url(assets/sons.webp); background-size: 400% 200% }
 #answer32 .picture, #answer33 .picture { clip-path: inset(0 1.6% 0 0) }
 .picture.object { background-image: url(assets/objetos.webp); background-size: 200% 200% }
-.choices:has(.contour), #listening { align-items: stretch; min-height: auto }
-#listening .choice { gap: 1em; text-wrap: balance }
-#listening .pair, .durations { height: 12vmin }
-.tunes { display: flex; gap: 1.4vmin; font-size: 9vmin; color: #8852d4; filter: drop-shadow(0 .55vmin #592c9e) }
-.tunes svg + svg { color: #ff9143 }
+.choices:has(.contour) { align-items: stretch; min-height: auto }
 .durations { width: 100%; display: grid; align-content: space-evenly; justify-items: center }
 .duration { height: 2.3vmin; width: 90%; border-radius: 2em; background: #1676b7; box-shadow: inset 0 -.5vmin #104d86 }
 .duration.short { width: 36% }
@@ -307,22 +303,14 @@ dialog button { margin-top: .65rem }
 .beats i { width: 1em }
 .reward { position: relative; width: min(66vw, 54vmin); margin-block: 3vmin }
 .reward svg { font-size: 10rem; color: white }
-.players button { width: min(21vw, 35vh); flex-direction: column }
-.players .picture { width: 30%; border-radius: 50%; padding: 0; box-shadow: 0 0 0 .18em white; background-color: white }
-.players [aria-pressed=false] { filter: grayscale(1); opacity: .68 }
-.music [aria-pressed=true] .land { animation: dance .62s ease-in-out infinite alternate }
-@keyframes dance { to { transform: translateY(-1.3vmin) rotate(3deg) } }
-#go:disabled { filter: grayscale(1) }
 @media (max-aspect-ratio: 11/10) {
   #game { gap: 3vmin }
   .choice { width: 40vw; padding: .75em }
   .count3 .choice { width: 29vw }
-  .count4, .players { flex-wrap: wrap; width: 95%; gap: 3vmin }
+  .count4 { flex-wrap: wrap; width: 95%; gap: 3vmin }
   .count4 { display: grid; grid-template-columns: repeat(2, auto) }
   .count4 .choice { width: min(35vw, 23vh); padding: .5em; gap: .18em; font-size: 1.15rem }
   .count4 .picture { width: 80% }
-  .players button { width: min(38vw, 24vh) }
-  .players .picture { width: 26% }
 }
 @media (max-width: 650px) and (orientation: portrait) {
   .choice, #game p { font-size: 1rem }
@@ -331,7 +319,6 @@ dialog button { margin-top: .65rem }
   .count3 .choice { width: min(37vw, 22vh) }
   .actions .pill { font-size: 4.1vw; padding-inline: .7em }
   .progress { margin-top: 40px }
-  .players button { width: 42vw }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .choice, .actions .pill, #game p { font-size: .9rem }
@@ -339,8 +326,7 @@ dialog button { margin-top: .65rem }
   .count0 { flex-direction: row }
   #game { gap: 1.7vmin }
   #game h2 { font-size: 1.42rem }
-  .choices, .players { margin-block: 0 2vmin }
-  .players button { width: 31vh }
+  .choices { margin-block: 0 2vmin }
 }
 .rise .picture { transform: translateY(-10%) }
 .fall .picture { transform: translateY(10%) }
@@ -526,7 +512,43 @@ dialog button { margin-top: .65rem }
   #lights i.lit, #pulse #pad.lit .picture { transform: none }
 }
 
-@media (max-width: 720px) {
-  .actions:has(#tune) { max-width: 96vw; flex-wrap: wrap }
-  .actions:has(#tune) .pill { font-size: 3.8vw; padding-inline: .62em }
+#listening { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3vmin; margin-bottom: 1vmin }
+#listening .choice { width: min(43vw, 42vmin); padding: 1.8vmin 1vmin; gap: 1.3vmin; font-size: clamp(16px, 3vmin, 32px) }
+#listening .contour, #listening .durations, #listening .pair { height: 11vmin; width: 65% }
+#listening .diagonal { align-content: space-around; justify-items: start; transform: scaleX(-1) }
+#listening .diagonal .short { justify-self: end; background: #8852ce }
+#comparison, #summary { background: var(--cream); padding: 1.5vmin; border: 3px solid white; border-radius: 1.2em; box-shadow: 0 .22em #81c6da }
+#comparison { width: min(90vw, 73vmin) }
+#comparison div, #summary div { display: flex; align-items: center; gap: 1.1vmin; padding: .5vmin }
+#comparison div + div, #summary div + div { border-top: 2px solid #d5e7ee }
+#comparison b { width: 1.3em }
+#comparison span { flex: 1; position: relative; height: 7vmin; border-radius: .55em; background: #e3f2fb }
+#comparison i { position: absolute; left: 5%; transform: translateY(-50%); height: 27%; border-radius: 2em; background: #1775b9 }
+#comparison .changed { background: #ffebcf }
+#comparison .changed i { background: #c95416 }
+#comparison .lit { background: var(--sun); box-shadow: inset 0 0 0 3px var(--ink) }
+#game:has(#comparison) .choices { margin: 0 0 1vmin; min-height: 0 }
+#game:has(#comparison) .choice { min-height: 0; gap: .5em; padding: .6em }
+#game:has(#comparison) .pair { height: 10vmin }
+#summary { width: min(94vw, 30rem) }
+#summary div { display: grid; grid-template-columns: 1fr 2.4em repeat(3, max(44px, 2.45em)); padding: .55em .3em }
+#summary b { text-align: left }
+#summary strong { margin-right: .4em; font-size: 1.25em }
+#summary button { border-radius: 50%; width: 100%; aspect-ratio: 1; color: white; box-shadow: inset 0 -.16em #103f7044 }
+#summary .right { background: #087c55 }
+#summary .retry { background: #c75116 }
+@media (max-height: 520px) and (orientation: landscape) {
+  #game:has(#summary), #game:has(#comparison), #game:has(#listening) { gap: 1vmin }
+  #summary div { padding: .16em }
+  #summary { max-width: 76vw }
+  #game:has(#comparison) .choice { padding: .25em; font-size: .85rem }
+  #listening { gap: 2.5vmin; grid-template-columns: repeat(4, 1fr) }
+  #listening .choice { width: min(22vw, 40vmin); font-size: .9rem }
+  #listening .pair i { width: 7vmin }
+}
+@media (max-width: 480px) {
+  #summary { font-size: .88rem }
+  #summary div { padding-inline: 0 }
+  #game:has(#summary) h2, #game:has(#comparison) h2 { font-size: 1.48rem }
+  #listening .choice { min-height: 26vmin }
 }

@@ -20,13 +20,22 @@ test('Ouvido musical distingue altura, duração e sequências mistas', () => {
     for (const mode of [0, 1, 2]) {
       for (const index of [0, 1]) {
         const { pair: [a, b], answer } = question(4, level, mode, index)
-        assert.equal(a.length, level + (mode === 2 ? 2 : 1))
+        assert.ok(a.length >= level + 2 && a.length <= (level ? level + 3 : 2))
         if (answer === 16) assert.deepEqual(a, b)
         else assert.notDeepEqual(a, b)
         if (mode < 2) assert.deepEqual(a.map(n => n[1 - mode]), b.map(n => n[1 - mode]))
       }
     }
   }
+})
+
+test('A diferença pode ocorrer na última nota de uma sequência de cinco notas', t => {
+  t.mock.method(Math, 'random', () => .99)
+  const { pair: [a, b] } = question(4, 2, 2, 1)
+  assert.equal(a.length, 5)
+  assert.deepEqual(a.slice(0, 4), b.slice(0, 4))
+  assert.notEqual(a[4][0], b[4][0])
+  assert.notEqual(a[4][1], b[4][1])
 })
 
 test('Ritmo aceita mudanças uniformes de andamento e distingue a posição de uma pausa', () => {
@@ -160,13 +169,18 @@ test('A melodia e a banda apresentam duas, três ou quatro opções distintas', 
 test('Nenhuma ronda binária tem três respostas seguidas, mesmo ao mudar de ronda', t => {
   const random = t.mock.method(Math, 'random')
   for (const previous of [[], [0], [1], [0, 0], [1, 0], [0, 1], [1, 1]]) {
-    for (const size of [3, 5, 7]) {
+    for (const size of [3, 5, 7, 8]) {
       const patterns = new Set()
       for (let n = 0; n < 128; n++) {
         random.mock.mockImplementation(() => n / 128)
         const values = binaryOrder(size, previous)
         assert.equal(values.length, size)
-        assert.equal(Math.abs(size - 2 * values.filter(Boolean).length), 1)
+        assert.equal(Math.abs(size - 2 * values.filter(Boolean).length), size % 2)
+        if (size === 8) {
+          for (const mode of [0, 1, 2]) {
+            assert.equal(new Set(values.filter((_, i) => i % 3 === mode)).size, 2)
+          }
+        }
         assert.doesNotMatch(previous.concat(values).join(''), /000|111/)
         patterns.add(values.join(''))
       }
