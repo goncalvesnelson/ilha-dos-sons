@@ -384,24 +384,43 @@ dialog button { margin-top: .65rem }
 }
 
 .contour { width: 100%; height: auto }
-#scoreLine { display: flex; gap: 1.6vmin }
-#scoreLine .slot { justify-content: center; width: min(20vw,16vmin); height: min(20vw,16vmin); background-color: var(--cream); font-size: 4vmin }
+#route {
+  width: min(91vw, 82vmin);
+  height: auto;
+  background: var(--cream);
+  border: .22em solid white;
+  border-radius: 3vmin;
+  box-shadow: 0 .3em #8ad3e6;
+}
+#steps { margin: 1vmin 0; min-height: 0; gap: 2vmin }
+#steps .choice { width: min(22vw, 21vmin); min-height: 48px; padding: .5em; gap: .15em; font-size: clamp(16px, 3vmin, 27px) }
+#steps svg { width: 1.65em; height: 1.65em }
+#up svg { transform: rotate(-45deg); color: #087c55 }
+#same svg { color: #2269af }
+#down svg { transform: rotate(45deg); color: #b24615 }
+#steps :disabled, #musicians :disabled { opacity: .58; filter: saturate(.35) }
+#scoreLine { display: grid; grid-template-columns: repeat(var(--beats), auto); gap: 1.5vmin }
+#scoreLine .slot { justify-content: center; width: min(17vw,14vmin); height: min(17vw,14vmin); min-height: 44px; background-color: var(--cream); font-size: max(21px,4vmin); padding: 1vmin }
+#scoreLine .slot.selected { background: #e8ddff }
+#scoreLine .slot.lit { background: var(--sun) }
 #paper:has(:nth-child(6)) { gap: 1vmin; padding-inline: 1.5vmin }
 #scoreLine .picture { height: 100%; width: auto }
-#musicians { margin: 1.5vmin auto; min-height: 0 }
-#musicians .choice { width: min(20vw,24vmin); padding: .5em; font-size: max(15px,2.6vmin) }
-#musicians .picture { width: 70% }
+#scoreLine svg { height: 88% }
+#musicians { margin: 1vmin auto; min-height: 0; gap: 1.5vmin; align-items: stretch }
+#musicians .choice { width: min(17.6vw,19vmin); padding: .35em; font-size: clamp(13px,2.4vmin,24px); gap: .15em; border-radius: 1em }
+#musicians .picture, #musicians svg { width: 74%; aspect-ratio: 1; height: auto }
 #pad.turn { animation: turn .6s ease-in-out 2 alternate }
 @keyframes turn { to { transform: scale(1.09) } }
 @media (max-aspect-ratio:11/10) {
-  #musicians .choice { width: min(37vw,22vh) }
-  #musicians .picture { width: 54% }
+  #scoreLine .slot { height: 17vw; width: 17vw }
+  #game:has(#scoreLine) h2 { margin-top: 40px }
 }
 @media (max-height:520px) and (orientation:landscape) {
-  #musicians .choice { width: 31vh; padding: .2em; gap: .1em; font-size: 13px }
-  #musicians .picture { width: 50% }
+  #game:has(#route), #game:has(#scoreLine) { min-height: 0; gap: 1vh; padding: .5vh }
+  #musicians .choice { width: 24vh; padding: .2em; gap: .1em; font-size: 13px }
+  #musicians .picture, #musicians svg { width: 50% }
   #scoreLine .slot { height: 14vh; width: 16vh }
-  #game:has(#scoreLine) { gap: 1vh }
+  #steps .choice { flex-direction: row; font-size: 14px; padding: .2em; width: 28vh }
 }
 @media (prefers-reduced-motion: reduce) { #pad.turn { animation: none } }
 
@@ -548,6 +567,9 @@ dialog button { margin-top: .65rem }
 #summary .retry { background: #c75116 }
 @media (max-height: 520px) and (orientation: landscape) {
   #game:has(#summary), #game:has(#comparison), #game:has(#listening) { gap: 1vmin }
+  #game:has(#practice) { min-height: 0; gap: .6vh; padding: 0 }
+  #game:has(#practice) p { padding-block: .2em }
+  #game:has(#practice) #summary { padding-block: 0 }
   #summary div { padding: .16em }
   #summary { max-width: 76vw }
   #game:has(#comparison) .choice { padding: .25em; font-size: .85rem }

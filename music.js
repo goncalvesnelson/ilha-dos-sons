@@ -31,6 +31,7 @@ const voiceCounts = [4, 3, 2, 2]
 const drums = ['tambor', 'tambor2']
 const percussion = [7, 46, 11, 10]
 export const bandParts = instruments.slice(0, 4)
+const ensemble = [4, 5, 46, 6, 10, 8, 7]
 const pitchPairs = [
   [[0, 3], [3, 6]],
   [[0, 2], [1, 3], [2, 4], [3, 5], [4, 6]],
@@ -130,7 +131,7 @@ function isInstrument(id) {
 }
 
 /** @param {number} game @param {number} level @param {number} round @param {number} index */
-export function question(game, level, round, index, group = 0, durationOnly = false, availableSounds = level === 3 ? advancedSources : sources) {
+export function question(game, level, round, index, group = 0, durationOnly = false, availableSounds = game === 9 ? ensemble : level === 3 ? advancedSources : sources) {
   const size = Math.min(4, level + 2)
   if (durationOnly) {
     const ratio = [1.85, 1.65, 1.4, 1.25][level]
@@ -167,9 +168,13 @@ export function question(game, level, round, index, group = 0, durationOnly = fa
     }
     return { choices: [16, 17], answer: 16 + index, beats: [], base: 0, train: [first, second] }
   }
-  if (game === 8 || game === 9) {
-    const start = level === 0 ? group + round : group
-    const choices = Array.from({ length: size }, (_, i) => game === 8 ? 18 + i : 4 + (start + i) % 4)
+  if (game === 9) {
+    const choices = Array.from({ length: size }, (_, i) =>
+      availableSounds[(group + i - index + availableSounds.length) % availableSounds.length])
+    return { choices, beats: [], answer: choices[index], base: round }
+  }
+  if (game === 8) {
+    const choices = Array.from({ length: size }, (_, i) => 18 + i)
     return { choices, beats: [], answer: choices[index], base: (round + group) % 3 }
   }
   if (game === 3) {
@@ -267,10 +272,11 @@ export async function prepare(game, level, durationOnly) {
   } finally {
     clearTimeout(timer)
   }
-  const band = [...piano, ...flute, ...drums, 'violino', 'violino-sol']
+  const band = [...piano.slice(2, 5), 'flauta', 'flauta-mi', ...drums, 'violino', 'violino-sol']
+  const path = [piano, [piano[1], piano[3], piano[5]], piano.slice(2, 5), flute][level]
   const sounds = [
     level === 3 ? flute : piano, piano.slice(2, 5), instruments, drums, durationOnly ? ['flauta'] : flute, sources.map(recording), ['flauta'],
-    ['flauta'], level === 3 ? flute : piano, band, bandParts, [], piano, piano,
+    ['flauta'], path, band, bandParts, [], piano, piano,
     [1, voiceCounts[level]].flatMap(count => [0, 1, 2, 3].map(i => 'canto-' + count + '-' + i)),
     percussion.map(recording)
   ]
@@ -285,6 +291,7 @@ export async function prepare(game, level, durationOnly) {
   const vary = varyPitch || (level > 0 && [4, 6, 7].includes(game))
   const alternate = varyPitch || (game === 4 && !durationOnly) ? trumpet : [trumpet[1]]
   const optional = ['harpa', 'harpa-la']
+  if (game === 9) optional.push('bongo', 'trompete', 'xilofone', 'xilofone-sol')
   if (vary) optional.push(...alternate)
   if (game === 2) optional.push(...variants.filter(name => !optional.includes(name)))
   const needed = sounds[game].filter(name => !optional.includes(name))
@@ -292,7 +299,7 @@ export async function prepare(game, level, durationOnly) {
   const downloads = needed.map(load)
   if (game === 2 || game === 5 || game === 15) await Promise.allSettled(downloads)
   else await Promise.all(downloads)
-  if (vary || game === 2 || game === 5) await extras
+  if (vary || game === 2 || game === 5 || game === 9) await extras
   const hasHarp = buffers.has('harpa') || buffers.has('harpa-la')
   const groups = []
   if (game === 2) {
@@ -302,7 +309,7 @@ export async function prepare(game, level, durationOnly) {
     }
     if (!groups.length) throw new Error('instrumentos')
   }
-  const candidates = game === 15 ? percussion : level === 3 ? advancedSources : sources
+  const candidates = game === 15 ? percussion : game === 9 ? ensemble : level === 3 ? advancedSources : sources
   const pool = candidates.filter(id => id === 9 ? hasHarp : buffers.has(recording(id)))
   if (game === 15 && !pool.length) throw new Error('percussão')
   if (game === 5 && pool.length >= Math.min(4, level + 2)) {
@@ -314,7 +321,8 @@ export async function prepare(game, level, durationOnly) {
     }
   }
   if (game === 5 && !groups.length) throw new Error('sons')
-  const timbres = vary && alternate.every(name => buffers.has(name)) ? [flute, trumpet] : [flute]
+  let timbres = vary && alternate.every(name => buffers.has(name)) ? [flute, trumpet] : [flute]
+  if (game === 8 && level < 3) timbres = [path]
   return { timbres, groups, pool }
 }
 
@@ -496,29 +504,46 @@ export function compareRhythms(train, sound = 'flauta') {
   return delay
 }
 
-/** @param {number[]} choices @param {number} missing */
-export function listenToBand(choices, missing, level = 0) {
-  const keys = [2, 3, 4, 3, 5, 4, 3, 4]
-  const wind = [1, 2, 0, 1]
+/** @param {number[]} choices @param {number} changed @param {number} tune @param {number} level @param {boolean} enters */
+export function listenToBand(choices, changed, tune, level, enters) {
+  const keys = tunes[tune]
+  const beat = level === 3 ? .34 : .6
   const delay = level === 3 ? 1800 : 3000
   const start = audio.currentTime + .08
   for (const part of [0, 1]) {
-    const tracks = bandParts.map((_, i) => choices.includes(i + 4) && !(part && missing === i + 4))
-    keys.slice(0, level === 3 ? 4 : 8).forEach((key, i) => {
-      const time = start + part * delay / 1000 + i * .3
-      if (tracks[0]) sample(piano[key], time, .6, .5)
-      if (tracks[1] && i % 2 === 0) sample(flute[wind[i / 2]], time, .6, .48)
-      if (tracks[2] && i % 4 === 0) sample(i === 0 ? 'violino-sol' : 'violino', time, 1.2, .44)
-      if (tracks[3] && [0, 3, 4, 6].includes(i)) sample(drums[i % 4 === 0 ? 0 : 1], time, .4, .32)
+    const plays = (id = 0) => choices.includes(id) && (changed !== id || Boolean(part) === enters)
+    keys.forEach((key, i) => {
+      const time = start + part * delay / 1000 + i * beat
+      if (plays(4)) sample(piano[key], time, beat, .48)
+      if (plays(5) && i % 2 === 0) sample(key === 3 ? 'flauta-mi' : 'flauta', time, beat * 1.8, .45)
+      if (plays(6) && i % 2 === 0) sample(key === 3 ? 'violino-sol' : 'violino', time, beat * 2, .54)
+      if (plays(7) && (i % 2 === 0 || key === 4)) sample(drums[i % 2], time, beat * .8, .34)
+      if (plays(8) && i % 2) sample('trompete', time, beat * .8, .33)
+      if (plays(10)) sample(key === 3 && buffers.has('xilofone-sol') ? 'xilofone-sol' : 'xilofone', time, beat * .7, .42)
+      if (plays(46) && (i % 2 || key === 2)) pulseHit(46, time, .41)
     })
   }
   return delay
 }
 
+/** @param {number[]} score */
+export function playScore(score) {
+  const size = score.length / 2
+  const start = audio.currentTime + .06
+  for (let pass = 0; pass < 2; pass++) {
+    score.forEach((id, i) => {
+      if (id <= 0) return
+      const beat = pass * size + i % size
+      sample(recording(id), start + beat * pulse / 1000, .74, id === 6 ? 1.15 : .7)
+    })
+  }
+  return start * 1000
+}
+
 /** @param {number[]} keys */
-export function playKeys(keys) {
+export function playKeys(keys, sounds = piano.slice(1)) {
   const start = audio.currentTime + .025
-  keys.forEach((key, i) => sample(piano[key + 1], start + i * .65, .56))
+  keys.forEach((key, i) => sample(sounds[key], start + i * .65, .56))
   return start * 1000
 }
 

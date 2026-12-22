@@ -33,6 +33,7 @@ async function check(engine) {
         constructor(text) { this.text = text }
       } })
       window.tones = []
+      window.starts = []
       window.lengths = []
       const start = AudioBufferSourceNode.prototype.start
       AudioBufferSourceNode.prototype.start = function (...args) {
@@ -40,6 +41,7 @@ async function check(engine) {
         this.when = args[0]
         window.audio = this.context
         window.tones.push(this.buffer)
+        window.starts.push(args[0])
         return start.call(this, ...args)
       }
       const stop = AudioBufferSourceNode.prototype.stop
@@ -241,6 +243,7 @@ async function check(engine) {
     assert.deepEqual(await words(), help)
     for (let attempt = 0; attempt < 2; attempt++) {
       await page.evaluate(() => {
+        window.starts = []
         for (const time of [0, 170, 340]) {
           const tap = new PointerEvent('pointerdown', { isPrimary: true })
           Object.defineProperty(tap, 'timeStamp', { value: 1000 + time })
@@ -248,8 +251,12 @@ async function check(engine) {
         }
       })
       await page.waitForSelector('#pad:disabled')
+      await page.waitForFunction(() => document.getElementById('status').textContent === 'O teu ritmo…')
+      const attemptTimes = await page.evaluate(() => window.starts.slice(3).map(t => Math.round(1000 * (t - window.starts[3]))))
+      assert.deepEqual(attemptTimes, [0, 170, 340])
       await page.waitForSelector('#pad:enabled')
     }
+    assert.match(await page.textContent('#status'), /mesmo tempo entre as batidas/)
     assert.deepEqual(await words(), help)
     await page.tap('#pad:enabled')
     assert.ok(await page.isDisabled('#demo'))
@@ -319,7 +326,9 @@ async function check(engine) {
     await page.tap('#back')
     await page.tap('#settings')
     await page.tap('#adjust summary')
+    await page.evaluate(() => localStorage.setItem('ilha.progress.8.2', '111111111'))
     await page.selectOption('#level8', '2')
+    await page.selectOption('#level9', '2')
     await page.tap('dialog button.gold')
     for (const selector of ['#train', '#path', '#maestro', '#missing']) {
       if (selector === '#missing') {
@@ -339,25 +348,38 @@ async function check(engine) {
         assert.deepEqual(await words(), train)
       }
       if (selector === '#path') {
-        await page.waitForSelector('#answer21:enabled')
+        await page.waitForSelector('#down:enabled')
+        const intro = await words()
         await page.tap('#demo')
-        await page.waitForSelector('#answer21:enabled')
-        const paths = ['Sobe', 'Desce', 'Sobe e desce', 'Desce e sobe']
-        assert.deepEqual((await page.locator('.choice').allTextContents()).map(text => text.trim()), paths)
-        assert.deepEqual(await page.evaluate(() => window.words.slice(-5, -1)), paths)
-        const melody = await words()
-        await page.tap('#answer18')
-        await page.evaluate(() => window.audio.close())
-        await page.tap('#listen.hint:enabled')
-        await page.waitForSelector('#answer18:enabled')
-        assert.deepEqual(await words(), melody)
+        await page.waitForSelector('#down:enabled')
+        assert.deepEqual(await words(), [...intro, intro.at(-1)])
+        await page.tap('#down')
+        assert.ok(await page.isDisabled('#down'))
+        await page.tap('#undo')
+        await page.tap('#same')
+        await page.tap('#same')
+        await page.tap('#same')
+        await page.tap('#same')
+        await page.tap('#confirmPath')
+        await page.waitForSelector('#down:enabled')
+        assert.equal(await page.textContent('#status'), 'Corrige a nota marcada.')
         await page.evaluate(() => { window.tones = [] })
-        await page.tap('#listen')
-        await page.waitForSelector('#answer18:enabled')
-        assert.equal(await page.evaluate(() => window.tones.length), 3)
+        await interruptAndReplay('#listen', '#listen.playing')
+        await page.waitForSelector('#down:enabled')
+        assert.equal(await page.evaluate(() => window.tones.length), 10)
+        for (const id of ['down', 'same', 'same', 'up']) await page.tap('#' + id)
+        await page.tap('#mine')
+        await page.waitForSelector('#confirmPath:enabled')
+        await page.tap('#confirmPath')
+        await page.waitForSelector('.won')
+        assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.8.2')), '111111111')
+        assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.20.2')), '0')
       }
       if (selector === '#missing') {
-        for (const answer of [5, 6]) {
+        assert.match((await words()).at(-1), /saiu ou entrou/)
+        for (const answer of [7, 6]) {
+          await page.waitForSelector('#answer' + answer + ':enabled')
+          assert.equal(await page.textContent('#game h2'), answer === 7 ? 'Quem desapareceu?' : 'Quem entrou?')
           await page.tap('#answer' + answer + ':enabled')
           assert.equal(await page.textContent('#status'), 'Muito bem!')
         }

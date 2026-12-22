@@ -103,13 +103,14 @@ async function check(engine) {
           assert.deepEqual(await page.evaluate(() => window.lights), [2, 1, 3])
         }
       }
-      const keys = i === 2 ? [2, 1, 2] : await page.evaluate(() => window.lights.slice(-3))
+      const keys = i === 2 ? [2, 1, 1] : await page.evaluate(() => window.lights.slice(-3))
       patterns.add(keys.join())
       for (const n of keys) await page.tap('#keys button:nth-child(' + n + '):enabled')
       await page.waitForSelector('#keys button:disabled, #again')
       await page.evaluate(() => { window.lights = [] })
     }
     assert.equal(patterns.size, 7)
+    assert.ok([...patterns].some(keys => /([123]),\1/.test(keys)))
     await page.evaluate(() => { window.lights = [] })
     await page.tap('#again')
     await page.waitForSelector('#keys .key:enabled')
@@ -289,8 +290,8 @@ async function check(engine) {
     await page.waitForSelector('#keys button:enabled')
     assert.equal(await page.evaluate(() => localStorage.getItem('ilha.earned.12')), null)
     assert.deepEqual(await page.evaluate(() => window.lights), [])
-    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.recent.12')), '10')
-    for (const n of [2, 1]) await page.tap('#keys button:nth-child(' + n + '):enabled')
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.recent.12')), '01')
+    for (const n of [1, 2]) await page.tap('#keys button:nth-child(' + n + '):enabled')
     await page.waitForSelector('.won')
     await page.tap('#back')
     assert.equal(await page.evaluate(() => localStorage.getItem('ilha.earned.12')), '1')

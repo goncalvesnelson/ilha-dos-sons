@@ -220,18 +220,24 @@ test('O comboio muda a posição dos sons sem mudar a sua quantidade a partir do
   }
 })
 
-test('A melodia e a banda apresentam duas, três ou quatro opções distintas', () => {
-  assert.notDeepEqual(question(9, 0, 1, 0).choices, question(9, 0, 2, 0).choices)
-  for (const game of [8, 9]) {
-    for (const level of [0, 1, 2, 3]) {
-      const size = Math.min(4, level + 2)
-      for (let i = 0; i < size; i++) {
-        const { choices, answer } = question(game, level, i, i, 3)
-        assert.equal(new Set(choices).size, size)
-        assert.equal(choices[i], answer)
-        assert.ok(choices.every(n => game === 8 ? n >= 18 && n <= 21 : n >= 4 && n <= 7))
-      }
+test('No Fácil, a melodia sobe ou desce. A banda varia o músico e a frase.', () => {
+  for (const index of [0, 1]) {
+    const { choices, answer } = question(8, 0, 0, index)
+    assert.deepEqual(choices, [18, 19])
+    assert.equal(choices[index], answer)
+  }
+  for (const level of [0, 1, 2, 3]) {
+    const size = Math.min(4, level + 2)
+    const musicians = new Set()
+    for (let n = 0; n < 7; n++) {
+      const index = n % size
+      const { choices, answer, base } = question(9, level, n, index, n)
+      assert.equal(new Set(choices).size, size)
+      assert.equal(choices[index], answer)
+      assert.equal(base, n)
+      musicians.add(answer)
     }
+    assert.deepEqual(musicians, new Set([4, 5, 6, 7, 8, 10, 46]))
   }
 })
 

@@ -28,8 +28,8 @@ O jogo começa no nível médio. A roda dentada permite escolher a dificuldade g
 | Que som é este? | 2 fontes sonoras | 3 fontes sonoras | 4 fontes sonoras | 4 fontes sonoras, até 1 segundo |
 | Desenha o ritmo | 2 ou 3 pulsações | 3 ou 4 pulsações, com ou sem pausa | 5 pulsações, com ou sem pausa | 6 pulsações, com ou sem pausa |
 | Comboio dos ritmos | 2 ou 3 pulsações | 3 ou 4 pulsações | 5 pulsações | 6 pulsações |
-| Caminho da melodia | «Sobe» ou «Desce» | Acrescenta «Sobe e desce» | Acrescenta «Desce e sobe» | 4 caminhos com intervalos menores |
-| Quem desapareceu? | 2 músicos | 3 músicos | 4 músicos | 4 músicos num trecho mais curto |
+| Caminho da melodia | «Sobe» ou «Desce» | Desenhar 4 notas | Desenhar 5 notas mais próximas | Desenhar 5 notas de flauta ou trompete |
+| Quem desapareceu? | 2 músicos | 3 músicos | 4 músicos, com entradas e saídas | 4 músicos num trecho mais curto, com entradas e saídas |
 | O maestro | 2 lugares | 3 lugares | 4 lugares | 5 lugares |
 | Memória musical | 2 notas | 3 notas | 4 notas | 5 notas |
 | Forte ou fraco | Contraste grande | Contraste médio | Contraste menor | Contraste mais subtil |
@@ -50,7 +50,7 @@ Em **Grave ou agudo**, cada animal apresenta uma só nota. Na pergunta, ouvem-se
 
 Em **Lento ou rápido**, ouve duas versões da mesma melodia. Escolhe a tartaruga se a segunda for mais lenta ou o coelho se for mais rápida. O jogo escolhe uma das sete melodias para cada pergunta, sem repetir nenhuma na ronda.
 
-Em **Ritmo**, a criança escolhe quando começa. Pode tocar um pouco mais depressa ou mais devagar se mantiver as proporções entre as batidas. Se parar a meio durante dois segundos, o jogo volta a tocar o ritmo. Experimentem também bater palmas juntos.
+Em **Ritmo**, a criança escolhe quando começa. Pode tocar um pouco mais depressa ou mais devagar se mantiver as proporções entre as batidas. Se parar a meio durante dois segundos, o jogo volta a tocar o ritmo. Se errar, ouve primeiro o que tocou e depois o modelo mais devagar. Os pontos acompanham as duas versões. O jogo usa apenas os tempos dos toques. Experimentem também bater palmas juntos.
 
 Em **Desenha o ritmo**, ouve o ritmo. Cada caixa representa uma pulsação. Escolhe **Um longo** para um som longo ou **Dois curtos** para dois sons curtos. Para «1 e 2 e 3», escreve `━━ ━━ | ━━ ━━ | ━━━━━`. Toca numa caixa para corrigir. **Ouvir** repete o original. **O meu ritmo** toca o que escreveste.
 
@@ -71,17 +71,17 @@ No **Comboio dos ritmos**, ouve duas sequências na mesma nota. Decide se são i
 
 Em **Ouvido musical**, **Desenha o ritmo** e **Comboio dos ritmos**, o nível fácil usa a flauta. A partir do médio, a flauta e o trompete variam entre perguntas. Os exemplos, a pergunta, as repetições e a resposta da criança usam o mesmo instrumento. Se faltar uma gravação do trompete, a flauta permite continuar.
 
-Em **Caminho da melodia**, segue as três notas da esquerda para a direita. O jogo usa o piano nos primeiros três níveis. No avançado, alterna entre a flauta e o trompete quando as gravações estão disponíveis. Escolhe a linha que acompanha as notas.
+Em **Caminho da melodia**, escolhe no Fácil se as três notas sobem ou descem. A partir do Médio, a primeira nota já está marcada. Completa o caminho com **Sobe**, **Fica** ou **Desce**. **Fica** repete a nota anterior. A seta curva apaga a última nota. Toca em **O meu caminho** para ouvir o desenho antes de confirmar. Com as dicas ativas, o jogo marca a primeira nota a corrigir. Após dois erros, mostra o caminho ao tocar. O progresso distingue as escolhas dos desenhos. Os dados das escolhas anteriores continuam disponíveis. Só os desenhos contam para a subida a partir do Médio.
 
-Em **Quem desapareceu?**, ouve a banda duas vezes. No Fácil, a dupla de músicos muda de pergunta para pergunta. A segunda vez, um músico fica em silêncio. Escolhe o instrumento que falta.
+Em **Quem desapareceu?**, ouve duas vezes o mesmo trecho e escolhe o músico que deixou de tocar. No Difícil e no Avançado, a pergunta seguinte pede que identifiques quem entrou. A banda varia entre piano, flauta, violino, tambor, trompete, xilofone e bongó. Há sete trechos. Se faltar uma gravação adicional, os quatro músicos iniciais permitem jogar.
 
-Em **O maestro**, toca nos instrumentos para escolher a ordem dos músicos. Toca num lugar para trocar o instrumento. Podes repetir o mesmo instrumento. Ouve a composição e escolhe **Terminar**. Este jogo não tem respostas certas ou erradas.
+Em **O maestro**, preenche a primeira linha com músicos ou pausas. Toca num **+** para juntar um segundo músico na mesma pulsação. Para trocar um músico, toca no lugar e escolhe outro instrumento ou **Pausa**. Cada coluna corresponde a uma pulsação. **Ouvir** toca a música duas vezes. Experimenta juntar um tambor à flauta ou deixar uma coluna em silêncio. Este jogo não tem respostas certas ou erradas.
 
 No segundo mapa, o coala apresenta o **Desafio musical**. A ronda usa a dificuldade geral e tem sempre oito perguntas. Três avaliam a altura, três a duração e duas combinam ambas. Há quatro pares iguais e quatro diferentes.
 
-A criança pode repetir o som. O botão **?** repete a instrução e a pergunta. O desafio aceita a primeira resposta sem dar pistas. No fim, mostra os acertos por competência. Toca num visto verde ou numa seta laranja para ouvir e ver os exemplos. Os resultados desaparecem ao sair ou iniciar outro desafio.
+A criança pode repetir o som. O botão **?** repete a instrução e a pergunta. O desafio aceita a primeira resposta sem dar pistas. No fim, mostra os acertos por competência. Toca num visto verde ou numa seta laranja para ouvir e ver os exemplos. Se houver erros, o botão **Treinar** abre três perguntas de «Ouvido musical» na área com menor proporção de acertos. Em caso de empate, aparece a primeira dessas áreas na lista. O treino usa o nível e a progressão habituais dessa área. O desafio não conta para a progressão. Os resultados desaparecem ao sair ou iniciar outro desafio.
 
-Em **Memória musical**, ouve o piano e toca as notas pela mesma ordem. As teclas sobem do grave para o agudo. No Fácil, podes ouvir duas notas iguais. O jogo sorteia entre quatro sequências. Em todos os níveis, guarda a última sequência no dispositivo para evitar repetições imediatas ao reabrir o jogo. A partir do nível médio, cada pergunta da ronda apresenta uma sequência diferente. Com **Dicas visuais** ativas, cada tecla acende quando a nota toca. Desliga as dicas para treinar só pelo ouvido. O botão **?** mostra sempre a sequência. Se o som parar, toca em **Ouvir outra vez** para repetir a mesma sequência sem penalização.
+Em **Memória musical**, ouve o piano e toca as notas pela mesma ordem. As teclas sobem do grave para o agudo. No Fácil, podes ouvir duas notas iguais. O jogo sorteia entre quatro sequências. Em todos os níveis, guarda a última sequência no dispositivo para evitar repetições imediatas ao reabrir o jogo. A partir do nível médio, cada pergunta da ronda apresenta uma sequência diferente. Em cada grupo de três perguntas, uma sequência tem duas notas iguais seguidas. Com **Dicas visuais** ativas, cada tecla acende quando a nota toca. Desliga as dicas para treinar só pelo ouvido. O botão **?** mostra sempre a sequência. Se o som parar, toca em **Ouvir outra vez** para repetir a mesma sequência sem penalização.
 
 Em **Forte ou fraco**, o piano toca a mesma nota duas vezes. A intensidade intermédia pode ser mais forte ou mais fraca do que a primeira. Compara a intensidade do segundo som com a do primeiro.
 
