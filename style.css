@@ -468,6 +468,7 @@ dialog button { margin-top: .65rem }
 }
 #pulse #pad.playingBeat { background: var(--glow) }
 #pulse .picture { width: 88%; margin: 6%; pointer-events: none }
+#pulse .orchestra { border-radius: 50% }
 #pulse #pad.lit .picture { transform: scale(.91) }
 #pad.guide::before {
   content: '';

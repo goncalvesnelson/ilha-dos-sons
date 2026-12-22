@@ -87,7 +87,9 @@ Em **Forte ou fraco**, o piano toca a mesma nota duas vezes. A intensidade inter
 
 Em **Vozes**, ouve um excerto cantado sem instrumentos. Escolhe uma pessoa ou um grupo. Podes ouvir o canto mesmo com a narração desligada.
 
-Em **Pulsação**, ouve quatro batidas de tambor. O tambor fica verde um pouco antes de começares. Entra na batida seguinte e acompanha as oito batidas. Toca uma vez por batida. A velocidade mantém-se durante a pergunta e muda na pergunta seguinte. O anel aproxima-se do tambor até à próxima batida. Cada visto verde marca um acerto. Com as pistas desligadas, o anel só acompanha a demonstração a partir do nível médio.
+Em **Pulsação**, ouve quatro batidas. Quando o fundo do instrumento ficar verde, entra na batida seguinte. Acompanha as oito batidas, uma de cada vez. O anel aproxima-se do instrumento até à próxima batida. Cada visto verde marca um acerto. Com as pistas desligadas, o anel só acompanha a demonstração a partir do nível médio.
+
+A pulsação mantém-se regular durante cada pergunta. O jogo alterna entre andamentos lentos, moderados e rápidos. A primeira batida de cada grupo de duas, três ou quatro soa mais forte. Toca também nas batidas mais fracas. O jogo alterna entre as gravações disponíveis de tambor, bongó, triângulo e xilofone. **Ouvir outra vez** repete a mesma pergunta.
 
 Podem bater palmas juntos, mas só os toques no ecrã contam. O jogo não usa o microfone. Os níveis fácil e médio dão mais margem para tocar um pouco antes ou depois da batida. Os níveis difícil e avançado usam a mesma margem de tempo. O avançado exige que a criança acerte todas as batidas. O intervalo médio entre batidas deve ficar dentro de uma margem de 16% do intervalo pedido. O jogo desconta batidas saltadas ao calcular a média. Também verifica se os toques seguem regularmente outro andamento. Se houver atraso com auscultadores sem fios, experimenta o altifalante do dispositivo.
 

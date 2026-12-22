@@ -11,11 +11,21 @@ async function check(engine) {
     await page.addInitScript(() => {
       Math.random = () => 0
       const start = AudioBufferSourceNode.prototype.start
+      const stop = AudioBufferSourceNode.prototype.stop
+      const gain = AudioParam.prototype.setValueAtTime
       window.notes = []
+      AudioParam.prototype.setValueAtTime = function (value, when) {
+        window.volume = value
+        return gain.call(this, value, when)
+      }
+      AudioBufferSourceNode.prototype.stop = function (when) {
+        window.notes.at(-1).end = when
+        return stop.call(this, when)
+      }
       AudioBufferSourceNode.prototype.start = function (when) {
         window.audio = this.context
         window.lastSound = this.buffer
-        window.notes.push({ when, duration: this.buffer.duration })
+        window.notes.push({ when, duration: this.buffer.duration, volume: window.volume })
         return start.call(this, when)
       }
     })
@@ -204,7 +214,7 @@ async function check(engine) {
     await page.waitForSelector('#lights .lit')
     assert.equal(await page.locator('#lights i:visible').count(), 4)
     assert.equal(await page.evaluate(() => window.notes.length), 12)
-    assert.ok(await page.evaluate(() => window.notes.every(note => note.duration < 1)))
+    assert.ok(await page.evaluate(() => window.notes.every(note => note.end - note.when < .3)))
     await page.waitForSelector('#pad.active:enabled')
     await page.evaluate(() => window.audio.suspend())
     await page.waitForSelector('#listen.hint:enabled')
@@ -218,8 +228,9 @@ async function check(engine) {
     await page.waitForSelector('#pad:enabled')
     await page.evaluate(() => {
       const first = window.notes[4].when
+      const gap = 1000 * (first - window.notes[3].when)
       for (let i = 0; i < 8; i++) {
-        const delay = 1000 * (first - window.audio.currentTime) + i * 650 + 245
+        const delay = 1000 * (first - window.audio.currentTime) + (i + .35) * gap
         setTimeout(() => document.getElementById('pad').click(), delay)
       }
     })
@@ -324,26 +335,55 @@ async function check(engine) {
     await page.tap('#more')
     await page.evaluate(() => { window.notes = [] })
     await page.tap('#beat')
-    await page.waitForSelector('#lights .lit')
-    const lead = await page.evaluate(() => new Promise(resolve => {
-      const pad = document.getElementById('pad')
-      const observer = new MutationObserver(() => {
-        if (!pad.classList.contains('active')) return
-        observer.disconnect()
-        const first = window.notes[4].when
-        const gap = first - window.notes[3].when
-        resolve(1000 * (first - window.audio.currentTime))
-        setTimeout(() => pad.click(), 300)
-        for (let i = 1; i < 8; i++) {
-          setTimeout(() => pad.click(), 1000 * (first + i * gap - window.audio.currentTime))
-        }
-      })
-      observer.observe(pad, { attributes: true, attributeFilter: ['class'] })
-    }))
-    assert.ok(lead > 200 && lead <= 301, 'Antecedência do sinal verde em ms: ' + lead)
-    await page.waitForSelector('.won')
-    assert.equal(await page.locator('#lights .hit').count(), 8)
-    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.15.3')), '1')
+    const tempos = []
+    const accents = []
+    const instruments = []
+    const recordings = []
+    for (let round = 1; round <= 3; round++) {
+      await page.waitForSelector('#lights .lit')
+      const notes = await page.evaluate(() => window.notes)
+      const gap = Math.round(1000 * (notes[1].when - notes[0].when))
+      const accent = notes.findIndex((note, i) => i > 0 && note.volume === notes[0].volume)
+      assert.equal(notes.length, 12)
+      assert.ok([2, 3, 4].includes(accent))
+      for (const [i, note] of notes.entries()) {
+        assert.equal(Math.round(1000 * (note.when - notes[0].when)), i * gap)
+        assert.equal(note.volume, notes[i % accent ? 1 : 0].volume)
+        assert.equal(note.duration, notes[0].duration)
+        assert.ok(note.end - note.when < .3)
+      }
+      assert.ok(notes[0].volume > notes[1].volume)
+      tempos.push(gap)
+      accents.push(accent)
+      instruments.push(await page.getAttribute('#pad', 'aria-label'))
+      recordings.push(notes[0].duration)
+      const lead = await page.evaluate(() => new Promise(resolve => {
+        const pad = document.getElementById('pad')
+        const observer = new MutationObserver(() => {
+          if (!pad.classList.contains('active')) return
+          observer.disconnect()
+          const first = window.notes[4].when
+          const gap = first - window.notes[3].when
+          resolve(1000 * (first - window.audio.currentTime))
+          setTimeout(() => pad.click(), 300)
+          for (let i = 1; i < 8; i++) {
+            setTimeout(() => pad.click(), 1000 * (first + i * gap - window.audio.currentTime))
+          }
+        })
+        observer.observe(pad, { attributes: true, attributeFilter: ['class'] })
+      }))
+      assert.ok(lead > 200 && lead <= 301, 'Antecedência do sinal verde em ms: ' + lead)
+      await page.waitForSelector('.won:nth-child(' + round + ')')
+      assert.equal(await page.locator('#lights .hit').count(), 8)
+      assert.equal(await page.evaluate(() => window.notes[12].duration), notes[0].duration)
+      await page.evaluate(() => { window.notes = [] })
+    }
+    tempos.sort((a, b) => a - b)
+    assert.ok(tempos[1] - tempos[0] >= 100 && tempos[2] - tempos[1] >= 100)
+    assert.equal(new Set(accents).size, 3)
+    assert.equal(new Set(instruments).size, 3)
+    assert.equal(new Set(recordings).size, 3)
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.15.3')), '111')
     await page.tap('#back')
     await page.tap('#voices')
     await page.waitForSelector('#answer39:enabled')

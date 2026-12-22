@@ -1,4 +1,4 @@
-import { binaryOrder, inTime, pulseBeat, playPulse, audioTime, playKeys, games, names, rests, bandParts, pairFor, order, question, matches, prepare, resetAudio, audioRemaining, audioInterrupted, comparison, example, comparePair, compareRhythms, listenToBand, playBeats, drum, chime, noteGap, rhythms, dictations, playStrokes, pulse } from './music.js'
+import { binaryOrder, inTime, pulseBeat, pulseHit, playPulse, audioTime, playKeys, games, names, rests, bandParts, pairFor, order, question, matches, prepare, resetAudio, audioRemaining, audioInterrupted, comparison, example, comparePair, compareRhythms, listenToBand, playBeats, drum, chime, noteGap, rhythms, dictations, playStrokes, pulse } from './music.js'
 
 /** @param {string} id */
 function element(id) {
@@ -483,8 +483,10 @@ async function start(i = 0, selected = i) {
     if (patterns[sequence[0]].join('') === previous) {
       sequence = sequence.map(index => (index + 1) % patterns.length)
     }
-  } else if (i === 15) sequence = order(7, length)
-  else if (i === 3 || i === 6) sequence = order(size, length)
+  } else if (i === 15) {
+    sequence = order(3, length, recent[i][0])
+    variations = order(3, length, recent[i][1])
+  } else if (i === 3 || i === 6) sequence = order(size, length)
   else if (i === challenge) sequence = binaryOrder(8, recent[challenge])
   else if (size === 2) sequence = binaryOrder(length, recent[exercise])
   else if (length < size) sequence = order(size, length)
@@ -521,6 +523,10 @@ async function start(i = 0, selected = i) {
       timbres = sounds.map((index, n) => instruments[selected === 4 && !earLevels[n % 3] ? 0 : index])
     }
     if (i === 2) group = available.groups[Math.floor(Math.random() * available.groups.length)]
+    if (i === 15) {
+      const last = available.pool.indexOf(recent[i][2])
+      availableSounds = order(available.pool.length, length, last).map(index => available.pool[index])
+    }
     if (i === 5) {
       availableSounds = available.pool
       const starts = available.groups
@@ -1310,18 +1316,17 @@ function memory() {
 }
 
 function followPulse() {
-  const gaps = [
-    [850, 800, 840, 810, 830, 820, 825],
-    [750, 650, 730, 670, 710, 690, 700],
-    [600, 520, 585, 535, 570, 550, 560]
-  ]
-  const gap = gaps[Math.min(level, 2)][sequence[round]]
+  const gaps = [[940, 790, 640], [900, 720, 560], [880, 680, 520]]
+  const gap = gaps[Math.min(level, 2)][sequence[round]] + Math.floor(round / 3) * 20
+  const accent = variations[round] + 2
+  const instrument = availableSounds[round]
+  recent[game] = [sequence[round], variations[round], instrument]
   stage.innerHTML = `
     <div class="progress">${progress()}</div>
     <h2>${games[game]}</h2>
     <p id="status" role="status">${instruction()}</p>
     <div class="choices count0" id="pulse">
-      <button id="pad" aria-label="Tambor">${picture(7)}</button>
+      <button id="pad" aria-label="${names[instrument]}">${picture(instrument)}</button>
       <div id="lights" aria-hidden="true">${('<i>' + icon('check') + '</i>').repeat(8)}</div>
     </div>
     <div class="actions">
@@ -1337,7 +1342,7 @@ function followPulse() {
     lights.forEach(light => light.classList.remove('hit'))
     status('Ouve quatro batidas…')
     function begin() {
-      start = playPulse(gap) + 4 * gap
+      start = playPulse(gap, accent, instrument) + 4 * gap
       let lastBeat = -5
       followAudio(audioTime(), () => {
         const time = audioTime() - start
@@ -1389,7 +1394,7 @@ function followPulse() {
     element('demo').removeAttribute('disabled')
     if (taps.length > 8) return status('Toca uma vez por batida.')
     const hits = stage.querySelectorAll('#lights .hit').length
-    status(hits >= 5 + level ? 'Segue o andamento do tambor.' : 'Ouve e tenta outra vez!')
+    status(hits >= 5 + level ? 'Mantém a pulsação.' : 'Ouve e tenta outra vez!')
   }
   function strike() {
     if (!ready || audioInterrupted()) return
@@ -1398,7 +1403,7 @@ function followPulse() {
     taps.push(time)
     const beat = pulseBeat(time, gap, level)
     if (beat >= 0) lights[beat].classList.add('hit')
-    drum(1)
+    pulseHit(instrument)
     pad.classList.add('lit')
     later(140, () => pad.classList.remove('lit'))
   }

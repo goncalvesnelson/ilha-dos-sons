@@ -29,6 +29,7 @@ const trumpet = ['trompete', 'trompete-fa', 'trompete-la']
 const otherSounds = ['tuba', 'clarinete', 'pratos', 'guizos', 'relogio', 'comboio', 'tesoura', 'aspirador']
 const voiceCounts = [4, 3, 2, 2]
 const drums = ['tambor', 'tambor2']
+const percussion = [7, 46, 11, 10]
 export const bandParts = instruments.slice(0, 4)
 const pitchPairs = [
   [[0, 3], [3, 6]],
@@ -65,7 +66,7 @@ const shortLengths = [.24, .33, .42, .52]
 const longLength = .67
 
 /** @param {number} size @param {number} count */
-export function order(size, count) {
+export function order(size, count, last = -1) {
   if (size < 1) return []
   const result = []
   while (result.length < count) {
@@ -77,7 +78,7 @@ export function order(size, count) {
       values[i] = values[j]
       values[j] = previous
     }
-    if (size > 1 && values[0] === result.at(-1)) values.reverse()
+    if (size > 1 && values[0] === (result.at(-1) ?? last)) values.reverse()
     result.push(...values)
   }
   return result.slice(0, count)
@@ -271,7 +272,7 @@ export async function prepare(game, level, durationOnly) {
     level === 3 ? flute : piano, piano.slice(2, 5), instruments, drums, durationOnly ? ['flauta'] : flute, sources.map(recording), ['flauta'],
     ['flauta'], level === 3 ? flute : piano, band, bandParts, [], piano, piano,
     [1, voiceCounts[level]].flatMap(count => [0, 1, 2, 3].map(i => 'canto-' + count + '-' + i)),
-    drums
+    percussion.map(recording)
   ]
   /** @param {string} name */
   async function load(name) {
@@ -289,7 +290,7 @@ export async function prepare(game, level, durationOnly) {
   const needed = sounds[game].filter(name => !optional.includes(name))
   const extras = Promise.allSettled(optional.map(load))
   const downloads = needed.map(load)
-  if (game === 2 || game === 5) await Promise.allSettled(downloads)
+  if (game === 2 || game === 5 || game === 15) await Promise.allSettled(downloads)
   else await Promise.all(downloads)
   if (vary || game === 2 || game === 5) await extras
   const hasHarp = buffers.has('harpa') || buffers.has('harpa-la')
@@ -301,7 +302,9 @@ export async function prepare(game, level, durationOnly) {
     }
     if (!groups.length) throw new Error('instrumentos')
   }
-  const pool = (level === 3 ? advancedSources : sources).filter(id => id === 9 ? hasHarp : buffers.has(recording(id)))
+  const candidates = game === 15 ? percussion : level === 3 ? advancedSources : sources
+  const pool = candidates.filter(id => id === 9 ? hasHarp : buffers.has(recording(id)))
+  if (game === 15 && !pool.length) throw new Error('percussão')
   if (game === 5 && pool.length >= Math.min(4, level + 2)) {
     for (let i = 0; i < pool.length; i++) {
       const { choices } = question(game, level, 0, 0, i, false, pool)
@@ -519,11 +522,19 @@ export function playKeys(keys) {
   return start * 1000
 }
 
-/** @param {number} gap */
-export function playPulse(gap) {
+/** @param {number} instrument */
+export function pulseHit(instrument, time = audio.currentTime, volume = .3) {
+  const name = recording(instrument)
+  const gain = name === 'triangulo' ? 1.6 : name === 'bongo' ? 1.4 : name === 'xilofone' ? 1.1 : 1
+  // A segunda batida da gravação do bongó começa aos 300 ms.
+  sample(name, time, .27, volume * gain)
+}
+
+/** @param {number} gap @param {number} accent @param {number} instrument */
+export function playPulse(gap, accent, instrument) {
   const start = audio.currentTime + .1
   for (let i = 0; i < 12; i++) {
-    sample(drums[0], start + i * gap / 1000, .35, i % 4 ? .66 : .88)
+    pulseHit(instrument, start + i * gap / 1000, i % accent ? .46 : .88)
   }
   return start * 1000
 }
