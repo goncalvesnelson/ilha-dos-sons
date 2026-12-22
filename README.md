@@ -131,7 +131,7 @@ Ao iniciar o primeiro jogo, o navegador tenta usar o modo de reprodução de mú
 
 Para procurar uma versão nova, toca na seta circular junto ao altifalante no mapa. A atualização mantém as definições. Se ainda vires a versão sem a seta, abre o jogo com rede, espera que carregue e volta a abrir.
 
-Se ainda vires imagens antigas, escolhe **Definições → Limpar cache**. O jogo substitui os ficheiros locais e elimina os que já não usa. Depois, toca em **Guardar** para recarregar o jogo. Se a transferência falhar, conservas a cópia anterior.
+Se ainda vires imagens antigas, escolhe **Definições → Limpar cache**. O jogo substitui os ficheiros locais e elimina os que já não usa. Depois, toca em **Guardar** para recarregar o jogo. Se faltarem ficheiros, o jogo avisa. As gravações opcionais podem voltar a descarregar quando recuperares a ligação.
 
 A voz dá a primeira instrução de cada ronda. Toca em **?** para ouvir a ajuda. As repetições e as pistas automáticas usam os sons do jogo sem narração. O botão do altifalante controla apenas a voz.
 

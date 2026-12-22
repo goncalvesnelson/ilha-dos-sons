@@ -89,7 +89,14 @@ async function check(engine) {
     assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.12.1')), '111111100')
     await page.evaluate(() => { window.lights = [] })
     await page.tap('#listen')
+    await page.waitForSelector('#keys .lit')
+    const box = await page.locator('#keys button:last-child').boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
     await page.waitForSelector('#keys button:enabled')
+    await page.mouse.up()
+    assert.ok(await page.isEnabled('#keys button:last-child'))
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.12.1')), '111111100')
     assert.deepEqual(await page.evaluate(() => window.lights), [1, 2, 1])
     const patterns = new Set()
     for (let i = 0; i < 7; i++) {
@@ -106,6 +113,7 @@ async function check(engine) {
       const keys = i === 2 ? [2, 1, 1] : await page.evaluate(() => window.lights.slice(-3))
       patterns.add(keys.join())
       for (const n of keys) await page.tap('#keys button:nth-child(' + n + '):enabled')
+      if (!i) assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.12.1')), '1111111001')
       await page.waitForSelector('#keys button:disabled, #again')
       await page.evaluate(() => { window.lights = [] })
     }
@@ -228,19 +236,47 @@ async function check(engine) {
     await page.tap('#listen')
     await page.waitForSelector('#pad:enabled')
     await page.evaluate(() => {
-      const first = window.notes[4].when
-      const gap = 1000 * (first - window.notes[3].when)
-      for (let i = 0; i < 8; i++) {
-        const delay = 1000 * (first - window.audio.currentTime) + (i + .35) * gap
-        setTimeout(() => document.getElementById('pad').click(), delay)
+      const beats = window.notes.slice(4, 12)
+      const pad = document.getElementById('pad')
+      window.offsets = []
+      function strike() {
+        if (pad.disabled) return
+        const elapsed = window.audio.currentTime - beats[window.offsets.length].when
+        if (elapsed >= 0) {
+          window.offsets.push(Math.round(1000 * elapsed))
+          pad.click()
+        }
+        if (window.offsets.length < beats.length) requestAnimationFrame(strike)
       }
+      strike()
     })
     await page.waitForSelector('#lights .hit')
     assert.equal(await page.locator('#lights i:visible').count(), 8)
-    await page.waitForSelector('.won')
-    assert.equal(await page.locator('#lights .hit').count(), 8)
-    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.15.1')), '1')
+    await page.waitForSelector('#lights i:last-child.hit, #listen.hint, .won')
+    assert.equal(await page.locator('#lights .hit').count(), 8,
+      'Atrasos dos toques em ms: ' + await page.evaluate(() => window.offsets.join(', ')))
     await page.tap('#back')
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.15.1')), '1')
+    await page.evaluate(() => { window.notes = [] })
+    await page.tap('#beat')
+    await page.waitForSelector('#pad:enabled')
+    const hits = await page.evaluate(() => {
+      const first = window.notes[4].when
+      const gap = first - window.notes[3].when
+      let time = first
+      Object.defineProperty(window.audio, 'currentTime', { configurable: true, get: () => time })
+      for (let i = 0; i < 7; i++) {
+        time = first + i * gap
+        document.getElementById('pad').click()
+      }
+      time = first + 7.5 * gap
+      const count = document.querySelectorAll('#lights .hit').length
+      document.getElementById('back').click()
+      delete window.audio.currentTime
+      return count
+    })
+    assert.equal(hits, 7)
+    assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.15.1')), '11')
     await page.tap('#settings')
     assert.ok(await page.isChecked('#auto'))
     await page.tap('#history summary')

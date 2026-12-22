@@ -16,12 +16,34 @@ async function check(engine) {
       window.soundEnd = 0
       Object.defineProperty(window, 'speechSynthesis', { value: {
         cancel() {},
-        getVoices() { return [] },
+        getVoices() {
+          if (window.voiceFailure) throw new Error('Vozes indisponíveis')
+          return []
+        },
         async speak(utterance) {
           window.words.push(utterance.text)
           if (window.audio && window.audio.currentTime < window.soundEnd) window.overlaps.push(utterance.text)
           if (window.hold) return
-          if (window.audio && utterance.text.startsWith('Ouve as notas.')) {
+          if (utterance.text === 'O segundo som é mais forte ou mais fraco?') {
+            this.speaking = true
+            utterance.onstart()
+            await window.audio.suspend()
+            await new Promise(resolve => setTimeout(resolve, 3000))
+            this.speaking = false
+            await window.audio.resume()
+          }
+          if (window.delayHelp) {
+            window.delayHelp = false
+            const audio = window.audio
+            await audio.suspend()
+            const resume = audio.resume.bind(audio)
+            audio.resume = async () => {
+              await new Promise(resolve => setTimeout(resolve, 150))
+              audio.dispatchEvent(new Event('statechange'))
+              delete audio.resume
+              await resume()
+            }
+          } else if (window.audio && utterance.text.startsWith('Ouve as notas.')) {
             await window.audio.suspend()
             await new Promise(resolve => setTimeout(resolve, 150))
             await window.audio.resume()
@@ -116,9 +138,19 @@ async function check(engine) {
       }
     })
     await page.route('**/piano-C6.mp3', route => route.abort())
-    await page.evaluate(() => { window.hold = true })
+    await page.evaluate(() => {
+      window.hold = true
+      const request = window.fetch
+      window.fetch = (...args) => {
+        if (args[0] === 'assets/piano.mp3' && window.hold) window.loadingDuringSpeech = true
+        return request(...args)
+      }
+      document.addEventListener('click', () => { window.wordsAtClick = window.words.length }, { once: true })
+    })
     await page.tap('#speed')
-    await page.waitForFunction(() => window.words.length === 1)
+    assert.equal(await page.evaluate(() => window.wordsAtClick), 1)
+    assert.equal(await page.evaluate(() => window.loadingDuringSpeech), true)
+    assert.equal(await page.evaluate(() => window.starts.length), 0)
     await page.tap('#sound')
     await page.waitForSelector('#answer2:enabled')
     await page.evaluate(() => { window.hold = false })
@@ -133,6 +165,18 @@ async function check(engine) {
     await page.waitForSelector('#answer3:enabled')
     assert.deepEqual((await words()).slice(1), ['Lento', 'Rápido', 'A segunda melodia é mais lenta ou mais rápida?'])
     await page.tap('#back')
+    await page.tap('#more')
+    await page.tap('#more')
+    await page.evaluate(() => { window.hold = true })
+    await page.tap('#memory')
+    await page.waitForSelector('#keys .lit', { timeout: 3500 })
+    await page.evaluate(() => { window.hold = false })
+    await page.tap('#back')
+    await page.tap('#dynamics')
+    await page.waitForSelector('#answer36:enabled', { timeout: 7000 })
+    await page.tap('#back')
+    await page.tap('#previous')
+    await page.tap('#previous')
     await page.unroute('**/piano-C6.mp3')
     for (const selector of ['#pitch', '#instruments', '#ear', '#animals', '#challenge']) {
       if (selector === '#challenge') await page.tap('#more')
@@ -185,6 +229,10 @@ async function check(engine) {
     await page.tap('#answer27')
     await page.waitForSelector('#answer26:enabled')
     assert.ok(await page.evaluate(() => window.tones.at(-1) !== window.first && window.tones.at(-2) === window.tones.at(-1)))
+    await page.tap('#back')
+    await page.tap('#ear')
+    await page.tap('#lengths')
+    await page.waitForSelector('#answer16:enabled')
     await page.tap('#back')
     await page.unroute('**/flauta-mi.mp3')
     await page.tap('#ear')
@@ -278,6 +326,7 @@ async function check(engine) {
     assert.equal(await page.locator('#listen.playing').count(), 0)
     await delayResume()
     await page.tap('#listen')
+    await page.evaluate(() => window.audio.dispatchEvent(new Event('statechange')))
     await page.waitForSelector('#long:enabled')
     assert.ok(await page.evaluate(() => window.soundEnd <= window.audio.currentTime))
     const dictation = await words()
@@ -348,13 +397,23 @@ async function check(engine) {
         assert.deepEqual(await words(), train)
       }
       if (selector === '#path') {
+        await page.waitForSelector('#route circle[fill="#ffd434"]')
+        assert.equal(await page.locator('#route polyline').count(), 0)
         await page.waitForSelector('#down:enabled')
+        assert.equal(await page.locator('#route polyline').count(), 1)
         const intro = await words()
+        await page.evaluate(() => { window.delayHelp = true })
         await page.tap('#demo')
-        await page.waitForSelector('#down:enabled')
+        await page.waitForSelector('#down:enabled, #listen.hint')
+        assert.ok(await page.isEnabled('#down'), await page.textContent('#status'))
         assert.deepEqual(await words(), [...intro, intro.at(-1)])
+        await page.evaluate(() => {
+          Object.defineProperty(window.audio, 'currentTime', { value: window.audio.currentTime, configurable: true })
+        })
         await page.tap('#down')
         assert.ok(await page.isDisabled('#down'))
+        await page.waitForSelector('#demo:enabled', { timeout: 2500 })
+        await page.evaluate(() => { delete window.audio.currentTime })
         await page.tap('#undo')
         await page.tap('#same')
         await page.tap('#same')
@@ -387,7 +446,20 @@ async function check(engine) {
       if (selector === '#maestro') {
         await toggleVoice()
         const maestro = await words()
-        for (const i of [1, 2]) await page.tap('#musicians button:nth-child(' + i + ')')
+        await page.evaluate(() => {
+          Object.defineProperty(window.audio, 'currentTime', { value: window.audio.currentTime, configurable: true })
+        })
+        await page.tap('#musicians button:first-child')
+        await page.waitForSelector('#demo:enabled', { timeout: 2500 })
+        await page.evaluate(() => { delete window.audio.currentTime })
+        await page.tap('#musicians button:nth-child(2)')
+        await page.waitForFunction(() => window.audio.currentTime > window.starts.at(-1))
+        await page.evaluate(() => window.audio.close())
+        await page.waitForSelector('#demo:enabled', { timeout: 2500 })
+        await page.tap('#scoreLine button:nth-child(2)')
+        await page.tap('#musicians button:nth-child(2)')
+        await page.waitForFunction(() => window.audio.state === 'running' && window.soundEnd > window.audio.currentTime)
+        assert.match(await page.getAttribute('#scoreLine button:first-child', 'aria-label'), /Piano/)
         await page.evaluate(() => window.audio.suspend())
         await page.tap('#musicians button:nth-child(3)')
         assert.ok(await page.isDisabled('#demo'))
@@ -450,7 +522,8 @@ async function check(engine) {
     })
     await page.tap('#more')
     await page.tap('#challenge')
-    await page.waitForSelector('#answer16')
+    await page.waitForSelector('#answer16, #retry')
+    assert.ok(await page.isVisible('#answer16'), await page.innerText('#game'))
     assert.equal(await page.evaluate(() => window.requestedSession), 'playback')
     assert.equal(await page.locator('.progress i').count(), 8)
     await page.tap('#back')
@@ -478,6 +551,43 @@ async function check(engine) {
     const medium = await page.evaluate(() => Math.max(...window.lengths) / Math.min(...window.lengths))
     assert.ok(Math.abs(medium - 1.65) < .001)
     assert.deepEqual(await page.evaluate(() => window.overlaps), [])
+    await page.evaluate(() => {
+      localStorage.clear()
+      localStorage.setItem('ilha.level', '0')
+      localStorage.setItem('ilha.voice', '1')
+    })
+    await page.reload()
+    await page.evaluate(() => { window.voiceFailure = true })
+    const unused = /\/piano(-G3|-C5|-G5)?\.mp3$/
+    await page.route(unused, route => route.abort())
+    await page.route('**/piano-C6.mp3', route => route.abort())
+    await page.tap('#pitch')
+    await page.waitForSelector('#retry')
+    await page.unroute('**/piano-C6.mp3')
+    await page.tap('#retry')
+    await page.waitForSelector('#demo:enabled')
+    const notes = await page.evaluate(() => window.starts.length)
+    assert.equal(notes, 2)
+    await page.tap('#demo')
+    await page.waitForSelector('#answer0:enabled')
+    assert.equal(await page.evaluate(() => window.starts.length), notes + 4)
+    assert.deepEqual(await words(), [])
+    await page.unroute(unused)
+    await page.evaluate(() => localStorage.setItem('ilha.voice', '0'))
+    for (const [level, file] of ['flauta', 'flauta-la', 'flauta-mi'].entries()) {
+      await page.evaluate(n => localStorage.setItem('ilha.level', String(n)), level)
+      const pattern = '**/' + file + '.mp3'
+      await page.route(pattern, route => route.abort())
+      for (const id of ['#height', '#combined']) {
+        await page.reload()
+        await page.tap('#ear')
+        await page.tap(id)
+        await page.waitForSelector('#answer16, #retry')
+        assert.ok(await page.isVisible('#answer16'), id + ' sem ' + file)
+        await page.waitForFunction(() => window.starts.length > 0)
+      }
+      await page.unroute(pattern)
+    }
     assert.deepEqual(errors, [])
     console.log(engine.name(), 'OK sem recompensa, tambor e toques rápidos')
   } finally {

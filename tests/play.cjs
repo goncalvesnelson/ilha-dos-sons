@@ -108,7 +108,14 @@ async function play(engine) {
       else if (game === 3) await page.tap('#rhythm')
       else await islands.nth(game).tap()
       if (game === 1) {
-        await page.waitForSelector('#answer2')
+        await page.waitForSelector('#answer2:disabled')
+        const box = await page.locator('#answer2').boundingBox()
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+        await page.mouse.down()
+        await page.waitForSelector('#answer2:enabled')
+        await page.mouse.up()
+        assert.ok(await page.isEnabled('#answer2'))
+        assert.equal(await page.evaluate(() => localStorage.getItem('ilha.progress.1.1')), null)
         assert.equal(await page.locator('#listening').count(), 0)
       }
       if (game === 2 || game === 5) {
@@ -154,10 +161,15 @@ async function play(engine) {
       }
       if (game === 3) {
         for (const intervals of [[790, 390, 390], [390, 790], [390, 390, 790]]) {
-          await page.tap('#pad:enabled')
+          await page.waitForSelector('#pad:enabled')
+          const pad = await page.locator('#pad').boundingBox()
+          const tap = () => page.touchscreen.tap(pad.x + pad.width / 2, pad.y + pad.height / 2)
+          let next = performance.now()
+          await tap()
           for (const gap of intervals) {
-            await page.waitForTimeout(gap)
-            await page.tap('#pad')
+            next += gap
+            await page.waitForTimeout(Math.max(0, next - performance.now()))
+            await tap()
           }
           await page.waitForSelector('#pad:disabled, #again')
         }
@@ -311,6 +323,7 @@ async function play(engine) {
     page.once('dialog', dialog => dialog.accept())
     await page.tap('#clearCache')
     await page.waitForSelector('#clearCache:enabled')
+    assert.match(await page.textContent('#cacheStatus'), /Cache limpa/)
     assert.equal(await page.evaluate(async () => !!await caches.match('./antigo')), false)
     await Promise.all([page.waitForEvent('load'), page.tap('dialog button.gold')])
     await page.context().setOffline(true)

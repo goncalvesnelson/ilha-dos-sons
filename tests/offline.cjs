@@ -6,11 +6,18 @@ const { chromium, webkit } = require('playwright')
 const types = { js: 'text/javascript', css: 'text/css', html: 'text/html', mp3: 'audio/mpeg', png: 'image/png', webp: 'image/webp', ttf: 'font/ttf' }
 
 async function serve(request, response, recovered) {
-  const file = request.url.slice(1) || 'index.html'
+  const file = request.url.split('?')[0].slice(1) || 'index.html'
   if (!/^(assets\/)?[a-zA-Z0-9-]+\.[a-z0-9]+$/.test(file)) return response.writeHead(404).end()
   if (/(harpa(-la)?|relogio|triangulo)\.mp3$/.test(file) && !recovered) return response.writeHead(503).end()
   try {
-    const bytes = await readFile(__dirname + '/../' + file)
+    let bytes = await readFile(__dirname + '/../' + file)
+    if (file === 'sw.js') bytes = `
+      const match = Cache.prototype.match
+      Cache.prototype.match = function (request, options) {
+        if (request.url.includes('fail=read')) return Promise.reject(new Error('Erro de leitura'))
+        return match.call(this, request, options)
+      }
+    ` + bytes
     response.writeHead(200, { 'Content-Type': types[file.split('.').pop()] || 'text/plain' }).end(bytes)
   } catch {
     response.writeHead(404).end()
@@ -30,6 +37,15 @@ async function check(engine) {
     })
     await page.goto('http://127.0.0.1:' + server.address().port + '/')
     await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10000 })
+    for (const file of ['index.html', 'game.js', 'assets/piano.mp3']) {
+      assert.equal(await page.evaluate(async url => (await fetch(url + '?fail=read')).status, file), 200)
+    }
+    await page.tap('#settings')
+    page.once('dialog', d => d.accept())
+    await page.tap('#clearCache')
+    await page.waitForSelector('#clearCache:enabled')
+    assert.match(await page.textContent('#cacheStatus'), /Não foi possível atualizar todos/)
+    await page.tap('dialog button.gold')
     await page.context().setOffline(true)
     await page.reload()
     await page.tap('#more')
@@ -42,13 +58,19 @@ async function check(engine) {
     await page.waitForSelector('#keys')
     await page.tap('#back')
     await page.reload()
+    await page.evaluate(() => localStorage.setItem('ilha.earned.0', '2'))
     await page.tap('#settings')
+    await page.tap('#adjust summary')
+    assert.equal(await page.textContent('#level0 option:checked'), 'Geral · Difícil')
+    await page.selectOption('#level1', '3')
     await page.tap('#history summary')
     assert.ok(await page.isVisible('#erase'))
     page.once('dialog', d => d.accept())
     await page.tap('#erase')
     await page.waitForSelector('#erase', { state: 'hidden' })
     assert.equal(await page.evaluate(() => localStorage.getItem('ilha.recent.12')), null)
+    assert.equal(await page.textContent('#level0 option:checked'), 'Geral')
+    assert.equal(await page.inputValue('#level1'), '3')
     await page.tap('dialog button.gold')
     await page.tap('#animals')
     await page.waitForSelector('#game .choice:enabled')

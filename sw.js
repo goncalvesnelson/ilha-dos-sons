@@ -1,4 +1,4 @@
-const cacheName = 'ilha-dos-sons-v26'
+const cacheName = 'ilha-dos-sons-v28'
 const files = [
   './', './index.html', './style.css', './game.js', './music.js',
   './assets/escuta.webp', './assets/ritmos.webp',
@@ -29,8 +29,8 @@ async function fillCache() {
   const cache = await caches.open(cacheName)
   // addAll substitui os ficheiros em conjunto e mantém a cópia anterior se uma transferência falhar.
   await cache.addAll(requests)
-  await Promise.allSettled(optional.map(request => cache.add(request)))
-  return cache
+  const results = await Promise.allSettled(optional.map(request => cache.add(request)))
+  return { cache, complete: results.every(result => result.status === 'fulfilled') }
 }
 
 self.addEventListener('install', event => {
@@ -38,10 +38,10 @@ self.addEventListener('install', event => {
 })
 self.addEventListener('message', event => {
   if (event.data !== 'clearCache' || !event.ports[0]) return
-  event.waitUntil(fillCache().then(async cache => {
+  event.waitUntil(fillCache().then(async ({ cache, complete }) => {
     const stale = (await cache.keys()).filter(request => !current.has(request.url))
     await Promise.all(stale.map(request => cache.delete(request)))
-    event.ports[0].postMessage(true)
+    event.ports[0].postMessage(complete)
   }).catch(() => event.ports[0].postMessage(false)))
 })
 self.addEventListener('activate', event => {
@@ -52,11 +52,11 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return
-  event.respondWith(caches.open(cacheName).then(async cache => {
-    const saved = await cache.match(request, { ignoreSearch: true })
+  event.respondWith(caches.open(cacheName).catch(() => null).then(async cache => {
+    const saved = await cache?.match(request, { ignoreSearch: true }).catch(() => undefined)
     if (saved) return saved
     const response = await fetch(request)
-    if (response.status === 200 && current.has(request.url)) {
+    if (cache && response.status === 200 && current.has(request.url)) {
       await cache.put(request, response.clone()).catch(() => {})
     }
     return response

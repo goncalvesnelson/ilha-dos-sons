@@ -41,6 +41,7 @@ let generalLevel = read('level', '', levelValues)
 const durationIndex = 11
 const challenge = 16
 const challengeTitle = 'Desafio musical'
+const earPrompts = ['Ouve as notas.', 'Ouve os sons curtos e longos.', 'Ouve a altura e a duração.']
 const listening = ['Altura', 'Duração', 'Altura e duração']
 // O registo 16 pertence ao antigo exercício de andamento.
 const earSkills = [17, 18, 19]
@@ -106,6 +107,7 @@ let group = 0
 let sequence = []
 let task = question(0, 1, 0, 0)
 let misses = 0
+let recorded = false
 let memoryCheck = false
 let ready = false
 let generation = 0
@@ -154,7 +156,8 @@ function blockPosition(i = 0, difficulty = 0, count = 0) {
 }
 
 function record(correct = false) {
-  if (misses) return
+  if (recorded) return
+  recorded = true
   const history = skill === 8 && level > 0 ? drawing : skill
   const previous = results(history, level)
   const last = (previous + Number(correct)).slice(-10)
@@ -210,6 +213,7 @@ element('erase').onclick = () => {
       localStorage.removeItem('ilha.recent.' + i)
       recent[i] = []
     }
+    element('levels').querySelectorAll('option[value="auto"]').forEach(option => { option.textContent = 'Geral' })
     showResults()
   } catch {
     element('results').textContent = 'Não foi possível apagar o progresso.'
@@ -240,6 +244,7 @@ function picture(i = 0) {
 }
 
 function home() {
+  back.onclick = home
   cancel()
   map.hidden = false
   stage.hidden = true
@@ -308,7 +313,7 @@ clearCache.onclick = () => {
     channel.port1.close()
     clearCache.removeAttribute('disabled')
     cacheCleared = event.data
-    cacheStatus.textContent = cacheCleared ? 'Cache limpa. Toca em Guardar para atualizar o jogo.' : 'Não foi possível limpar a cache. Tenta outra vez.'
+    cacheStatus.textContent = cacheCleared ? 'Cache limpa. Toca em Guardar para atualizar o jogo.' : 'Não foi possível atualizar todos os ficheiros. Tenta outra vez com internet.'
   }
   worker.postMessage('clearCache', [channel.port2])
 }
@@ -343,7 +348,6 @@ map.addEventListener('touchend', event => {
   else more.click()
 }, { passive: false })
 
-back.onclick = home
 settings.onclick = () => {
   cacheStatus.hidden = true
   const general = element('level')
@@ -407,7 +411,7 @@ sound.onclick = () => {
 function stopSpeech() {
   const finish = finishSpeech
   if (!finish) return
-  window.speechSynthesis?.cancel()
+  try { window.speechSynthesis?.cancel() } catch {}
   finish()
 }
 
@@ -426,29 +430,37 @@ function cancel() {
 }
 
 function speak(words = '', next = () => {}) {
-  if (!voice || !window.speechSynthesis) return next()
+  if (!voice) return next()
   if (finishSpeech) return
   const current = generation
-  const utterance = new SpeechSynthesisUtterance(words)
-  utterance.lang = 'pt-PT'
-  utterance.rate = .94
-  const portuguese = speechSynthesis.getVoices().filter(v => v.lang.replace('_', '-') === 'pt-PT' && v.localService)
-  const local = portuguese.find(v => /premium|enhanced|melhorada/i.test(v.name)) ?? portuguese[0]
-  if (local) utterance.voice = local
   function finish() {
     if (finishSpeech !== finish) return
     finishSpeech = null
     if (generation !== current) return
-    // A voz do iOS pode suspender o áudio antes da primeira nota.
-    if (audioInterrupted()) resetAudio()
     next()
   }
   finishSpeech = finish
-  utterance.onend = utterance.onerror = finish
-  later(5500, () => {
-    if (finishSpeech === finish) stopSpeech()
-  })
-  speechSynthesis.speak(utterance)
+  try {
+    if (!window.speechSynthesis) return finish()
+    const utterance = new SpeechSynthesisUtterance(words)
+    utterance.lang = 'pt-PT'
+    utterance.rate = .94
+    const portuguese = speechSynthesis.getVoices().filter(v => v.lang.replace('_', '-') === 'pt-PT' && v.localService)
+    const local = portuguese.find(v => /premium|enhanced|melhorada/i.test(v.name)) ?? portuguese[0]
+    if (local) utterance.voice = local
+    utterance.onend = utterance.onerror = finish
+    let started = false
+    utterance.onstart = () => { started = true }
+    later(1000, () => {
+      if (!started && finishSpeech === finish && !speechSynthesis.speaking) stopSpeech()
+    })
+    later(5500, () => {
+      if (finishSpeech === finish) stopSpeech()
+    })
+    speechSynthesis.speak(utterance)
+  } catch {
+    finish()
+  }
 }
 
 function openGame() {
@@ -533,10 +545,14 @@ async function start(i = 0, selected = i, length = roundLength) {
   if (i === 6) groups = rests[level].length
   if (i === 7) groups = dictations[level].length
   group = Math.floor(Math.random() * groups)
-  stage.innerHTML = '<h2>A preparar os sons…</h2>'
+  if (i === 4 && !durationOnly) mode = selected === 4 ? 0 : earSkills.indexOf(selected)
+  const prompt = instruction()
+  stage.innerHTML = '<h2>' + (games[i] ?? challengeTitle) + '</h2><p role="status">' + prompt + '</p>'
   const current = generation
   try {
-    const available = await prepare(i === challenge ? 4 : i, level, durationOnly)
+    // O Safari pode ignorar o primeiro pedido de voz depois de uma espera assíncrona.
+    const available = await prepare(selected, level, durationOnly || selected === earSkills[1],
+      voice ? () => new Promise(resolve => speak(prompt, resolve)) : undefined)
     if (current !== generation) return
     const instruments = available.timbres
     const sounds = order(instruments.length, sequence.length)
@@ -563,6 +579,7 @@ async function start(i = 0, selected = i, length = roundLength) {
     }
   } catch {
     if (current !== generation) return
+    cancel()
     stage.innerHTML = `<h2>Não consegui abrir os sons.</h2><button class="pill" id="retry">${icon('repeat')} Tentar de novo</button>`
     element('retry').onclick = () => start(i, selected, length)
     return
@@ -597,6 +614,8 @@ function instruction() {
   if (game === 9 && level >= 2 && round === 0) return 'Ouve a banda. Que instrumento saiu ou entrou?'
   if (joinsBand()) return 'Que instrumento entrou?'
   if (durationOnly) return prompts[durationIndex]
+  if (game === 4) return earPrompts[mode] + ' São iguais ou diferentes?'
+  if (game === 8 && level > 0) return 'Ouve as notas. A seguir, escolhe se a melodia sobe, fica ou desce.'
   if (game === challenge) return 'Ouve as notas. São iguais ou diferentes?'
   return prompts[game]
 }
@@ -609,6 +628,7 @@ function nextQuestion() {
   cancel()
   if (round === sequence.length) return complete()
   misses = 0
+  recorded = false
   if ((game === 4 && !durationOnly) || game === challenge) {
     mode = exercise === 4 || game === challenge ? round % 3 : earSkills.indexOf(exercise)
     if (game === 4) {
@@ -678,22 +698,28 @@ function nextQuestion() {
     pad.onclick = event => { if (!event.detail) tap(event.timeStamp) }
   } else {
     task.choices.forEach(i => {
-      const button = element('answer' + i)
-      let pressed = -1
-      button.onpointerdown = () => { pressed = ready ? generation : -1 }
-      button.onclick = event => {
-        if (event.detail && (answerDuringSound.includes(game) || game === challenge || game === 4) && pressed !== generation) return
-        answer(i)
-      }
+      element('answer' + i).onclick = () => answer(i)
     })
     element('demo').onclick = () => game === challenge ? play(true) : replay(() => demonstrate(true), 'demo')
   }
-  play(round === 0)
+  play()
 }
 
 function status(text = '') {
   element('status').textContent = text
 }
+
+// Um toque pode começar com o botão desativado e terminar quando já aceita respostas.
+let pressed = -1
+stage.addEventListener('pointerdown', event => {
+  const button = event.target instanceof Element && event.target.closest('button')
+  pressed = button && !button.disabled && event.isPrimary ? generation : -1
+}, true)
+stage.addEventListener('click', event => {
+  if (!event.detail) return
+  if (pressed !== generation) event.stopPropagation()
+  pressed = -1
+}, true)
 
 function resetTurn() {
   cancel()
@@ -756,8 +782,7 @@ function showRhythm(beats, done) {
 function play(explain = false) {
   resetTurn()
   element('listen').onclick = () => replay(play)
-  const mixed = game === 4 && !durationOnly
-  const prompt = mixed ? ['Ouve as notas.', 'Ouve os sons curtos e longos.', 'Ouve a altura e a duração.'][mode] : instruction()
+  const prompt = instruction()
   status(prompt)
   const listen = () => {
     resetAudio()
@@ -808,7 +833,7 @@ function play(explain = false) {
       })
     }
   }
-  if (explain) speak(mixed ? prompt + ' São iguais ou diferentes?' : prompt, listen)
+  if (explain) speak(prompt, listen)
   else listen()
 }
 
@@ -841,7 +866,7 @@ async function replay(listen, control = 'listen') {
     stage.querySelector('#return')?.removeAttribute('disabled')
     const current = generation
     try {
-      await prepare(game === challenge ? 4 : game, level, durationOnly)
+      await prepare(exercise, level, durationOnly || exercise === earSkills[1])
     } catch {
       if (generation === current) requestReplay(control)
       return
@@ -926,9 +951,11 @@ function tap(time = 0) {
   } else {
     ready = false
     element('listen').toggleAttribute('disabled', true)
+    const correct = matches(taps, task.beats, level)
+    record(correct)
     followAudio(audioTime(), elapsed => {
       if (elapsed < 430) return true
-      grade(matches(taps, task.beats, level))
+      grade(correct)
       return false
     })
   }
@@ -1048,6 +1075,7 @@ function dictation(pattern) {
   }, 'mine')
   element('checkRhythm').onclick = () => replay(() => {
     const difference = written.findIndex((value, i) => pattern[i] !== value)
+    if (game === 6) record(difference < 0)
     if (difference < 0) return listen(written, 'checkRhythm', () => {
       if (game !== 7) return grade(true)
       chime()
@@ -1055,7 +1083,6 @@ function dictation(pattern) {
       later(1050, complete)
     })
     listen(written, 'checkRhythm', () => {
-      if (game === 6) record(false)
       misses++
       if (hints) cursor = difference
       if (hints) {
@@ -1100,8 +1127,7 @@ function dictation(pattern) {
     demonstrateStroke()
   }, 'demo')
   controls.forEach(button => { button.disabled = true })
-  if (round === 0 && game === 6) speak(prompts[6], original)
-  else original()
+  original()
 }
 
 function answer(i = 0) {
@@ -1292,14 +1318,18 @@ function complete() {
 function enableHelp() {
   const button = element('demo')
   const wait = audioRemaining()
-  button.toggleAttribute('disabled', !ready || wait > 0)
-  if (ready && wait > 0) later(wait + 20, enableHelp)
+  button.toggleAttribute('disabled', wait > 0)
+  if (wait <= 0) return
+  const start = audioTime()
+  later(wait + 20, () => {
+    if (audioTime() <= start) resetAudio()
+    enableHelp()
+  })
 }
 
 function drawPath() {
   const target = patterns[sequence[round]]
   const path = [1]
-  const prompt = 'Ouve as notas. A seguir, escolhe se a melodia sobe, fica ou desce.'
   stage.innerHTML = `
     <div class="progress">${progress()}</div>
     <h2>${games[game]}</h2>
@@ -1361,25 +1391,30 @@ function drawPath() {
         }
         if (index >= 0 && last !== index) {
           last = index
-          draw(show ? keys.slice(0, index + 1) : [1], index)
+          if (show) draw(keys.slice(0, index + 1), index)
+          else {
+            route.setAttribute('aria-label', 'Nota ' + (index + 1) + ' de ' + keys.length)
+            route.innerHTML = keys.map((_, i) => `<circle cx="${24 + 252 * i / (keys.length - 1)}" cy="51" r="10"
+              stroke="#2269af" stroke-width="2" fill="${i === index ? '#ffd434' : 'white'}"/>`).join('')
+          }
         }
         return true
       }, mine ? 'mine' : 'listen')
     }
-    if (explain) speak(prompt, begin)
+    if (explain) speak(instruction(), begin)
     else begin()
   }
   for (const [i, id] of ['down', 'same', 'up'].entries()) {
     element(id).onclick = () => {
       if (audioInterrupted()) return requestReplay()
-      resetAudio()
+      cancel()
       path.push(path[path.length - 1] + i - 1)
       playKeys(path.slice(-1), notes)
       edit()
     }
   }
   element('undo').onclick = () => {
-    resetAudio()
+    cancel()
     path.pop()
     edit()
   }
@@ -1395,8 +1430,7 @@ function drawPath() {
     else path.splice(1)
     listen(false, false, hints ? error : -1)
   }
-  draw()
-  listen(false, round === 0)
+  listen()
 }
 
 function memory() {
@@ -1462,10 +1496,9 @@ function memory() {
       if (correct && cursor < keys.length) return
       ready = false
       stage.querySelectorAll('button').forEach(node => { node.disabled = true })
+      record(correct)
       later(620, () => {
-        if (audioInterrupted()) return requestReplay()
         if (correct) return grade(true)
-        record(false)
         memoryCheck = false
         misses++
         status('Ouve outra vez…')
@@ -1478,7 +1511,7 @@ function memory() {
     memoryCheck = false
     replay(() => listen(true, true), 'demo')
   }
-  listen(round === 0)
+  listen()
 }
 
 function followPulse() {
@@ -1562,6 +1595,11 @@ function followPulse() {
     const hits = stage.querySelectorAll('#lights .hit').length
     status(hits >= 5 + level ? 'Mantém a pulsação.' : 'Ouve e tenta outra vez!')
   }
+  back.onclick = () => {
+    const lastBeat = audioTime() - start >= 7 * gap || lights[7].classList.contains('hit')
+    if (ready && taps.length && lastBeat) record(inTime(taps, gap, level))
+    home()
+  }
   function strike() {
     if (!ready || audioInterrupted()) return
     const time = audioTime() - start
@@ -1579,7 +1617,7 @@ function followPulse() {
   pad.onclick = event => { if (!event.detail) strike() }
   element('listen').onclick = () => replay(listen)
   element('demo').onclick = () => replay(() => listen(true), 'demo')
-  listen(round === 0)
+  listen()
 }
 
 function conduct() {
@@ -1631,7 +1669,8 @@ function conduct() {
     }
   })
   musicians.forEach((button, i) => {
-    button.onclick = () => {
+    button.id = 'musician' + i
+    button.onclick = () => replay(() => {
       cancel()
       heard = false
       const id = i === bandParts.length ? 0 : i + 4
@@ -1642,7 +1681,7 @@ function conduct() {
       else if (!score.some(id => id > 0)) status('Escolhe um lugar e junta um músico.')
       else status('Toca em Ouvir ou escolhe um sinal de mais.')
       edit()
-    }
+    }, button.id)
   })
   element('perform').onclick = () => replay(() => {
     cancel()
@@ -1676,7 +1715,6 @@ function conduct() {
   }
   element('demo').onclick = () => speak(element('status').textContent ?? '')
   edit()
-  speak(prompts[game])
 }
 
 showVoice()

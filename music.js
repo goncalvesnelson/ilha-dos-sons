@@ -32,6 +32,7 @@ const drums = ['tambor', 'tambor2']
 const percussion = [7, 46, 11, 10]
 export const bandParts = instruments.slice(0, 4)
 const ensemble = [4, 5, 46, 6, 10, 8, 7]
+const earPitches = [[0, 2], [1, 2], [0, 1], [0, 1, 2]]
 const pitchPairs = [
   [[0, 3], [3, 6]],
   [[0, 2], [1, 3], [2, 4], [3, 5], [4, 6]],
@@ -105,7 +106,7 @@ export function binaryOrder(count, recent) {
 
 /** @param {number} mode @param {number} level @param {number} count @param {boolean} different */
 export function pairFor(mode, level, count, different) {
-  const pitches = [[0, 2], [1, 2], [0, 1], [0, 1, 2]][level]
+  const pitches = earPitches[level]
   const short = shortLengths[level]
   const first = Array.from({ length: count }, () => [
     mode === 1 ? 1 : pitches[Math.floor(Math.random() * pitches.length)],
@@ -220,6 +221,7 @@ let audio
 /** @type {GainNode} */
 let output
 let interrupted = false
+let resuming = false
 let soundEnd = 0
 /** @type {Map<string, AudioBuffer>} */
 const buffers = new Map()
@@ -232,8 +234,13 @@ function recording(index) {
   return index < 12 ? instruments[index - 4] : animals[index - 12]
 }
 
-/** @param {number} game @param {number} level @param {boolean} durationOnly */
-export async function prepare(game, level, durationOnly) {
+/**
+ * @param {number} game
+ * @param {number} level
+ * @param {boolean} durationOnly
+ * @param {() => Promise<void>} [intro]
+ */
+export async function prepare(game, level, durationOnly, intro) {
   if (!audio || audio.state === 'closed') {
     try {
       const session = 'audioSession' in navigator && navigator.audioSession
@@ -243,14 +250,49 @@ export async function prepare(game, level, durationOnly) {
     }
     audio = new AudioContext()
     audio.onstatechange = () => {
-      // O relógio do áudio pode parar enquanto o jogo avança para a resposta.
-      if (audio.state !== 'running' && audio.state !== 'closed') interruptAudio()
+      // Uma suspensão anterior à primeira nota ainda pode ser notificada durante resume().
+      if (soundEnd && !resuming && audio.state !== 'running' && audio.state !== 'closed') interruptAudio()
     }
   }
   resetAudio()
   // No Safari, resume() pode ficar pendente ou o relógio pode parar mesmo no estado running.
   const context = audio
   const channel = output
+  // Ativa o áudio e a voz no toque, enquanto as gravações carregam.
+  if (intro) context.resume().catch(() => {})
+  const narration = intro?.()
+  const pitch = level === 3 ? flute : piano.filter((_, i) => pitchPairs[level].some(pair => pair.includes(i)))
+  const pitches = durationOnly ? [1] : game === 17 || game === 19 ? earPitches[level] : [0, 1, 2]
+  if (durationOnly || game >= 16) game = 4
+  const band = [...piano.slice(2, 5), 'flauta', 'flauta-mi', ...drums, 'violino', 'violino-sol']
+  const path = [piano, [piano[1], piano[3], piano[5]], piano.slice(2, 5), flute][level]
+  const sounds = [
+    pitch, piano.slice(2, 5), instruments, drums, pitches.map(i => flute[i]), sources.map(recording), ['flauta'],
+    ['flauta'], path, band, bandParts, [], piano.slice(1, level + 3), piano.slice(1, 5),
+    [1, voiceCounts[level]].flatMap(count => [0, 1, 2, 3].map(i => 'canto-' + count + '-' + i)),
+    percussion.map(recording)
+  ]
+  /** @param {string} name */
+  async function load(name) {
+    if (buffers.has(name)) return
+    const response = await fetch('assets/' + name + '.mp3', { signal: AbortSignal.timeout?.(8000) })
+    if (!response.ok) throw new Error(name)
+    buffers.set(name, await context.decodeAudioData(await response.arrayBuffer()))
+  }
+  const varyPitch = level === 3 && (game === 0 || game === 8)
+  const vary = varyPitch || (level > 0 && [4, 6, 7].includes(game))
+  const alternate = varyPitch ? trumpet : game === 4 ? pitches.map(i => trumpet[i]) : [trumpet[1]]
+  const optional = ['harpa', 'harpa-la']
+  if (game === 9) optional.push('bongo', 'trompete', 'xilofone', 'xilofone-sol')
+  if (vary) optional.push(...alternate)
+  if (game === 2) optional.push(...variants.filter(name => !optional.includes(name)))
+  const needed = sounds[game].filter(name => !optional.includes(name))
+  const extras = Promise.allSettled(optional.map(load))
+  const downloads = Promise.allSettled(needed.map(load))
+  if (narration) {
+    await narration
+    if (channel !== output) throw new Error('A ronda terminou.')
+  }
   const before = context.currentTime
   let timer = 0
   const deadline = performance.now() + 2500
@@ -259,7 +301,7 @@ export async function prepare(game, level, durationOnly) {
       context.resume(),
       new Promise((_, reject) => { timer = window.setTimeout(reject, 2500) })
     ])
-    while (context.currentTime <= before) {
+    while (context.state !== 'running' || context.currentTime <= before) {
       if (output !== channel || performance.now() >= deadline) throw new Error('O relógio do áudio não avançou.')
       await new Promise(resolve => setTimeout(resolve, 25))
     }
@@ -272,33 +314,8 @@ export async function prepare(game, level, durationOnly) {
   } finally {
     clearTimeout(timer)
   }
-  const band = [...piano.slice(2, 5), 'flauta', 'flauta-mi', ...drums, 'violino', 'violino-sol']
-  const path = [piano, [piano[1], piano[3], piano[5]], piano.slice(2, 5), flute][level]
-  const sounds = [
-    level === 3 ? flute : piano, piano.slice(2, 5), instruments, drums, durationOnly ? ['flauta'] : flute, sources.map(recording), ['flauta'],
-    ['flauta'], path, band, bandParts, [], piano, piano,
-    [1, voiceCounts[level]].flatMap(count => [0, 1, 2, 3].map(i => 'canto-' + count + '-' + i)),
-    percussion.map(recording)
-  ]
-  /** @param {string} name */
-  async function load(name) {
-    if (buffers.has(name)) return
-    const response = await fetch('assets/' + name + '.mp3', { signal: AbortSignal.timeout?.(8000) })
-    if (!response.ok) throw new Error(name)
-    buffers.set(name, await audio.decodeAudioData(await response.arrayBuffer()))
-  }
-  const varyPitch = level === 3 && (game === 0 || game === 8)
-  const vary = varyPitch || (level > 0 && [4, 6, 7].includes(game))
-  const alternate = varyPitch || (game === 4 && !durationOnly) ? trumpet : [trumpet[1]]
-  const optional = ['harpa', 'harpa-la']
-  if (game === 9) optional.push('bongo', 'trompete', 'xilofone', 'xilofone-sol')
-  if (vary) optional.push(...alternate)
-  if (game === 2) optional.push(...variants.filter(name => !optional.includes(name)))
-  const needed = sounds[game].filter(name => !optional.includes(name))
-  const extras = Promise.allSettled(optional.map(load))
-  const downloads = needed.map(load)
-  if (game === 2 || game === 5 || game === 15) await Promise.allSettled(downloads)
-  else await Promise.all(downloads)
+  const results = await downloads
+  if (![2, 5, 15].includes(game) && results.some(result => result.status === 'rejected')) throw new Error('sons')
   if (vary || game === 2 || game === 5 || game === 9) await extras
   const hasHarp = buffers.has('harpa') || buffers.has('harpa-la')
   const groups = []
@@ -327,9 +344,10 @@ export async function prepare(game, level, durationOnly) {
 }
 
 export function resetAudio() {
-  if (!audio || audio.state === 'closed') return
   interrupted = false
+  resuming = false
   soundEnd = 0
+  if (!audio || audio.state === 'closed') return
   output?.disconnect()
   output = audio.createGain()
   output.gain.value = .62
@@ -346,14 +364,20 @@ export function audioInterrupted() {
 }
 
 export function audioRemaining() {
+  if (audio.state === 'closed') return 0
   return Math.max(0, soundEnd - audio.currentTime) * 1000
 }
 
 function resumeAudio() {
-  if (audio.state === 'running' || audio.state === 'closed') return
+  if (resuming || audio.state === 'running' || audio.state === 'closed') return
   const channel = output
-  audio.resume().catch(() => {
-    if (output === channel && audio.state !== 'running') interruptAudio()
+  resuming = true
+  audio.resume().then(() => {
+    if (output === channel) resuming = false
+  }, () => {
+    if (output !== channel) return
+    resuming = false
+    if (audio.state !== 'running') interruptAudio()
   })
 }
 

@@ -146,12 +146,12 @@ h1 svg {
 .island .land { width: min(29vw, 40vh); pointer-events: none }
 .island:nth-child(3n+2) { translate: 0 -3vh }
 .four .island { translate: none }
-.island:nth-child(1) .tag { --light: #aa7af9; --dark: #7541d8; --shade: #502798 }
-.island:nth-child(2) .tag { --light: #54ce54; --dark: #169343; --shade: #137047 }
-.island:nth-child(3) .tag { --light: #ffab3d; --dark: #e85c10; --shade: #b4420a }
-.island:nth-child(4) .tag { --light: #2ec3eb; --dark: #1576c5; --shade: #125094 }
-.island:nth-child(5) .tag { --light: #ff7184; --dark: #e62b65; --shade: #b31b4e }
-.island:nth-child(6) .tag { --light: #26cdb4; --dark: #008680; --shade: #006262 }
+.island:nth-child(1) .tag { --light: #8052ca; --dark: #6030b9; --shade: #502798 }
+.island:nth-child(2) .tag { --light: #158041; --dark: #0b6533; --shade: #137047 }
+.island:nth-child(3) .tag { --light: #bf570c; --dark: #a63d06; --shade: #b4420a }
+.island:nth-child(4) .tag { --light: #0877ab; --dark: #105a9c; --shade: #125094 }
+.island:nth-child(5) .tag { --light: #c83b59; --dark: #ab174f; --shade: #b31b4e }
+.island:nth-child(6) .tag { --light: #008376; --dark: #00675e; --shade: #006262 }
 .land {
   width: 108%;
   aspect-ratio: 1.5;
