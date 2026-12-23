@@ -52,7 +52,7 @@ Em **Lento ou rápido**, ouve duas versões da mesma melodia. Escolhe a tartarug
 
 Em **Ritmo**, a criança escolhe quando começa. Pode tocar um pouco mais depressa ou mais devagar se mantiver as proporções entre as batidas. Se parar a meio durante dois segundos, o jogo volta a tocar o ritmo. Se errar, ouve primeiro o que tocou e depois o modelo mais devagar. Os pontos acompanham as duas versões. O jogo usa apenas os tempos dos toques. Experimentem também bater palmas juntos.
 
-Em **Desenha o ritmo**, ouve o ritmo. Cada caixa representa uma pulsação. Escolhe **Um longo** para um som longo ou **Dois curtos** para dois sons curtos. Para «1 e 2 e 3», escreve `━━ ━━ | ━━ ━━ | ━━━━━`. Toca numa caixa para corrigir. **Ouvir** repete o original. **O meu ritmo** toca o que escreveste.
+Em **Desenha o ritmo**, ouve o ritmo. Cada caixa representa uma pulsação. Escolhe **Um longo** para um som longo ou **Dois curtos** para dois sons curtos. Para «1 e 2 e 3», escreve `━━ ━━ | ━━ ━━ | ━━━━━`. Toca numa caixa para corrigir. **Ouvir** repete o original. **O meu ritmo** toca o que escreveste. Se confirmares uma resposta errada, o jogo limpa todas as caixas e repete o ritmo original. Recomeça na primeira caixa.
 
 A partir do nível médio, o ditado alterna ritmos sem pausa e com uma pausa. Escolhe **Pausa** para marcar uma pulsação de silêncio. A caixa fica com o símbolo da pausa. Quando ouvires o ritmo, mantém a pulsação com o pé, mesmo durante o silêncio.
 

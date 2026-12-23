@@ -87,7 +87,7 @@ async function check(engine) {
       assert.equal(await page.evaluate(() => window.words.length), count)
     }
     const words = () => page.evaluate(() => window.words)
-    async function interruptAndReplay(control, playing) {
+    async function interruptAndReplay(control, playing, retry = control) {
       await page.tap(control + ':enabled')
       await page.waitForSelector(playing)
       await page.evaluate(async () => {
@@ -95,11 +95,11 @@ async function check(engine) {
         await new Promise(resolve => setTimeout(resolve, 150))
         await window.audio.resume()
       })
-      await page.waitForSelector(control + '.hint:enabled')
+      await page.waitForSelector(retry + '.hint:enabled')
       assert.match(await page.textContent('#status'), /O som parou/)
       assert.equal(await page.locator('#game button:enabled').count(), 1)
       await toggleVoice()
-      await page.tap(control)
+      await page.tap(retry)
     }
     async function delayResume(ms = 1200) {
       await page.evaluate(async delay => {
@@ -364,13 +364,18 @@ async function check(engine) {
     await page.waitForSelector('#checkRhythm:enabled')
     assert.equal(await page.getAttribute('.slot', 'aria-label'), 'Pulsação 1. Dois sons curtos')
     await toggleVoice()
-    await interruptAndReplay('#checkRhythm', '.slot.lit')
-    await page.waitForSelector('#checkRhythm:enabled')
-    assert.ok(!await page.evaluate(() => window.words.includes('Na caixa marcada, ouve um som longo.')))
-    await page.tap('#checkRhythm')
-    await page.waitForFunction(() => document.getElementById('status').textContent === 'Ouve o ritmo…')
+    await interruptAndReplay('#checkRhythm', '.slot.lit', '#listen')
+    await page.waitForSelector('#short:enabled')
+    assert.equal(await page.locator('.slot > *').count(), 0)
+    assert.ok(await page.isDisabled('#checkRhythm'))
+    for (const stroke of ['short', 'long', 'long']) await page.tap('#' + stroke + ':enabled')
+    await page.tap('#checkRhythm:enabled')
+    await page.waitForSelector('.slot.lit')
+    assert.equal(await page.textContent('#status'), 'Na caixa marcada, ouve um som longo.')
     assert.ok(await page.locator('.slot').first().evaluate(slot => slot.classList.contains('selected')))
-    await page.waitForSelector('#checkRhythm:enabled')
+    await page.waitForSelector('#short:enabled')
+    assert.equal(await page.locator('.slot > *').count(), 0)
+    assert.ok(await page.isDisabled('#checkRhythm'))
     assert.deepEqual(await words(), dictation)
     await page.tap('#back')
     await page.tap('#settings')

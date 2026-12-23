@@ -1012,13 +1012,13 @@ function dictation(pattern) {
   }
 
   /** @param {number[]} pattern @param {string} id @param {() => void} done */
-  function listen(pattern, id, done) {
+  function listen(pattern, id, done, difference = -1) {
     cancel()
     soundUntil = 0
     status(id === 'listen' ? 'Ouve o ritmo…' : 'O teu ritmo')
     controls.forEach(button => { button.disabled = true })
     slots.forEach((slot, i) => {
-      const selected = hints && misses > 0 && cursor === i && pattern[i] !== written[i]
+      const selected = hints && difference === i
       slot.classList.toggle('selected', selected)
       slot.setAttribute('aria-pressed', String(selected))
     })
@@ -1082,21 +1082,15 @@ function dictation(pattern) {
       status('Muito bem!')
       later(1050, complete)
     })
-    listen(written, 'checkRhythm', () => {
-      misses++
-      if (hints) cursor = difference
-      if (hints) {
-        slots[difference].classList.add('selected')
-        slots[difference].setAttribute('aria-pressed', 'true')
-      }
-      let correction = 'Agora ouve o ritmo do jogo.'
-      if (hints && misses >= 2) {
-        const count = pattern[difference]
-        correction = count ? 'Na caixa marcada, ouve ' + words[count].toLowerCase() + '.' : 'Na caixa marcada, há uma pausa.'
-      }
-      status(correction)
-      later(1000, original)
-    })
+    misses++
+    written.fill(-1)
+    cursor = 0
+    edit()
+    listen(pattern, 'listen', edit, difference)
+    if (hints && misses >= 2) {
+      const count = pattern[difference]
+      status(count ? 'Na caixa marcada, ouve ' + words[count].toLowerCase() + '.' : 'Na caixa marcada, há uma pausa.')
+    }
   }, 'checkRhythm')
 
   function demonstrateStroke(i = 0) {
